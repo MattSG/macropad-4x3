@@ -7,3 +7,4 @@ __pycache__/
 # Old design iterations and raw vendor downloads (models we use are in Macropad.3dshapes)
 design-source/
 downloads/
+.serena/
