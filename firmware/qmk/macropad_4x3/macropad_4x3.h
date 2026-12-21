@@ -4,6 +4,9 @@
 
 #include "quantum.h"
 
+// FN sits above MACRO so the knob still reaches FN (and the MACRO toggle) while MACRO is on.
+enum macropad_layers { BASE, MACRO, FN, EXTRA };
+
 enum macropad_keycodes {
     KC_MENU_OPEN = QK_KB_0, // open the OLED settings menu
 };

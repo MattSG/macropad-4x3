@@ -95,6 +95,14 @@ bool     process_record_user(uint16_t k, keyrecord_t *r) { return true; }
 bool     encoder_update_user(uint8_t i, bool cw) { return true; }
 oled_rotation_t oled_init_user(oled_rotation_t r) { return r; }
 bool     oled_task_user(void) { return true; }
+bool     dynamic_macro_record_start_user(int8_t d) { return true; }
+bool     dynamic_macro_record_end_user(int8_t d) { return true; }
+bool     dynamic_macro_valid_key_user(uint16_t k, keyrecord_t *r) { return true; }
+uint8_t  layer_switch_get_layer(keypos_t k) { // highest active layer with a non-transparent key here
+    for (int l = 31; l > 0; l--)
+        if (((layer_state | default_layer_state) >> l & 1) && keymaps[l][k.row][k.col] != KC_TRNS) return l;
+    return 0;
+}
 
 static bool    rgb_on = true;
 static uint8_t rgb_mode = 3, rgb_hue = 150, rgb_sat = 220, rgb_val = 64, rgb_speed = 64;
@@ -122,6 +130,7 @@ void keyboard_post_init_kb(void);
 void eeconfig_init_kb(void);
 bool process_record_kb(uint16_t keycode, keyrecord_t *record);
 bool encoder_update_kb(uint8_t index, bool clockwise);
+bool dynamic_macro_record_start_kb(int8_t direction), dynamic_macro_record_end_kb(int8_t direction);
 
 // ------------------------------------------------------------ demo script
 static FILE *frames, *captions;
@@ -160,6 +169,11 @@ static void key_event(uint8_t row, uint8_t col, bool pressed, uint8_t taps) {
     // The bits of QMK's action layer the demo needs.
     if (IS_QK_LAYER_TAP(kc) && !taps) pressed ? (layer_state |= 1u << ((kc >> 8) & 0xF)) : (layer_state &= ~(1u << ((kc >> 8) & 0xF)));
     if (IS_QK_TOGGLE_LAYER(kc) && pressed) layer_state ^= 1u << (kc & 0x1F);
+    static int8_t recording; // QMK's dynamic macros start and stop on the REC key's release
+    if ((kc == DM_REC1 || kc == DM_REC2) && !pressed) {
+        recording ? dynamic_macro_record_end_kb(recording) : dynamic_macro_record_start_kb(kc == DM_REC1 ? 1 : -1);
+        recording = recording ? 0 : kc == DM_REC1 ? 1 : -1;
+    }
 }
 static void tap(uint8_t row, uint8_t col, uint32_t hold) {
     bool knob = row == 3;
@@ -190,7 +204,7 @@ int main(int argc, char **argv) {
 
     caption("Power on: boot splash");
     run(2200);
-    caption("Home: layer, knob dial, live keys, activity");
+    caption("Home: every key's action, pressed key inverted");
     static const uint8_t keys[][2] = {{0, 0}, {1, 1}, {2, 3}, {0, 2}, {1, 2}, {2, 0}};
     for (int i = 0; i < 6; i++) tap(keys[i][0], keys[i][1], 260);
     run(600);
@@ -204,8 +218,8 @@ int main(int argc, char **argv) {
     turn(6, 120), turn(-3, 120), run(400);
     caption("Tap the knob: mute");
     knob_push(), run(700);
-    caption("Hold knob + turn: RGB brightness");
-    knob_hold_begin(), turn(-2, 300), turn(2, 300), knob_hold_end(), run(600);
+    caption("Hold the knob: FN key legend, turn for RGB");
+    knob_hold_begin(), run(1200), turn(-2, 300), turn(2, 300), run(600), knob_hold_end(), run(600);
     caption("Hold knob alone, release: menu");
     knob_hold_begin(), run(700), knob_hold_end(), run(900);
     caption("Turn to scroll the menu");
@@ -238,6 +252,11 @@ int main(int argc, char **argv) {
     caption("Knob + top-right key: MACRO layer (F13-F24)");
     knob_hold_begin(), tap(0, 3, 200), knob_hold_end(), run(300);
     tap(0, 1, 300), tap(1, 3, 300), run(800);
+    caption("Knob + REC 1: record a macro (keys go red)");
+    knob_hold_begin(), tap(1, 0, 250), knob_hold_end(), run(400);
+    tap(0, 0, 250), tap(0, 1, 250), tap(0, 3, 250), run(500);
+    caption("Knob + REC 1 again stops; PLAY 1 replays it");
+    knob_hold_begin(), tap(1, 0, 250), run(400), tap(1, 1, 300), knob_hold_end(), run(800);
     caption("Idle 30 s: starfield (screen off at 2 min)");
     skip(30000), run(4000);
     caption("Any key wakes it");

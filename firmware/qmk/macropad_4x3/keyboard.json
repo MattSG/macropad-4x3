@@ -8,6 +8,7 @@
     "bootloader": "rp2040",
     "features": {
         "bootmagic": true,
+        "dynamic_macro": true,
         "extrakey": true,
         "mousekey": true,
         "nkro": true,

@@ -1,11 +1,10 @@
 // Copyright 2026 MattSG
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Keyboard-level behaviour: OLED screens (boot splash, home, menu, screensaver), the on-screen
-// settings menu driven by the knob, knob modes, and per-layer key lighting.
+// Keyboard-level behaviour: OLED screens (boot splash, key legend, menu, screensaver), the on-screen
+// settings menu driven by the knob, knob modes, dynamic macro status and per-layer key lighting.
 #include QMK_KEYBOARD_H
 #include <stdio.h>
-#include <math.h>
 #include "macropad_4x3.h"
 #ifdef OLED_ENABLE
 #    include "bitmaps.h"
@@ -43,12 +42,7 @@ void eeconfig_init_kb(void) {
 
 // ---------------------------------------------------------------- state
 
-static const char *const layer_names[] = {"BASE", "FN", "MACRO", "EXTRA"};
-static char     last_action[11] = "READY";
-static int16_t  knob_position;       // virtual dial angle, 30 detents per turn
-static uint32_t key_count;
-static uint8_t  history[30];         // key presses per 2 s bucket, last minute
-static uint32_t history_bucket;      // bucket index of history[0]
+static const char *const layer_names[] = {"BASE", "MACRO", "FN", "EXTRA"};
 static bool     menu_open;
 static bool     menu_editing;
 static uint8_t  menu_item;
@@ -56,20 +50,7 @@ static int8_t   menu_slide;          // direction of the last move, for the card
 static uint16_t menu_slide_time;
 static uint16_t knob_hold_timer;
 static bool     knob_hold_used;
-
-static void advance_history(void) {
-    uint32_t now = timer_read32() / 2000;
-    for (; history_bucket < now; history_bucket++) {
-        memmove(history + 1, history, sizeof(history) - 1);
-        history[0] = 0;
-    }
-}
-
-static void note_keypress(void) {
-    advance_history();
-    if (history[0] < 255) history[0]++;
-    key_count++;
-}
+static int8_t   dm_recording;        // dynamic macro being recorded: 1, -1 (slot 2) or 0
 
 void keyboard_pre_init_kb(void) {
     // SSD1309 RES#: hold low briefly, then release before oled_init() runs.
@@ -87,23 +68,41 @@ void keyboard_post_init_kb(void) {
 #ifdef OLED_ENABLE
     oled_set_brightness(cfg.oled_level * 17);
 #endif
-    history_bucket = timer_read32() / 2000;
     keyboard_post_init_user();
 }
 
-// ---------------------------------------------------------------- key names for the OLED
+// ---------------------------------------------------------------- dynamic macros (FN row 2)
+
+#ifdef DYNAMIC_MACRO_ENABLE
+bool dynamic_macro_record_start_kb(int8_t direction) {
+    dm_recording = direction;
+    return dynamic_macro_record_start_user(direction);
+}
+bool dynamic_macro_record_end_kb(int8_t direction) {
+    dm_recording = 0;
+    return dynamic_macro_record_end_user(direction);
+}
+// The knob is how you get back to FN to stop recording; keep it out of the macro.
+bool dynamic_macro_valid_key_kb(uint16_t keycode, keyrecord_t *record) {
+    return record->event.key.row != 3 && dynamic_macro_valid_key_user(keycode, record);
+}
+#endif
+
+// ---------------------------------------------------------------- key names for the OLED legend
 
 static const struct {
     uint16_t    keycode;
     const char *name;
 } shortcut_names[] = {
     {C(KC_Z), "UNDO"},       {C(KC_Y), "REDO"},     {C(KC_C), "COPY"},       {C(KC_V), "PASTE"},
-    {C(KC_X), "CUT"},        {G(S(KC_S)), "SNIP"},  {G(KC_TAB), "TASKS"},    {G(KC_D), "DESKTOP"},
-    {G(KC_L), "LOCK"},       {G(A(KC_K)), "MIC"},   {G(KC_E), "FILES"},      {C(S(KC_ESC)), "TASK MGR"},
-    {G(KC_V), "CLIPBOARD"},  {G(KC_DOT), "EMOJI"},  {C(S(KC_T)), "REOPEN"},  {G(KC_SPC), "KB LANG"},
-    {KC_CALC, "CALC"},
+    {C(KC_X), "CUT"},        {C(KC_A), "ALL"},      {C(KC_S), "SAVE"},       {C(KC_F), "FIND"},
+    {G(S(KC_S)), "SNIP"},    {G(KC_TAB), "TASKS"},  {G(KC_D), "DESKTOP"},    {G(KC_L), "LOCK"},
+    {G(A(KC_K)), "MIC"},     {G(KC_E), "FILES"},    {C(S(KC_ESC)), "TASK MGR"}, {G(KC_V), "CLIPBOARD"},
+    {G(KC_DOT), "EMOJI"},    {C(S(KC_T)), "REOPEN"}, {G(KC_SPC), "KB LANG"}, {C(KC_EQL), "ZOOM +"},
+    {C(KC_MINS), "ZOOM -"},
 };
 
+// Short name (max 10 chars) for any keycode, so the legend follows remaps made in Vial.
 static void describe(uint16_t keycode, char *out) {
     for (uint8_t i = 0; i < ARRAY_SIZE(shortcut_names); i++) {
         if (shortcut_names[i].keycode == keycode) {
@@ -111,14 +110,36 @@ static void describe(uint16_t keycode, char *out) {
             return;
         }
     }
-    bool ctrl = false;
+    char mods[6] = "";
     if (IS_QK_MODS(keycode)) {
-        ctrl    = QK_MODS_GET_MODS(keycode) & MOD_LCTL;
+        uint8_t m = QK_MODS_GET_MODS(keycode);
+        snprintf(mods, sizeof(mods), "%s%s%s%s+", m & MOD_LCTL ? "C" : "", m & MOD_LSFT ? "S" : "", m & MOD_LALT ? "A" : "", m & MOD_LGUI ? "G" : "");
         keycode = QK_MODS_GET_BASIC_KEYCODE(keycode);
     }
     if (IS_QK_LAYER_TAP(keycode)) keycode = QK_LAYER_TAP_GET_TAP_KEYCODE(keycode);
-    const char *name = NULL;
+    char        base[12] = "";
+    const char *name    = NULL;
     switch (keycode) {
+        case KC_NO: name = "-"; break;
+        case KC_A ... KC_Z: snprintf(base, sizeof(base), "%c", 'A' + keycode - KC_A); break;
+        case KC_1 ... KC_9: snprintf(base, sizeof(base), "%c", '1' + keycode - KC_1); break;
+        case KC_0: name = "0"; break;
+        case KC_F1 ... KC_F12: snprintf(base, sizeof(base), "F%d", 1 + keycode - KC_F1); break;
+        case KC_F13 ... KC_F24: snprintf(base, sizeof(base), "F%d", 13 + keycode - KC_F13); break;
+        case KC_ENT: name = "ENTER"; break;
+        case KC_ESC: name = "ESC"; break;
+        case KC_BSPC: name = "BKSP"; break;
+        case KC_TAB: name = "TAB"; break;
+        case KC_SPC: name = "SPACE"; break;
+        case KC_DEL: name = "DEL"; break;
+        case KC_HOME: name = "HOME"; break;
+        case KC_END: name = "END"; break;
+        case KC_PGUP: name = "PG UP"; break;
+        case KC_PGDN: name = "PG DN"; break;
+        case KC_UP: name = "UP"; break;
+        case KC_DOWN: name = "DOWN"; break;
+        case KC_LEFT: name = "LEFT"; break;
+        case KC_RGHT: name = "RIGHT"; break;
         case KC_VOLU: name = "VOL +"; break;
         case KC_VOLD: name = "VOL -"; break;
         case KC_MUTE: name = "MUTE"; break;
@@ -126,23 +147,29 @@ static void describe(uint16_t keycode, char *out) {
         case KC_MNXT: name = "NEXT"; break;
         case KC_MPRV: name = "PREV"; break;
         case KC_MSTP: name = "STOP"; break;
+        case KC_CALC: name = "CALC"; break;
         case KC_BRIU: name = "SCRN +"; break;
         case KC_BRID: name = "SCRN -"; break;
         case MS_WHLU: name = "SCRL UP"; break;
         case MS_WHLD: name = "SCRL DN"; break;
-        case KC_EQL: name = ctrl ? "ZOOM +" : "="; break;
-        case KC_MINS: name = ctrl ? "ZOOM -" : "-"; break;
         case QK_BOOT: name = "BOOT"; break;
-        case QK_RGB_MATRIX_TOGGLE ... QK_RGB_MATRIX_SPEED_DOWN: name = "RGB"; break;
-        case QK_TOGGLE_LAYER ... QK_TOGGLE_LAYER_MAX: name = "LAYER"; break;
+        case KC_MENU_OPEN: name = "MENU"; break;
+        case QK_RGB_MATRIX_TOGGLE: name = "LIGHTS"; break;
+        case QK_RGB_MATRIX_MODE_NEXT: name = "EFFECT"; break;
+        case QK_RGB_MATRIX_ON ... QK_RGB_MATRIX_OFF:
+        case QK_RGB_MATRIX_MODE_PREVIOUS ... QK_RGB_MATRIX_SPEED_DOWN: name = "RGB"; break;
+        case QK_DYNAMIC_MACRO_RECORD_START_1: name = "REC 1"; break;
+        case QK_DYNAMIC_MACRO_RECORD_START_2: name = "REC 2"; break;
+        case QK_DYNAMIC_MACRO_RECORD_STOP: name = "STOP REC"; break;
+        case QK_DYNAMIC_MACRO_PLAY_1: name = "PLAY 1"; break;
+        case QK_DYNAMIC_MACRO_PLAY_2: name = "PLAY 2"; break;
+        case QK_MACRO ... QK_MACRO_MAX: snprintf(base, sizeof(base), "MACRO %u", (keycode - QK_MACRO) & 31u); break;
+        case QK_MOMENTARY ... QK_MOMENTARY_MAX: snprintf(base, sizeof(base), "MO %s", layer_names[keycode & 3]); break;
+        case QK_TOGGLE_LAYER ... QK_TOGGLE_LAYER_MAX: snprintf(base, sizeof(base), "TG %s", layer_names[keycode & 3]); break;
+        case QK_TO ... QK_TO_MAX: snprintf(base, sizeof(base), "TO %s", layer_names[keycode & 3]); break;
+        default: snprintf(base, sizeof(base), "%04X", keycode); break;
     }
-    if (name) {
-        snprintf(out, 11, "%s", name);
-    } else if (keycode >= KC_F13 && keycode <= KC_F24) {
-        snprintf(out, 11, "%sF%d", ctrl ? "CTRL+" : "", 13 + keycode - KC_F13);
-    } else {
-        snprintf(out, 11, "0x%04X", keycode);
-    }
+    if (snprintf(out, 11, "%s%s", mods, name ? name : base) > 10) out[9] = '~'; // mark a cut name
 }
 
 // ---------------------------------------------------------------- menu
@@ -246,7 +273,7 @@ static void menu_select(void) {
             oled_set_brightness(cfg.oled_level * 17);
 #endif
             break;
-        case M_DEFAULT: set_single_persistent_default_layer(get_highest_layer(default_layer_state) ? 0 : 2); break;
+        case M_DEFAULT: set_single_persistent_default_layer(get_highest_layer(default_layer_state) ? BASE : MACRO); break;
         case M_BOOT: reset_keyboard(); break;
         case M_EXIT: open_menu(false); break;
     }
@@ -283,11 +310,6 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
     } else if (record->event.pressed) {
         knob_hold_used = true;
     }
-
-    if (record->event.pressed && (!IS_QK_LAYER_TAP(keycode) || record->tap.count)) {
-        describe(keycode, last_action);
-        note_keypress();
-    }
     return true;
 }
 
@@ -296,7 +318,6 @@ bool encoder_update_kb(uint8_t index, bool clockwise) {
     if (!encoder_update_user(index, clockwise)) return false;
     if (cfg.knob_reverse) clockwise = !clockwise;
     int8_t step = clockwise ? 1 : -1;
-    knob_position += step;
     knob_hold_used = true;
 
     if (menu_open) {
@@ -307,13 +328,10 @@ bool encoder_update_kb(uint8_t index, bool clockwise) {
             menu_slide      = step;
             menu_slide_time = timer_read();
         }
-    } else if (IS_LAYER_ON(1)) {
+    } else if (IS_LAYER_ON(FN)) {
         clockwise ? rgb_matrix_increase_val() : rgb_matrix_decrease_val();
-        snprintf(last_action, sizeof(last_action), "RGB %3d", rgb_matrix_get_val());
     } else {
-        uint16_t code = knob_mode_codes[cfg.knob_mode][clockwise];
-        tap_code16(code);
-        describe(code, last_action);
+        tap_code16(knob_mode_codes[cfg.knob_mode][clockwise]);
     }
     return false;
 }
@@ -366,31 +384,6 @@ static void bitmap(int x, int y, const uint8_t *data, uint8_t w, uint8_t h) {
     }
 }
 
-static void line(int x0, int y0, int x1, int y1) {
-    int dx = abs(x1 - x0), dy = -abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, err = dx + dy;
-    for (;;) {
-        oled_write_pixel(x0, y0, true);
-        if (x0 == x1 && y0 == y1) break;
-        int e2 = 2 * err;
-        if (e2 >= dy) err += dy, x0 += sx;
-        if (e2 <= dx) err += dx, y0 += sy;
-    }
-}
-
-// Knob dial: ring of ticks with a pointer that turns with the knob (30 detents per turn).
-static void draw_dial(uint8_t cx, uint8_t cy) {
-    for (uint8_t y = cy - 12; y <= cy + 12; y++) {
-        for (uint8_t x = cx - 12; x <= cx + 12; x++) oled_write_pixel(x, y, false);
-    }
-    for (uint8_t i = 0; i < 12; i++) {
-        float a = i * (float)M_PI / 6;
-        oled_write_pixel(cx + lroundf(11 * sinf(a)), cy - lroundf(11 * cosf(a)), true);
-    }
-    float a = knob_position * 2 * (float)M_PI / 30;
-    line(cx, cy, cx + lroundf(8 * sinf(a)), cy - lroundf(8 * cosf(a)));
-    rect(cx - 1, cy - 1, 3, 3, true);
-}
-
 static void draw_splash(uint32_t t) {
     text_centre(32, 18, "MACRO", 2, true);
     text_centre(32, 38, "PAD", 2, true);
@@ -399,49 +392,39 @@ static void draw_splash(uint32_t t) {
     for (uint8_t k = 0; k < 12; k++) rect(6 + (k % 4) * 14, 76 + (k / 4) * 14, 11, 11, k < lit);
 }
 
+// Home: what every key does on the active layer (Vial remaps included), pressed keys inverted,
+// so the pad needs no printed legends. Holding the knob shows the FN layer the same way.
 static void draw_home(void) {
     uint8_t layer = get_highest_layer(layer_state | default_layer_state);
     char    buf[11];
 
-    // Layer pill, caps lock flag.
-    fill(2, 1, 60, 11, true);
-    text_centre(32, 3, layer < ARRAY_SIZE(layer_names) ? layer_names[layer] : "?", 1, false);
-    if (host_keyboard_led_state().caps_lock) text(54, 3, "A", 1, false);
+    // Layer pill, or a blinking REC while a dynamic macro records.
+    bool blink = timer_read() / 400 & 1;
+    if (dm_recording) {
+        snprintf(buf, sizeof(buf), "REC %d", dm_recording > 0 ? 1 : 2);
+        fill(2, 1, 60, 11, blink);
+        text_centre(32, 3, buf, 1, !blink);
+    } else {
+        fill(2, 1, 60, 11, true);
+        text_centre(32, 3, layer < ARRAY_SIZE(layer_names) ? layer_names[layer] : "?", 1, false);
+    }
 
-    // Dial + knob mode + last action.
-    draw_dial(13, 24);
-    oled_set_cursor(5, 2);
-    oled_write(knob_mode_names[cfg.knob_mode], false);
-    oled_write_P(PSTR(" "), false);
-    snprintf(buf, sizeof(buf), "%-10s", last_action);
-    oled_set_cursor(0, 5);
-    oled_write(buf, false);
+    // What the knob turn does right now.
+    snprintf(buf, sizeof(buf), "KNOB %5s", IS_LAYER_ON(FN) ? "RGB" : knob_mode_names[cfg.knob_mode]);
+    fill(0, 14, 64, 8, false);
+    text(2, 14, buf, 1, true);
 
-    // Live key map, filled while held.
+    // The 12 keys, one row group per key row.
     for (uint8_t row = 0; row < 3; row++) {
-        for (uint8_t col = 0; col < 4; col++) rect(2 + col * 15, 50 + row * 13, 13, 11, matrix_is_on(row, col));
-    }
-
-    // Key count + one-minute activity sparkline.
-    snprintf(buf, sizeof(buf), "KEYS%6lu", (unsigned long)key_count);
-    oled_set_cursor(0, 12);
-    oled_write(buf, false);
-    advance_history();
-    uint8_t peak = 4;
-    for (uint8_t i = 0; i < 30; i++) peak = MAX(peak, history[i]);
-    for (uint8_t i = 0; i < 30; i++) {
-        uint8_t h = (uint16_t)history[i] * 14 / peak;
-        for (uint8_t y = 0; y < 14; y++) {
-            oled_write_pixel(61 - i * 2, 117 - y, y < h);
-            oled_write_pixel(60 - i * 2, 117 - y, false);
+        fill(2, 24 + row * 34, 60, 1, true);
+        for (uint8_t col = 0; col < 4; col++) {
+            keypos_t pos = {.row = row, .col = col};
+            bool     on  = matrix_is_on(row, col);
+            uint8_t  y   = 27 + row * 34 + col * 8;
+            describe(keymap_key_to_keycode(layer_switch_get_layer(pos), pos), buf);
+            fill(0, y - 1, 64, 8, on);
+            text(2, y - 1, buf, 1, !on);
         }
-    }
-    for (uint8_t x = 1; x < 63; x++) oled_write_pixel(x, 118, true);
-
-    // RGB brightness bar.
-    uint8_t fill = rgb_matrix_is_enabled() ? (uint16_t)rgb_matrix_get_val() * 60 / RGB_MATRIX_MAXIMUM_BRIGHTNESS : 0;
-    for (uint8_t x = 0; x < 62; x++) {
-        for (uint8_t y = 122; y < 127; y++) oled_write_pixel(1 + x, y, y == 122 || y == 126 || x == 0 || x == 61 || x <= fill);
     }
 }
 
@@ -502,7 +485,8 @@ bool oled_task_kb(void) {
     if (!oled_task_user()) return false;
     static uint8_t screen = 255;
     uint32_t       t      = timer_read32();
-    uint8_t        want   = t < 1500 ? 0 : menu_open ? 2 : last_input_activity_elapsed() > SCREENSAVER_AFTER ? 3 : 1;
+    bool           idle   = !dm_recording && last_input_activity_elapsed() > SCREENSAVER_AFTER;
+    uint8_t        want   = t < 1500 ? 0 : menu_open ? 2 : idle ? 3 : 1;
     if (want != screen) {
         oled_clear();
         screen = want;
@@ -523,10 +507,14 @@ bool oled_task_kb(void) {
 // On any layer above BASE, light only the keys that do something there; all keys blue in the menu.
 bool rgb_matrix_indicators_advanced_kb(uint8_t led_min, uint8_t led_max) {
     if (!rgb_matrix_indicators_advanced_user(led_min, led_max)) return false;
+    if (dm_recording) { // recording a dynamic macro: all keys red
+        for (uint8_t led = led_min; led < led_max; led++) rgb_matrix_set_color(led, rgb_matrix_get_val(), 0, 0);
+        return false;
+    }
     uint8_t layer = get_highest_layer(layer_state);
     if (layer == 0 && !menu_open) return true;
     uint8_t v      = rgb_matrix_get_val();
-    rgb_t   colour = menu_open ? (rgb_t){0, v / 2, v} : layer == 1 ? (rgb_t){v, v, v} : (rgb_t){v, v / 3, 0};
+    rgb_t   colour = menu_open ? (rgb_t){0, v / 2, v} : layer == FN ? (rgb_t){v, v, v} : (rgb_t){v, v / 3, 0};
     for (uint8_t row = 0; row < 3; row++) {
         for (uint8_t col = 0; col < 4; col++) {
             uint8_t led = g_led_config.matrix_co[row][col];

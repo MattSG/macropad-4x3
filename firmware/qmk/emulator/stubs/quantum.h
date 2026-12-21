@@ -21,6 +21,9 @@
 #define _______ KC_TRNS
 #define XXXXXXX KC_NO
 #define MOD_LCTL 0x01
+#define MOD_LSFT 0x02
+#define MOD_LALT 0x04
+#define MOD_LGUI 0x08
 #define QK_LCTL 0x0100
 #define QK_LSFT 0x0200
 #define QK_LALT 0x0400
@@ -34,6 +37,7 @@
 #define QK_MODS_GET_MODS(kc) (((kc) >> 8) & 0x1F)
 #define QK_MODS_GET_BASIC_KEYCODE(kc) ((kc) & 0xFF)
 #define QK_LAYER_TAP_GET_TAP_KEYCODE(kc) ((kc) & 0xFF)
+#define QK_TOGGLE_LAYER_GET_LAYER(kc) ((kc) & 0x1F)
 #define LAYOUT(k00, k01, k02, k03, k10, k11, k12, k13, k20, k21, k22, k23, knob) \
     {{k00, k01, k02, k03}, {k10, k11, k12, k13}, {k20, k21, k22, k23}, {knob, KC_NO, KC_NO, KC_NO}}
 
@@ -63,6 +67,9 @@ void     keyboard_pre_init_user(void);
 void     keyboard_post_init_user(void);
 bool     process_record_user(uint16_t keycode, keyrecord_t *record);
 bool     encoder_update_user(uint8_t index, bool clockwise);
+uint8_t  layer_switch_get_layer(keypos_t key);
+bool     dynamic_macro_record_start_user(int8_t direction), dynamic_macro_record_end_user(int8_t direction);
+bool     dynamic_macro_valid_key_user(uint16_t keycode, keyrecord_t *record);
 bool     rgb_matrix_is_enabled(void);
 uint8_t  rgb_matrix_get_mode(void), rgb_matrix_get_hue(void), rgb_matrix_get_sat(void), rgb_matrix_get_val(void), rgb_matrix_get_speed(void);
 void     rgb_matrix_toggle(void), rgb_matrix_step(void), rgb_matrix_step_reverse(void);
