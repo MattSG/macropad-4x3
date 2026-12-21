@@ -2,7 +2,8 @@
 
 Twelve MX keys (4 x 3, 19.05 mm pitch) with per-key RGB, a flush portrait 1.54" 128 x 64 OLED and a 24 mm
 knurled volume knob below it, USB-C on the top edge. QMK firmware: turn the knob for volume, tap to mute,
-hold for the FN layer, hold and release for the OLED menu. Keys send F13-F24 (CTRL layer: Ctrl+F13-F24).
+hold for the FN layer, hold and release for the OLED menu. Default keys are everyday shortcuts (undo/redo/copy/paste, snip, task view,
+desktop, lock, media, mic mute); a MACRO layer sends F13-F24.
 
 ## Files
 
@@ -62,25 +63,26 @@ while plugging in), then drop the UF2 on the RPI-RP2 drive. Knob-hold + bottom-r
 
 | Input | Action |
 | --- | --- |
-| Keys | F13-F24 (layer CTRL: Ctrl+F13-F24) |
+| BASE row 1 | undo, redo, copy, paste |
+| BASE row 2 | snip (Win+Shift+S), task view, show desktop, lock |
+| BASE row 3 | previous, play/pause, next, mic mute (Win+Alt+K) |
 | Knob turn | knob mode from the menu: volume (default), scroll, track, zoom, screen brightness |
 | Knob tap | mute |
-| Knob hold | FN layer: media keys, RGB on/effect/hue, CTRL layer toggle, menu, bootloader; turning sets RGB brightness |
+| Knob hold (FN) | row 1: files, calculator, task manager, MACRO toggle; row 2: clipboard history, emoji, reopen tab, keyboard language; row 3: menu, RGB on/off, RGB effect, bootloader; turning sets RGB brightness |
 | Knob hold ~0.7 s alone, release | OLED settings menu |
+| MACRO layer | F13-F24 for app-bound macros (toggle with FN + top-right, or make it the start-up layer) |
 
-OLED screens (portrait 64 x 128): boot splash; home = **Bongo Cat** (the classic animation ported from QMK's
-`keyboards/torn/bongocat.c`, GPL-2.0, art by StrayRogue and @DitzyFlama: paws alternate with each key, "ready"
-pose while typing, idle sway, naps with z's after 10 s) with the last key in big type and keys/KPM/knob mode, or
-the **info** home (knob dial, live 4x3 key map, one-minute activity graph, RGB bar); starfield after 30 s idle,
-off at 2 min.
+OLED screens (portrait 64 x 128): boot splash; home shows the layer, a knob dial with the knob mode, the name
+of the last shortcut sent, a live 4x3 key map, a key count with a one-minute activity graph and an RGB bar;
+starfield after 30 s idle, off at 2 min.
 
 **Settings menu:** a card carousel, one setting per screen with a pixel icon, its name, the value in big type,
 a slider for numbers and position dots; cards slide in as you turn. Push to edit (the value inverts), turn to
 change, push to save; any key leaves. Cards: lights, effect, brightness, hue, saturation, speed, screen
-brightness, knob mode, knob direction, flip, home screen, start-up layer, bootloader (asks "SURE?" first),
+brightness, knob mode, knob direction, flip, start-up layer, bootloader (asks "SURE?" first),
 exit. Settings live in EEPROM. RGB is capped at 96/255 (about 0.27 A full white, under the 0.5 A PTC).
 
-Bitmaps (cat frames, menu icons) are generated into `macropad_4x3/bitmaps.h` by `firmware/qmk/tools/make_bitmaps.py`.
+Menu icons are generated into `macropad_4x3/bitmaps.h` by `firmware/qmk/tools/make_bitmaps.py`.
 
 Build: copy `firmware/qmk/macropad_4x3` to `qmk_firmware/keyboards/` and run
 `qmk compile -kb macropad_4x3 -km default`.

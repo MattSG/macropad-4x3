@@ -22,7 +22,13 @@
 #define XXXXXXX KC_NO
 #define MOD_LCTL 0x01
 #define QK_LCTL 0x0100
+#define QK_LSFT 0x0200
+#define QK_LALT 0x0400
+#define QK_LGUI 0x0800
 #define C(kc) (QK_LCTL | (kc))
+#define S(kc) (QK_LSFT | (kc))
+#define A(kc) (QK_LALT | (kc))
+#define G(kc) (QK_LGUI | (kc))
 #define LT(layer, kc) (QK_LAYER_TAP | (((layer) & 0xF) << 8) | ((kc) & 0xFF))
 #define TG(layer) (QK_TOGGLE_LAYER | ((layer) & 0x1F))
 #define QK_MODS_GET_MODS(kc) (((kc) >> 8) & 0x1F)

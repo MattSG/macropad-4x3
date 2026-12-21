@@ -1,7 +1,7 @@
 // Copyright 2026 MattSG
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Keyboard-level behaviour: OLED screens (boot splash, bongo cat / info home, menu, screensaver), the on-screen
+// Keyboard-level behaviour: OLED screens (boot splash, home, menu, screensaver), the on-screen
 // settings menu driven by the knob, knob modes, and per-layer key lighting.
 #include QMK_KEYBOARD_H
 #include <stdio.h>
@@ -21,7 +21,6 @@ typedef union {
         bool    knob_reverse : 1;
         bool    oled_flip : 1;
         uint8_t oled_level : 4; // brightness = level * 17
-        bool    home_info : 1;  // home screen: false = bongo cat, true = info/dial
     };
 } kb_config_t;
 
@@ -44,7 +43,7 @@ void eeconfig_init_kb(void) {
 
 // ---------------------------------------------------------------- state
 
-static const char *const layer_names[] = {"BASE", "FN", "CTRL", "EXTRA"};
+static const char *const layer_names[] = {"BASE", "FN", "MACRO", "EXTRA"};
 static char     last_action[11] = "READY";
 static int16_t  knob_position;       // virtual dial angle, 30 detents per turn
 static uint32_t key_count;
@@ -55,8 +54,6 @@ static bool     menu_editing;
 static uint8_t  menu_item;
 static int8_t   menu_slide;          // direction of the last move, for the card slide-in
 static uint16_t menu_slide_time;
-static uint8_t  cat_paw;             // paw last brought down: 1 left, 2 right
-static uint32_t cat_paw_time;
 static uint16_t knob_hold_timer;
 static bool     knob_hold_used;
 
@@ -72,8 +69,6 @@ static void note_keypress(void) {
     advance_history();
     if (history[0] < 255) history[0]++;
     key_count++;
-    cat_paw      = cat_paw == 1 ? 2 : 1;
-    cat_paw_time = timer_read32();
 }
 
 void keyboard_pre_init_kb(void) {
@@ -98,7 +93,24 @@ void keyboard_post_init_kb(void) {
 
 // ---------------------------------------------------------------- key names for the OLED
 
+static const struct {
+    uint16_t    keycode;
+    const char *name;
+} shortcut_names[] = {
+    {C(KC_Z), "UNDO"},       {C(KC_Y), "REDO"},     {C(KC_C), "COPY"},       {C(KC_V), "PASTE"},
+    {C(KC_X), "CUT"},        {G(S(KC_S)), "SNIP"},  {G(KC_TAB), "TASKS"},    {G(KC_D), "DESKTOP"},
+    {G(KC_L), "LOCK"},       {G(A(KC_K)), "MIC"},   {G(KC_E), "FILES"},      {C(S(KC_ESC)), "TASK MGR"},
+    {G(KC_V), "CLIPBOARD"},  {G(KC_DOT), "EMOJI"},  {C(S(KC_T)), "REOPEN"},  {G(KC_SPC), "KB LANG"},
+    {KC_CALC, "CALC"},
+};
+
 static void describe(uint16_t keycode, char *out) {
+    for (uint8_t i = 0; i < ARRAY_SIZE(shortcut_names); i++) {
+        if (shortcut_names[i].keycode == keycode) {
+            snprintf(out, 11, "%s", shortcut_names[i].name);
+            return;
+        }
+    }
     bool ctrl = false;
     if (IS_QK_MODS(keycode)) {
         ctrl    = QK_MODS_GET_MODS(keycode) & MOD_LCTL;
@@ -135,7 +147,7 @@ static void describe(uint16_t keycode, char *out) {
 
 // ---------------------------------------------------------------- menu
 
-enum menu_items { M_RGB, M_EFFECT, M_BRIGHT, M_HUE, M_SAT, M_SPEED, M_OLED, M_KNOB, M_REVERSE, M_FLIP, M_HOME, M_DEFAULT, M_BOOT, M_EXIT, M_COUNT };
+enum menu_items { M_RGB, M_EFFECT, M_BRIGHT, M_HUE, M_SAT, M_SPEED, M_OLED, M_KNOB, M_REVERSE, M_FLIP, M_DEFAULT, M_BOOT, M_EXIT, M_COUNT };
 static bool menu_item_is_value(uint8_t item) {
     return item == M_EFFECT || item == M_BRIGHT || item == M_HUE || item == M_SAT || item == M_SPEED || item == M_OLED || item == M_KNOB;
 }
@@ -179,8 +191,7 @@ static menu_card_t menu_card(uint8_t item) {
             break;
         case M_REVERSE: c.name = "KNOB DIR", c.icon = icon_dir, snprintf(c.value, 6, "%s", cfg.knob_reverse ? "REV" : "FWD"); break;
         case M_FLIP: c.name = "FLIP", c.icon = icon_flip, snprintf(c.value, 6, "%s", cfg.oled_flip ? "ON" : "OFF"); break;
-        case M_HOME: c.name = "HOME", c.icon = icon_home, snprintf(c.value, 6, "%s", cfg.home_info ? "INFO" : "CAT"); break;
-        case M_DEFAULT: c.name = "START", c.icon = icon_layer, snprintf(c.value, 6, "%s", get_highest_layer(default_layer_state) ? "CTRL" : "BASE"); break;
+        case M_DEFAULT: c.name = "START", c.icon = icon_layer, snprintf(c.value, 6, "%s", get_highest_layer(default_layer_state) ? "MACRO" : "BASE"); break;
         case M_BOOT:
             c.name = "BOOTLOADER", c.icon = icon_boot, c.hint = menu_editing ? "push again" : "push: flash";
             snprintf(c.value, 6, "%s", menu_editing ? "SURE?" : "");
@@ -234,10 +245,6 @@ static void menu_select(void) {
             oled_init(cfg.oled_flip ? OLED_ROTATION_270 : OLED_ROTATION_90);
             oled_set_brightness(cfg.oled_level * 17);
 #endif
-            break;
-        case M_HOME:
-            cfg.home_info = !cfg.home_info;
-            eeconfig_update_kb(cfg.raw);
             break;
         case M_DEFAULT: set_single_persistent_default_layer(get_highest_layer(default_layer_state) ? 0 : 2); break;
         case M_BOOT: reset_keyboard(); break;
@@ -438,55 +445,6 @@ static void draw_home(void) {
     }
 }
 
-// ---- Bongo cat home: the classic animation (ported from QMK keyboards/torn), tap frames alternate paws
-// per key press, "ready" pose while you are typing, idle sway otherwise, naps after 10 s.
-
-static void draw_cat_home(void) {
-    uint8_t  layer = get_highest_layer(layer_state | default_layer_state);
-    uint32_t now   = timer_read32();
-    uint32_t since = now - cat_paw_time;
-    bool     asleep = last_input_activity_elapsed() > 10000;
-    char     buf[12];
-
-    fill(0, 0, 64, 128, false);
-    // Layer as a pill at the top.
-    const char *name = layer < ARRAY_SIZE(layer_names) ? layer_names[layer] : "?";
-    fill(2, 1, 60, 11, true);
-    text_centre(32, 3, name, 1, false);
-    if (host_keyboard_led_state().caps_lock) text(54, 3, "A", 1, false);
-
-    // The cat, 64 x 32.
-    static const uint8_t *const idle[] = {bongo_idle0, bongo_idle1, bongo_idle2, bongo_idle3, bongo_idle4};
-    const uint8_t *frame = since < 150 && key_count ? (cat_paw == 1 ? bongo_tap1 : bongo_tap0)
-                         : since < 1500 && key_count ? bongo_prep0
-                         : asleep ? bongo_idle0
-                         : idle[(now / 200) % 5];
-    bitmap(0, 22, frame, BONGO_W, BONGO_H);
-    if (asleep) { // z's drifting up from the cat
-        uint8_t phase = (now / 300) % 8;
-        text(30 + phase, 20 - phase, "z", 1, true);
-        if (phase > 3) text(38 + phase, 16 - phase, "Z", 1, true);
-    }
-
-    // Last action, big when it fits.
-    uint8_t scale = text_width(last_action, 2) <= 62 ? 2 : 1;
-    text_centre(32, scale == 2 ? 64 : 68, last_action, scale, true);
-
-    // Stats.
-    uint16_t per_minute = 0;
-    advance_history();
-    for (uint8_t i = 0; i < 30; i++) per_minute += history[i];
-    line(4, 88, 59, 88);
-    text(2, 94, "KEYS", 1, true);
-    snprintf(buf, sizeof(buf), "%lu", (unsigned long)key_count);
-    text(62 - text_width(buf, 1), 94, buf, 1, true);
-    text(2, 105, "KPM", 1, true);
-    snprintf(buf, sizeof(buf), "%u", per_minute);
-    text(62 - text_width(buf, 1), 105, buf, 1, true);
-    text(2, 116, "KNOB", 1, true);
-    text(62 - text_width(knob_mode_names[cfg.knob_mode], 1), 116, knob_mode_names[cfg.knob_mode], 1, true);
-}
-
 // Settings as a carousel of cards: icon, name, big value, slider, hint; cards slide in as you turn.
 static void draw_menu(void) {
     fill(0, 0, 64, 128, false);
@@ -544,7 +502,7 @@ bool oled_task_kb(void) {
     if (!oled_task_user()) return false;
     static uint8_t screen = 255;
     uint32_t       t      = timer_read32();
-    uint8_t        want   = t < 1500 ? 0 : menu_open ? 2 : last_input_activity_elapsed() > SCREENSAVER_AFTER ? 3 : cfg.home_info ? 1 : 4;
+    uint8_t        want   = t < 1500 ? 0 : menu_open ? 2 : last_input_activity_elapsed() > SCREENSAVER_AFTER ? 3 : 1;
     if (want != screen) {
         oled_clear();
         screen = want;
@@ -554,7 +512,6 @@ bool oled_task_kb(void) {
         case 1: draw_home(); break;
         case 2: draw_menu(); break;
         case 3: draw_screensaver(); break;
-        case 4: draw_cat_home(); break;
     }
     return false;
 }
