@@ -1,6 +1,6 @@
 # Macropad 4x3
 
-4x3 MX macropad with per-key RGB (SK6812MINI-E), EC11 knob and 1.54" SSD1309 OLED, on a Waveshare RP2040-Zero.
+4x3 MX macropad with per-key RGB (SK6812MINI-012), EC11 knob and 1.54" SSD1309 OLED, on a Waveshare RP2040-Zero.
 
 * Hardware: https://github.com/MattSG/macropad-4x3
 

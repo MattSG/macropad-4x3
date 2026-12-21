@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Keyboard-level behaviour: OLED screens (boot splash, key legend, menu, screensaver), the on-screen
-// settings menu driven by the knob, knob modes, dynamic macro status and per-layer key lighting.
+// settings menu driven by the knob, knob presets, dynamic macro status and per-layer key lighting.
 #include QMK_KEYBOARD_H
 #include <stdio.h>
 #include "macropad_4x3.h"
 #ifdef OLED_ENABLE
 #    include "bitmaps.h"
-#    include "glcdfont.c" // QMK's 6x8 font, for text at any pixel position and at 2x
+#    include "fonts.h"
 #endif
 
 // ---------------------------------------------------------------- persistent settings
@@ -16,7 +16,6 @@
 typedef union {
     uint32_t raw;
     struct {
-        uint8_t knob_mode : 3;
         bool    knob_reverse : 1;
         bool    oled_flip : 1;
         uint8_t oled_level : 4; // brightness = level * 17
@@ -25,16 +24,30 @@ typedef union {
 
 static kb_config_t cfg;
 
-enum knob_modes { KNOB_VOLUME, KNOB_SCROLL, KNOB_TRACK, KNOB_ZOOM, KNOB_SCREEN, KNOB_MODE_COUNT };
-static const char *const knob_mode_names[] = {"VOL", "SCRL", "TRCK", "ZOOM", "SCRN"};
-static const uint16_t knob_mode_codes[][2] = {
-    // {counter-clockwise, clockwise}
-    {KC_VOLD, KC_VOLU}, {MS_WHLD, MS_WHLU}, {KC_MPRV, KC_MNXT}, {C(KC_MINS), C(KC_EQL)}, {KC_BRID, KC_BRIU},
+// Knob turns are ordinary keycodes in the encoder map, per layer and editable in Vial. The KNOB menu
+// card writes one of these presets into BASE's entry of that same map.
+static const struct {
+    const char *name;
+    uint16_t    ccw, cw;
+} knob_presets[] = {
+    {"Vol", KC_VOLD, KC_VOLU},             {"Scroll", MS_WHLD, MS_WHLU}, {"Track", KC_MPRV, KC_MNXT},
+    {"Zoom", C(KC_MINS), C(KC_EQL)},       {"Screen", KC_BRID, KC_BRIU}, {"Light", RM_VALD, RM_VALU},
 };
+
+static uint16_t knob_keycode(uint8_t layer, bool clockwise) {
+    return keymap_key_to_keycode(layer, (keypos_t){.row = clockwise ? KEYLOC_ENCODER_CW : KEYLOC_ENCODER_CCW, .col = 0});
+}
+
+// Index of the preset matching a pair of turn keycodes, or -1 for a custom pair.
+static int8_t knob_preset(uint16_t ccw, uint16_t cw) {
+    for (uint8_t i = 0; i < ARRAY_SIZE(knob_presets); i++) {
+        if (knob_presets[i].ccw == ccw && knob_presets[i].cw == cw) return i;
+    }
+    return -1;
+}
 
 void eeconfig_init_kb(void) {
     cfg.raw          = 0;
-    cfg.knob_mode    = KNOB_VOLUME;
     cfg.oled_level   = 6;
     eeconfig_update_kb(cfg.raw);
     eeconfig_init_user();
@@ -42,7 +55,7 @@ void eeconfig_init_kb(void) {
 
 // ---------------------------------------------------------------- state
 
-static const char *const layer_names[] = {"BASE", "MACRO", "FN", "EXTRA"};
+static const char *const layer_names[] = {"Base", "Macro", "Fn", "Extra"};
 static bool     menu_open;
 static bool     menu_editing;
 static uint8_t  menu_item;
@@ -50,6 +63,8 @@ static int8_t   menu_slide;          // direction of the last move, for the card
 static uint16_t menu_slide_time;
 static uint16_t knob_hold_timer;
 static bool     knob_hold_used;
+static char     knob_action[11];     // what the knob last sent, shown briefly on the home screen
+static uint16_t knob_action_time;
 static int8_t   dm_recording;        // dynamic macro being recorded: 1, -1 (slot 2) or 0
 
 void keyboard_pre_init_kb(void) {
@@ -63,7 +78,6 @@ void keyboard_pre_init_kb(void) {
 
 void keyboard_post_init_kb(void) {
     cfg.raw = eeconfig_read_kb();
-    if (cfg.knob_mode >= KNOB_MODE_COUNT) cfg.knob_mode = KNOB_VOLUME;
     if (cfg.oled_level == 0) cfg.oled_level = 6;
 #ifdef OLED_ENABLE
     oled_set_brightness(cfg.oled_level * 17);
@@ -94,12 +108,12 @@ static const struct {
     uint16_t    keycode;
     const char *name;
 } shortcut_names[] = {
-    {C(KC_Z), "UNDO"},       {C(KC_Y), "REDO"},     {C(KC_C), "COPY"},       {C(KC_V), "PASTE"},
-    {C(KC_X), "CUT"},        {C(KC_A), "ALL"},      {C(KC_S), "SAVE"},       {C(KC_F), "FIND"},
-    {G(S(KC_S)), "SNIP"},    {G(KC_TAB), "TASKS"},  {G(KC_D), "DESKTOP"},    {G(KC_L), "LOCK"},
-    {G(A(KC_K)), "MIC"},     {G(KC_E), "FILES"},    {C(S(KC_ESC)), "TASK MGR"}, {G(KC_V), "CLIPBOARD"},
-    {G(KC_DOT), "EMOJI"},    {C(S(KC_T)), "REOPEN"}, {G(KC_SPC), "KB LANG"}, {C(KC_EQL), "ZOOM +"},
-    {C(KC_MINS), "ZOOM -"},
+    {C(KC_Z), "Undo"},       {C(KC_Y), "Redo"},     {C(KC_C), "Copy"},       {C(KC_V), "Paste"},
+    {C(KC_X), "Cut"},        {C(KC_A), "Select all"},      {C(KC_S), "Save"},       {C(KC_F), "Find"},
+    {G(S(KC_S)), "Snip"},    {G(KC_TAB), "Tasks"},  {G(KC_D), "Desktop"},    {G(KC_L), "Lock"},
+    {G(A(KC_K)), "Mic mute"},     {G(KC_E), "Files"},    {C(S(KC_ESC)), "Task mgr"}, {G(KC_V), "Clipboard"},
+    {G(KC_DOT), "Emoji"},    {C(S(KC_T)), "Reopen"}, {G(KC_SPC), "Language"}, {C(KC_EQL), "Zoom +"},
+    {C(KC_MINS), "Zoom -"},
 };
 
 // Short name (max 10 chars) for any keycode, so the legend follows remaps made in Vial.
@@ -126,44 +140,47 @@ static void describe(uint16_t keycode, char *out) {
         case KC_0: name = "0"; break;
         case KC_F1 ... KC_F12: snprintf(base, sizeof(base), "F%d", 1 + keycode - KC_F1); break;
         case KC_F13 ... KC_F24: snprintf(base, sizeof(base), "F%d", 13 + keycode - KC_F13); break;
-        case KC_ENT: name = "ENTER"; break;
-        case KC_ESC: name = "ESC"; break;
-        case KC_BSPC: name = "BKSP"; break;
-        case KC_TAB: name = "TAB"; break;
-        case KC_SPC: name = "SPACE"; break;
-        case KC_DEL: name = "DEL"; break;
-        case KC_HOME: name = "HOME"; break;
-        case KC_END: name = "END"; break;
-        case KC_PGUP: name = "PG UP"; break;
-        case KC_PGDN: name = "PG DN"; break;
-        case KC_UP: name = "UP"; break;
-        case KC_DOWN: name = "DOWN"; break;
-        case KC_LEFT: name = "LEFT"; break;
-        case KC_RGHT: name = "RIGHT"; break;
-        case KC_VOLU: name = "VOL +"; break;
-        case KC_VOLD: name = "VOL -"; break;
-        case KC_MUTE: name = "MUTE"; break;
-        case KC_MPLY: name = "PLAY"; break;
-        case KC_MNXT: name = "NEXT"; break;
-        case KC_MPRV: name = "PREV"; break;
-        case KC_MSTP: name = "STOP"; break;
-        case KC_CALC: name = "CALC"; break;
-        case KC_BRIU: name = "SCRN +"; break;
-        case KC_BRID: name = "SCRN -"; break;
-        case MS_WHLU: name = "SCRL UP"; break;
-        case MS_WHLD: name = "SCRL DN"; break;
-        case QK_BOOT: name = "BOOT"; break;
-        case KC_MENU_OPEN: name = "MENU"; break;
-        case QK_RGB_MATRIX_TOGGLE: name = "LIGHTS"; break;
-        case QK_RGB_MATRIX_MODE_NEXT: name = "EFFECT"; break;
+        case KC_ENT: name = "Enter"; break;
+        case KC_ESC: name = "Esc"; break;
+        case KC_BSPC: name = "Backspace"; break;
+        case KC_TAB: name = "Tab"; break;
+        case KC_SPC: name = "Space"; break;
+        case KC_DEL: name = "Delete"; break;
+        case KC_HOME: name = "Home"; break;
+        case KC_END: name = "End"; break;
+        case KC_PGUP: name = "Page up"; break;
+        case KC_PGDN: name = "Page down"; break;
+        case KC_UP: name = "Up"; break;
+        case KC_DOWN: name = "Down"; break;
+        case KC_LEFT: name = "Left"; break;
+        case KC_RGHT: name = "Right"; break;
+        case KC_VOLU: name = "Vol +"; break;
+        case KC_VOLD: name = "Vol -"; break;
+        case KC_MUTE: name = "Mute"; break;
+        case KC_MPLY: name = "Play"; break;
+        case KC_MNXT: name = "Next"; break;
+        case KC_MPRV: name = "Prev"; break;
+        case KC_MSTP: name = "Stop"; break;
+        case KC_CALC: name = "Calc"; break;
+        case KC_BRIU: name = "Screen +"; break;
+        case KC_BRID: name = "Screen -"; break;
+        case MS_WHLU: name = "Scroll up"; break;
+        case MS_WHLD: name = "Scroll dn"; break;
+        case QK_BOOT: name = "Bootloader"; break;
+        case KC_MENU_OPEN: name = "Menu"; break;
+        case QK_RGB_MATRIX_TOGGLE: name = "Lights"; break;
+        case QK_RGB_MATRIX_MODE_NEXT: name = "Effect"; break;
+        case QK_RGB_MATRIX_VALUE_UP: name = "Light +"; break;
+        case QK_RGB_MATRIX_VALUE_DOWN: name = "Light -"; break;
         case QK_RGB_MATRIX_ON ... QK_RGB_MATRIX_OFF:
-        case QK_RGB_MATRIX_MODE_PREVIOUS ... QK_RGB_MATRIX_SPEED_DOWN: name = "RGB"; break;
-        case QK_DYNAMIC_MACRO_RECORD_START_1: name = "REC 1"; break;
-        case QK_DYNAMIC_MACRO_RECORD_START_2: name = "REC 2"; break;
-        case QK_DYNAMIC_MACRO_RECORD_STOP: name = "STOP REC"; break;
-        case QK_DYNAMIC_MACRO_PLAY_1: name = "PLAY 1"; break;
-        case QK_DYNAMIC_MACRO_PLAY_2: name = "PLAY 2"; break;
-        case QK_MACRO ... QK_MACRO_MAX: snprintf(base, sizeof(base), "MACRO %u", (keycode - QK_MACRO) & 31u); break;
+        case QK_RGB_MATRIX_MODE_PREVIOUS ... QK_RGB_MATRIX_SATURATION_DOWN:
+        case QK_RGB_MATRIX_SPEED_UP ... QK_RGB_MATRIX_SPEED_DOWN: name = "RGB"; break;
+        case QK_DYNAMIC_MACRO_RECORD_START_1: name = "Rec 1"; break;
+        case QK_DYNAMIC_MACRO_RECORD_START_2: name = "Rec 2"; break;
+        case QK_DYNAMIC_MACRO_RECORD_STOP: name = "Stop rec"; break;
+        case QK_DYNAMIC_MACRO_PLAY_1: name = "Play 1"; break;
+        case QK_DYNAMIC_MACRO_PLAY_2: name = "Play 2"; break;
+        case QK_MACRO ... QK_MACRO_MAX: snprintf(base, sizeof(base), "Macro %u", (keycode - QK_MACRO) & 31u); break;
         case QK_MOMENTARY ... QK_MOMENTARY_MAX: snprintf(base, sizeof(base), "MO %s", layer_names[keycode & 3]); break;
         case QK_TOGGLE_LAYER ... QK_TOGGLE_LAYER_MAX: snprintf(base, sizeof(base), "TG %s", layer_names[keycode & 3]); break;
         case QK_TO ... QK_TO_MAX: snprintf(base, sizeof(base), "TO %s", layer_names[keycode & 3]); break;
@@ -174,9 +191,13 @@ static void describe(uint16_t keycode, char *out) {
 
 // ---------------------------------------------------------------- menu
 
-enum menu_items { M_RGB, M_EFFECT, M_BRIGHT, M_HUE, M_SAT, M_SPEED, M_OLED, M_KNOB, M_REVERSE, M_FLIP, M_DEFAULT, M_BOOT, M_EXIT, M_COUNT };
+enum menu_items { M_RGB, M_EFFECT, M_BRIGHT, M_HUE, M_SAT, M_SPEED, M_OLED,
+#ifdef DYNAMIC_KEYMAP_ENABLE
+                  M_KNOB, // needs the keymap in EEPROM (Vial build)
+#endif
+                  M_REVERSE, M_FLIP, M_DEFAULT, M_BOOT, M_EXIT, M_COUNT };
 static bool menu_item_is_value(uint8_t item) {
-    return item == M_EFFECT || item == M_BRIGHT || item == M_HUE || item == M_SAT || item == M_SPEED || item == M_OLED || item == M_KNOB;
+    return item >= M_EFFECT && item < M_REVERSE;
 }
 
 static void open_menu(bool open) {
@@ -191,39 +212,43 @@ static void open_menu(bool open) {
 // One menu card: name, short value (big text), optional slider 0-255 (-1 = none), hint, icon.
 typedef struct {
     const char    *name, *hint;
-    char           value[6];
+    char           value[8];
     int16_t        slider;
     const uint8_t *icon;
 } menu_card_t;
 
 static menu_card_t menu_card(uint8_t item) {
-    menu_card_t c = {.slider = -1, .hint = menu_item_is_value(item) ? (menu_editing ? "push: save" : "push: edit") : "push: swap"};
+    menu_card_t c = {.slider = -1, .hint = menu_item_is_value(item) ? (menu_editing ? "Push to save" : "Push to edit") : "Push to swap"};
     switch (item) {
-        case M_RGB: c.name = "LIGHTS", c.icon = icon_lights, snprintf(c.value, 6, "%s", rgb_matrix_is_enabled() ? "ON" : "OFF"); break;
+        case M_RGB: c.name = "Lights", c.icon = icon_lights, snprintf(c.value, sizeof(c.value), "%s", rgb_matrix_is_enabled() ? "On" : "Off"); break;
         case M_EFFECT:
-            c.name = "EFFECT", c.icon = icon_effect, snprintf(c.value, 6, "%d", rgb_matrix_get_mode());
+            c.name = "Effect", c.icon = icon_effect, snprintf(c.value, sizeof(c.value), "%d", rgb_matrix_get_mode());
             c.slider = (rgb_matrix_get_mode() - 1) * 255 / MAX(RGB_MATRIX_EFFECT_MAX - 2, 1);
             break;
         case M_BRIGHT:
-            c.name = "BRIGHTNESS", c.icon = icon_bright, c.slider = rgb_matrix_get_val() * 255 / RGB_MATRIX_MAXIMUM_BRIGHTNESS;
-            snprintf(c.value, 6, "%d%%", rgb_matrix_get_val() * 100 / RGB_MATRIX_MAXIMUM_BRIGHTNESS);
+            c.name = "Brightness", c.icon = icon_bright, c.slider = rgb_matrix_get_val() * 255 / RGB_MATRIX_MAXIMUM_BRIGHTNESS;
+            snprintf(c.value, sizeof(c.value), "%d%%", rgb_matrix_get_val() * 100 / RGB_MATRIX_MAXIMUM_BRIGHTNESS);
             break;
-        case M_HUE: c.name = "HUE", c.icon = icon_hue, c.slider = rgb_matrix_get_hue(), snprintf(c.value, 6, "%d", rgb_matrix_get_hue() * 360 / 256); break;
-        case M_SAT: c.name = "SATURATION", c.icon = icon_sat, c.slider = rgb_matrix_get_sat(), snprintf(c.value, 6, "%d%%", rgb_matrix_get_sat() * 100 / 255); break;
-        case M_SPEED: c.name = "SPEED", c.icon = icon_speed, c.slider = rgb_matrix_get_speed(), snprintf(c.value, 6, "%d%%", rgb_matrix_get_speed() * 100 / 255); break;
-        case M_OLED: c.name = "SCREEN", c.icon = icon_screen, c.slider = cfg.oled_level * 17, snprintf(c.value, 6, "%d%%", cfg.oled_level * 100 / 15); break;
-        case M_KNOB:
-            c.name = "KNOB MODE", c.icon = icon_knob, snprintf(c.value, 6, "%s", knob_mode_names[cfg.knob_mode]);
-            c.slider = cfg.knob_mode * 255 / (KNOB_MODE_COUNT - 1);
+        case M_HUE: c.name = "Hue", c.icon = icon_hue, c.slider = rgb_matrix_get_hue(), snprintf(c.value, sizeof(c.value), "%d", rgb_matrix_get_hue() * 360 / 256); break;
+        case M_SAT: c.name = "Saturation", c.icon = icon_sat, c.slider = rgb_matrix_get_sat(), snprintf(c.value, sizeof(c.value), "%d%%", rgb_matrix_get_sat() * 100 / 255); break;
+        case M_SPEED: c.name = "Speed", c.icon = icon_speed, c.slider = rgb_matrix_get_speed(), snprintf(c.value, sizeof(c.value), "%d%%", rgb_matrix_get_speed() * 100 / 255); break;
+        case M_OLED: c.name = "Screen", c.icon = icon_screen, c.slider = cfg.oled_level * 17, snprintf(c.value, sizeof(c.value), "%d%%", cfg.oled_level * 100 / 15); break;
+#ifdef DYNAMIC_KEYMAP_ENABLE
+        case M_KNOB: {
+            int8_t preset = knob_preset(knob_keycode(BASE, false), knob_keycode(BASE, true));
+            c.name = "Knob turn", c.icon = icon_knob, snprintf(c.value, sizeof(c.value), "%s", preset < 0 ? "Custom" : knob_presets[preset].name);
+            if (preset >= 0) c.slider = preset * 255 / (ARRAY_SIZE(knob_presets) - 1);
             break;
-        case M_REVERSE: c.name = "KNOB DIR", c.icon = icon_dir, snprintf(c.value, 6, "%s", cfg.knob_reverse ? "REV" : "FWD"); break;
-        case M_FLIP: c.name = "FLIP", c.icon = icon_flip, snprintf(c.value, 6, "%s", cfg.oled_flip ? "ON" : "OFF"); break;
-        case M_DEFAULT: c.name = "START", c.icon = icon_layer, snprintf(c.value, 6, "%s", get_highest_layer(default_layer_state) ? "MACRO" : "BASE"); break;
+        }
+#endif
+        case M_REVERSE: c.name = "Knob dir", c.icon = icon_dir, snprintf(c.value, sizeof(c.value), "%s", cfg.knob_reverse ? "Rev" : "Fwd"); break;
+        case M_FLIP: c.name = "Flip", c.icon = icon_flip, snprintf(c.value, sizeof(c.value), "%s", cfg.oled_flip ? "On" : "Off"); break;
+        case M_DEFAULT: c.name = "Start layer", c.icon = icon_layer, snprintf(c.value, sizeof(c.value), "%s", get_highest_layer(default_layer_state) ? "Macro" : "Base"); break;
         case M_BOOT:
-            c.name = "BOOTLOADER", c.icon = icon_boot, c.hint = menu_editing ? "push again" : "push: flash";
-            snprintf(c.value, 6, "%s", menu_editing ? "SURE?" : "");
+            c.name = "Bootloader", c.icon = icon_boot, c.hint = menu_editing ? "Push again" : "Push to flash";
+            snprintf(c.value, sizeof(c.value), "%s", menu_editing ? "Sure?" : "");
             break;
-        default: c.name = "EXIT", c.icon = icon_exit, c.hint = "push: close", c.value[0] = 0; break;
+        default: c.name = "Exit", c.icon = icon_exit, c.hint = "Push to close", c.value[0] = 0; break;
     }
     return c;
 }
@@ -243,10 +268,15 @@ static void menu_adjust(int8_t step) {
 #endif
             eeconfig_update_kb(cfg.raw);
             break;
-        case M_KNOB:
-            cfg.knob_mode = (cfg.knob_mode + KNOB_MODE_COUNT + step) % KNOB_MODE_COUNT;
-            eeconfig_update_kb(cfg.raw);
+#ifdef DYNAMIC_KEYMAP_ENABLE
+        case M_KNOB: { // a custom pair (-1) steps to the first or last preset
+            int8_t count = ARRAY_SIZE(knob_presets), preset = knob_preset(knob_keycode(BASE, false), knob_keycode(BASE, true));
+            preset       = preset < 0 ? (step > 0 ? 0 : count - 1) : (preset + count + step) % count;
+            dynamic_keymap_set_encoder(BASE, 0, false, knob_presets[preset].ccw);
+            dynamic_keymap_set_encoder(BASE, 0, true, knob_presets[preset].cw);
             break;
+        }
+#endif
     }
 }
 
@@ -281,13 +311,39 @@ static void menu_select(void) {
 
 // ---------------------------------------------------------------- input
 
-bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
-    bool knob_key = record->event.key.row == 3 && record->event.key.col == 0;
+// "Knob dir" = Rev: swap the direction before the keymap lookup, so it applies to every layer and the menu.
+bool pre_process_record_kb(uint16_t keycode, keyrecord_t *record) {
+    if (cfg.knob_reverse && IS_ENCODEREVENT(record->event)) {
+        bool cw               = record->event.type == ENCODER_CW_EVENT;
+        record->event.type    = cw ? ENCODER_CCW_EVENT : ENCODER_CW_EVENT;
+        record->event.key.row = cw ? KEYLOC_ENCODER_CCW : KEYLOC_ENCODER_CW;
+        keycode               = keymap_key_to_keycode(layer_switch_get_layer(record->event.key), record->event.key);
+    }
+    return pre_process_record_user(keycode, record);
+}
 
-    // The menu is modal: knob push selects, any other key closes it. Releases pass through so
+static void menu_turn(int8_t step) {
+    if (menu_editing) {
+        menu_adjust(step);
+    } else {
+        menu_item       = (menu_item + M_COUNT + step) % M_COUNT;
+        menu_slide      = step;
+        menu_slide_time = timer_read();
+    }
+}
+
+bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
+    bool knob_key  = record->event.key.row == 3 && record->event.key.col == 0;
+    bool knob_turn = IS_ENCODEREVENT(record->event);
+
+    // The menu is modal: the knob turns and selects, any other key closes it. Releases pass through so
     // layer keys held when it opened still let go.
     if (menu_open) {
         if (!record->event.pressed) return true;
+        if (knob_turn) {
+            menu_turn(record->event.type == ENCODER_CW_EVENT ? 1 : -1);
+            return false;
+        }
         knob_key ? menu_select() : open_menu(false);
         return false;
     }
@@ -310,30 +366,12 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
     } else if (record->event.pressed) {
         knob_hold_used = true;
     }
-    return true;
-}
 
-// Knob turns: menu navigation, RGB brightness while the knob is held (FN), otherwise the knob mode.
-bool encoder_update_kb(uint8_t index, bool clockwise) {
-    if (!encoder_update_user(index, clockwise)) return false;
-    if (cfg.knob_reverse) clockwise = !clockwise;
-    int8_t step = clockwise ? 1 : -1;
-    knob_hold_used = true;
-
-    if (menu_open) {
-        if (menu_editing) {
-            menu_adjust(step);
-        } else {
-            menu_item       = (menu_item + M_COUNT + step) % M_COUNT;
-            menu_slide      = step;
-            menu_slide_time = timer_read();
-        }
-    } else if (IS_LAYER_ON(FN)) {
-        clockwise ? rgb_matrix_increase_val() : rgb_matrix_decrease_val();
-    } else {
-        tap_code16(knob_mode_codes[cfg.knob_mode][clockwise]);
+    if (record->event.pressed && (knob_turn || (knob_key && (!IS_QK_LAYER_TAP(keycode) || record->tap.count)))) {
+        describe(keycode, knob_action);
+        knob_action_time = timer_read();
     }
-    return false;
+    return true;
 }
 
 // ---------------------------------------------------------------- OLED
@@ -360,19 +398,26 @@ static void fill(int x, int y, int w, int h, bool on) {
     }
 }
 
-// Text at any pixel position, scale 1 (6 x 8) or 2 (12 x 16). Only lit pixels are drawn, unless `on` is false.
-static void text(int x, int y, const char *str, uint8_t scale, bool on) {
-    for (; *str; str++, x += 6 * scale) {
-        for (uint8_t col = 0; col < 6; col++) {
-            uint8_t bits = pgm_read_byte(&font[(uint8_t)*str * OLED_FONT_WIDTH + col]);
-            for (uint8_t row = 0; row < 8; row++) {
-                if (bits >> row & 1) fill(x + col * scale, y + row * scale, scale, scale, on);
+// Proportional text; y is the top of the capitals. Only the glyphs' own pixels are drawn.
+static void text(int x, int y, const char *str, const font_t *font, bool on) {
+    for (; *str; str++) {
+        if (*str < 32 || *str > 126) continue;
+        const glyph_t *g      = &font->glyphs[*str - 32];
+        uint8_t        stride = (g->w + 7) / 8;
+        for (uint8_t row = 0; row < g->h; row++) {
+            for (uint8_t col = 0; col < g->w; col++) {
+                if (font->bits[g->offset + row * stride + col / 8] >> (7 - col % 8) & 1) fill(x + g->x + col, y + g->y + row, 1, 1, on);
             }
         }
+        x += g->advance;
     }
 }
-static int  text_width(const char *str, uint8_t scale) { return strlen(str) ? strlen(str) * 6 * scale - scale : 0; }
-static void text_centre(int cx, int y, const char *str, uint8_t scale, bool on) { text(cx - text_width(str, scale) / 2, y, str, scale, on); }
+static int text_width(const char *str, const font_t *font) {
+    int w = 0;
+    for (; *str; str++) w += *str < 32 || *str > 126 ? 0 : font->glyphs[*str - 32].advance;
+    return w;
+}
+static void text_centre(int cx, int y, const char *str, const font_t *font, bool on) { text(cx - text_width(str, font) / 2, y, str, font, on); }
 
 // Row-major MSB-first bitmap; writes every pixel so it replaces what was under it.
 static void bitmap(int x, int y, const uint8_t *data, uint8_t w, uint8_t h) {
@@ -385,45 +430,57 @@ static void bitmap(int x, int y, const uint8_t *data, uint8_t w, uint8_t h) {
 }
 
 static void draw_splash(uint32_t t) {
-    text_centre(32, 18, "MACRO", 2, true);
-    text_centre(32, 38, "PAD", 2, true);
-    text_centre(32, 60, "4 x 3", 1, true);
+    text_centre(32, 16, "Macro", &font_big, true);
+    text_centre(32, 36, "Pad", &font_big, true);
+    text_centre(32, 58, "4 x 3", &font_small, true);
     uint8_t lit = t / 110; // keys light up one by one
     for (uint8_t k = 0; k < 12; k++) rect(6 + (k % 4) * 14, 76 + (k / 4) * 14, 11, 11, k < lit);
 }
 
 // Home: what every key does on the active layer (Vial remaps included), pressed keys inverted,
 // so the pad needs no printed legends. Holding the knob shows the FN layer the same way.
-static void draw_home(void) {
-    uint8_t layer = get_highest_layer(layer_state | default_layer_state);
-    char    buf[11];
+static void draw_home(bool force) {
+    // Redraw only on a change (or once a second, to pick up Vial edits): a full redraw resends the whole screen.
+    static uint32_t last, last_time;
+    bool            acting = knob_action[0] && timer_elapsed(knob_action_time) < 800;
+    uint32_t        state  = (layer_state | default_layer_state) << 24 | (uint32_t)(dm_recording & 3) << 22 | (uint32_t)(dm_recording && (timer_read() / 400 & 1)) << 21;
+    for (uint8_t k = 0; k < 12; k++) state |= (uint32_t)matrix_is_on(k / 4, k % 4) << k;
+    if (!acting) knob_action[0] = 0;
+    if (!force && !acting && state == last && timer_elapsed32(last_time) < 1000) return;
+    last      = acting ? ~state : state; // always redraw once the action name expires
+    last_time = timer_read32();
 
-    // Layer pill, or a blinking REC while a dynamic macro records.
-    bool blink = timer_read() / 400 & 1;
+    char buf[11];
+    fill(0, 0, 64, 128, false);
+
+    // Header: layer and what turning the knob does; for a moment after a turn or click, what it just sent.
+    // Blinks REC while a dynamic macro records.
     if (dm_recording) {
-        snprintf(buf, sizeof(buf), "REC %d", dm_recording > 0 ? 1 : 2);
-        fill(2, 1, 60, 11, blink);
-        text_centre(32, 3, buf, 1, !blink);
+        bool blink = timer_read() / 400 & 1;
+        snprintf(buf, sizeof(buf), "Rec %d", dm_recording > 0 ? 1 : 2);
+        fill(0, 0, 64, 11, blink);
+        text_centre(32, 2, buf, &font_bold, !blink);
     } else {
-        fill(2, 1, 60, 11, true);
-        text_centre(32, 3, layer < ARRAY_SIZE(layer_names) ? layer_names[layer] : "?", 1, false);
+        fill(0, 0, 64, 11, true);
+        if (acting) {
+            text_centre(32, 2, knob_action, &font_bold, false);
+        } else {
+            uint8_t layer  = get_highest_layer(layer_state | default_layer_state);
+            uint8_t turn   = layer_switch_get_layer((keypos_t){.row = KEYLOC_ENCODER_CW, .col = 0});
+            int8_t  preset = knob_preset(knob_keycode(turn, false), knob_keycode(turn, true));
+            text(1, 2, layer < ARRAY_SIZE(layer_names) ? layer_names[layer] : "?", &font_bold, false);
+            if (preset >= 0) text(64 - text_width(knob_presets[preset].name, &font_small), 2, knob_presets[preset].name, &font_small, false);
+        }
     }
 
-    // What the knob turn does right now.
-    snprintf(buf, sizeof(buf), "KNOB %5s", IS_LAYER_ON(FN) ? "RGB" : knob_mode_names[cfg.knob_mode]);
-    fill(0, 14, 64, 8, false);
-    text(2, 14, buf, 1, true);
-
-    // The 12 keys, one row group per key row.
+    // The 12 keys, one group per key row.
     for (uint8_t row = 0; row < 3; row++) {
-        fill(2, 24 + row * 34, 60, 1, true);
         for (uint8_t col = 0; col < 4; col++) {
             keypos_t pos = {.row = row, .col = col};
-            bool     on  = matrix_is_on(row, col);
-            uint8_t  y   = 27 + row * 34 + col * 8;
+            uint8_t  y   = 14 + row * 39 + col * 9;
             describe(keymap_key_to_keycode(layer_switch_get_layer(pos), pos), buf);
-            fill(0, y - 1, 64, 8, on);
-            text(2, y - 1, buf, 1, !on);
+            if (matrix_is_on(row, col)) fill(0, y - 1, 64, 11, true);
+            text(2, y, buf, &font_small, !matrix_is_on(row, col));
         }
     }
 }
@@ -431,7 +488,7 @@ static void draw_home(void) {
 // Settings as a carousel of cards: icon, name, big value, slider, hint; cards slide in as you turn.
 static void draw_menu(void) {
     fill(0, 0, 64, 128, false);
-    text_centre(32, 1, "SETTINGS", 1, true);
+    text_centre(32, 0, "Settings", &font_bold, true);
     for (uint8_t i = 0; i < M_COUNT; i++) { // position dots
         int x = 32 - M_COUNT * 2 + i * 4;
         i == menu_item ? fill(x, 11, 3, 3, true) : fill(x + 1, 12, 1, 1, true);
@@ -443,24 +500,22 @@ static void draw_menu(void) {
 
     bitmap(20 + ox, 22, c.icon, ICON_SIZE, ICON_SIZE);
     if (!menu_editing) { // neighbours hint
-        text(1, 30, "<", 1, true);
-        text(58, 30, ">", 1, true);
+        text(1, 30, "<", &font_small, true);
+        text(57, 30, ">", &font_small, true);
     }
-    text_centre(32 + ox, 54, c.name, 1, true);
+    text_centre(32 + ox, 54, c.name, &font_bold, true);
 
     if (c.value[0]) {
-        if (menu_editing) {
-            fill(4, 66, 56, 20, true);
-            text_centre(32, 68, c.value, 2, false);
-        } else {
-            text_centre(32 + ox, 68, c.value, 2, true);
-        }
+        bool          big  = text_width(c.value, &font_big) <= 60;
+        const font_t *font = big ? &font_big : &font_bold;
+        if (menu_editing) fill(0, 66, 64, 20, true);
+        text_centre(32 + (menu_editing ? 0 : ox), big ? 69 : 72, c.value, font, !menu_editing);
     }
     if (c.slider >= 0) {
         rect(6, 94, 52, 6, false);
         fill(7, 95, MIN(c.slider, 255) * 50 / 255, 4, true);
     }
-    text_centre(32, 116, c.hint, 1, true);
+    text_centre(32, 116, c.hint, &font_small, true);
 }
 
 // Drifting stars until the OLED times out.
@@ -487,13 +542,14 @@ bool oled_task_kb(void) {
     uint32_t       t      = timer_read32();
     bool           idle   = !dm_recording && last_input_activity_elapsed() > SCREENSAVER_AFTER;
     uint8_t        want   = t < 1500 ? 0 : menu_open ? 2 : idle ? 3 : 1;
-    if (want != screen) {
+    bool           fresh  = want != screen;
+    if (fresh) {
         oled_clear();
         screen = want;
     }
     switch (screen) {
         case 0: draw_splash(t); break;
-        case 1: draw_home(); break;
+        case 1: draw_home(fresh); break;
         case 2: draw_menu(); break;
         case 3: draw_screensaver(); break;
     }

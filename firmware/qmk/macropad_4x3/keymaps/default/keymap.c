@@ -3,7 +3,7 @@
 #include QMK_KEYBOARD_H
 
 // Knob: tap = mute, hold = FN layer, hold ~0.7 s alone and release = OLED menu.
-// Turning follows the knob mode set in the menu (volume by default); with the knob held it sets RGB brightness.
+// Turning is set per layer in encoder_map below: volume, or RGB brightness while the knob is held.
 #define KNOB LT(FN, KC_MUTE)
 #define MICMUTE G(A(KC_K))   // Windows 11 / Teams: toggle microphone
 #define SNIP    G(S(KC_S))   // Snipping Tool region capture
@@ -39,4 +39,12 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______, _______, _______, _______,
         _______
     ),
+};
+
+// Knob turn per layer: {counter-clockwise, clockwise}. Transparent layers use BASE's.
+const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
+    [BASE]  = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU)},
+    [MACRO] = {ENCODER_CCW_CW(_______, _______)},
+    [FN]    = {ENCODER_CCW_CW(RM_VALD, RM_VALU)},
+    [EXTRA] = {ENCODER_CCW_CW(_______, _______)},
 };

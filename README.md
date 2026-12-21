@@ -69,7 +69,7 @@ while plugging in), then drop the UF2 on the RPI-RP2 drive. Knob-hold + bottom-r
 | BASE row 1 | undo, redo, copy, paste |
 | BASE row 2 | snip (Win+Shift+S), task view, show desktop, lock |
 | BASE row 3 | previous, play/pause, next, mic mute (Win+Alt+K) |
-| Knob turn | knob mode from the menu: volume (default), scroll, track, zoom, screen brightness |
+| Knob turn | volume; per layer and per direction in Vial, or a preset from the OLED menu (vol, scroll, track, zoom, screen, light) |
 | Knob tap | mute |
 | Knob hold (FN) | row 1: files, calculator, task manager, MACRO toggle; row 2: REC 1, PLAY 1, REC 2, PLAY 2; row 3: menu, RGB on/off, clipboard history, bootloader; turning sets RGB brightness |
 | Knob hold ~0.7 s alone, release | OLED settings menu |
@@ -78,24 +78,27 @@ while plugging in), then drop the UF2 on the RPI-RP2 drive. Knob-hold + bottom-r
 
 Layers are BASE, MACRO, FN, EXTRA: FN sits above MACRO so holding the knob still reaches FN while MACRO is on.
 
-OLED screens (portrait 64 x 128): boot splash; home is a **key legend**: the layer (or a blinking REC while
-recording), what the knob turn does, then all 12 keys by name in three row groups, the pressed key inverted.
-Names come from the live keymap, so keys remapped in Vial show their new action (shortcuts by name, other
-combos as e.g. `CS+T`, Vial macros as `MACRO n`). Holding the knob shows the FN layer. Starfield after 30 s
-idle, off at 2 min.
+OLED screens (portrait 64 x 128): boot splash; home is a **key legend**: a header with the layer and what the
+knob turn does (for a moment after a turn or click, the action it just sent; a blinking Rec while recording),
+then all 12 keys by name in three row groups, the pressed key inverted. Names come from the live keymap, so
+keys remapped in Vial show their new action (shortcuts by name, other combos as e.g. `CS+T`, Vial macros as
+`Macro n`). Holding the knob shows the FN layer. Starfield after 30 s idle, off at 2 min. Text is the X11
+Helvetica bitmap font (8 px, bold, 14 px), packed into `macropad_4x3/fonts.h` by `firmware/qmk/tools/make_fonts.py`.
 
 **Settings menu:** a card carousel, one setting per screen with a pixel icon, its name, the value in big type,
 a slider for numbers and position dots; cards slide in as you turn. Push to edit (the value inverts), turn to
 change, push to save; any key leaves. Cards: lights, effect, brightness, hue, saturation, speed, screen
-brightness, knob mode, knob direction, flip, start-up layer, bootloader (asks "SURE?" first),
+brightness, knob turn preset (Vial build), knob direction, flip, start-up layer, bootloader (asks "SURE?" first),
 exit. Settings live in EEPROM. RGB is capped at 96/255 (about 0.27 A full white, under the 0.5 A PTC).
 
 Menu icons are generated into `macropad_4x3/bitmaps.h` by `firmware/qmk/tools/make_bitmaps.py`.
 
 **Vial:** flash `macropad_4x3_vial.uf2` and open the Vial app (vial.rocks or desktop); the board definition is
 built into the firmware, so nothing to load. Keys, layers, Vial macros, tap dance, combos and RGB (VialRGB) are
-editable; the OLED menu button is the custom key MENU. Unlock combo: top-left key + knob. The knob's turn stays
-with the firmware's knob modes (set in the OLED menu) rather than a Vial encoder map.
+editable; the OLED menu button is the custom key MENU. Unlock combo: top-left key + knob. The knob is
+fully editable per layer: turn left, turn right and click (`3,0` in the matrix). The OLED menu's knob card
+writes its presets into the BASE layer of the same map and shows "Custom" for any other pair. Keep a layer-tap
+such as LT(2, key) on the click if you want knob-hold to go on reaching FN and the menu.
 
 Build: copy `firmware/qmk/macropad_4x3` to `qmk_firmware/keyboards/` and run
 `qmk compile -kb macropad_4x3 -km default`; for Vial, copy it into a

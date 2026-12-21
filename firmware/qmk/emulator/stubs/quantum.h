@@ -46,6 +46,12 @@ typedef struct { uint8_t col, row; } keypos_t;
 typedef struct { keypos_t key; uint8_t type; bool pressed; uint16_t time; } keyevent_t;
 typedef struct { bool interrupted; uint8_t count; } tap_t;
 typedef struct { keyevent_t event; tap_t tap; } keyrecord_t;
+#define KEYLOC_ENCODER_CW 253
+#define KEYLOC_ENCODER_CCW 252
+#define IS_ENCODEREVENT(e) ((e).type == ENCODER_CW_EVENT || (e).type == ENCODER_CCW_EVENT)
+#define NUM_ENCODERS 1
+#define NUM_DIRECTIONS 2
+#define ENCODER_CCW_CW(ccw, cw) {(cw), (ccw)}
 typedef struct { uint8_t r, g, b; } rgb_t;
 typedef union { uint8_t raw; struct { bool num_lock : 1, caps_lock : 1; }; } led_t;
 typedef uint32_t layer_state_t;
@@ -58,7 +64,6 @@ uint16_t keymap_key_to_keycode(uint8_t layer, keypos_t key);
 bool     matrix_is_on(uint8_t row, uint8_t col);
 uint32_t last_input_activity_elapsed(void);
 led_t    host_keyboard_led_state(void);
-void     tap_code16(uint16_t code);
 void     reset_keyboard(void);
 uint32_t eeconfig_read_kb(void);
 void     eeconfig_update_kb(uint32_t v);
@@ -66,7 +71,8 @@ void     eeconfig_init_user(void);
 void     keyboard_pre_init_user(void);
 void     keyboard_post_init_user(void);
 bool     process_record_user(uint16_t keycode, keyrecord_t *record);
-bool     encoder_update_user(uint8_t index, bool clockwise);
+bool     pre_process_record_user(uint16_t keycode, keyrecord_t *record);
+void     dynamic_keymap_set_encoder(uint8_t layer, uint8_t encoder, bool clockwise, uint16_t keycode);
 uint8_t  layer_switch_get_layer(keypos_t key);
 bool     dynamic_macro_record_start_user(int8_t direction), dynamic_macro_record_end_user(int8_t direction);
 bool     dynamic_macro_valid_key_user(uint16_t keycode, keyrecord_t *record);

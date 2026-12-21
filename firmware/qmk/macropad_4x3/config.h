@@ -22,3 +22,5 @@
 #define KNOB_SWITCH_PIN GP8
 
 #define TAPPING_TERM 200
+
+#define ENCODER_MAP_KEY_DELAY 10 // hold each knob "key" long enough for Windows to see it

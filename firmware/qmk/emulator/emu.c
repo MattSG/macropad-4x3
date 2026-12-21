@@ -9,7 +9,8 @@ uint32_t      emu_ms;
 layer_state_t layer_state, default_layer_state = 1;
 static bool   matrix[MATRIX_ROWS][MATRIX_COLS];
 static uint32_t last_activity, eeprom;
-extern const uint16_t keymaps[][MATRIX_ROWS][MATRIX_COLS];
+extern const uint16_t keymaps[][MATRIX_ROWS][MATRIX_COLS], encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS];
+static uint16_t knob_map[4][2]; // the encoder map as Vial keeps it in EEPROM: [layer][0 = cw, 1 = ccw]
 
 // ------------------------------------------------------------ SSD1306 panel
 static uint8_t gddram[8][128];
@@ -80,11 +81,11 @@ uint8_t get_highest_layer(layer_state_t s) {
     return 0;
 }
 void     set_single_persistent_default_layer(uint8_t l) { default_layer_state = 1u << l; }
-uint16_t keymap_key_to_keycode(uint8_t l, keypos_t k) { return keymaps[l][k.row][k.col]; }
+uint16_t keymap_key_to_keycode(uint8_t l, keypos_t k) { return k.row >= KEYLOC_ENCODER_CCW ? knob_map[l][k.row == KEYLOC_ENCODER_CCW] : keymaps[l][k.row][k.col]; }
+void     dynamic_keymap_set_encoder(uint8_t l, uint8_t e, bool cw, uint16_t kc) { knob_map[l][!cw] = kc; }
 bool     matrix_is_on(uint8_t r, uint8_t c) { return matrix[r][c]; }
 uint32_t last_input_activity_elapsed(void) { return emu_ms - last_activity; }
 led_t    host_keyboard_led_state(void) { return (led_t){0}; }
-void     tap_code16(uint16_t c) {}
 void     reset_keyboard(void) { puts("reset_keyboard()"); }
 uint32_t eeconfig_read_kb(void) { return eeprom; }
 void     eeconfig_update_kb(uint32_t v) { eeprom = v; }
@@ -92,7 +93,7 @@ void     eeconfig_init_user(void) {}
 void     keyboard_pre_init_user(void) {}
 void     keyboard_post_init_user(void) {}
 bool     process_record_user(uint16_t k, keyrecord_t *r) { return true; }
-bool     encoder_update_user(uint8_t i, bool cw) { return true; }
+bool     pre_process_record_user(uint16_t k, keyrecord_t *r) { return true; }
 oled_rotation_t oled_init_user(oled_rotation_t r) { return r; }
 bool     oled_task_user(void) { return true; }
 bool     dynamic_macro_record_start_user(int8_t d) { return true; }
@@ -100,7 +101,7 @@ bool     dynamic_macro_record_end_user(int8_t d) { return true; }
 bool     dynamic_macro_valid_key_user(uint16_t k, keyrecord_t *r) { return true; }
 uint8_t  layer_switch_get_layer(keypos_t k) { // highest active layer with a non-transparent key here
     for (int l = 31; l > 0; l--)
-        if (((layer_state | default_layer_state) >> l & 1) && keymaps[l][k.row][k.col] != KC_TRNS) return l;
+        if (((layer_state | default_layer_state) >> l & 1) && keymap_key_to_keycode(l, k) != KC_TRNS) return l;
     return 0;
 }
 
@@ -129,7 +130,7 @@ void keyboard_pre_init_kb(void);
 void keyboard_post_init_kb(void);
 void eeconfig_init_kb(void);
 bool process_record_kb(uint16_t keycode, keyrecord_t *record);
-bool encoder_update_kb(uint8_t index, bool clockwise);
+bool pre_process_record_kb(uint16_t keycode, keyrecord_t *record);
 bool dynamic_macro_record_start_kb(int8_t direction), dynamic_macro_record_end_kb(int8_t direction);
 
 // ------------------------------------------------------------ demo script
@@ -188,7 +189,15 @@ static void knob_hold_end(void) { key_event(3, 0, false, 0); }
 static void turn(int detents, uint32_t gap) {
     for (int i = 0; i < abs(detents); i++) {
         activity();
-        encoder_update_kb(0, detents > 0);
+        for (int pressed = 1; pressed >= 0; pressed--) { // as QMK's encoder map: one key event pair per detent
+            bool        cw = detents > 0;
+            keyrecord_t r  = {.event = {.key = {.row = cw ? KEYLOC_ENCODER_CW : KEYLOC_ENCODER_CCW}, .type = cw ? ENCODER_CW_EVENT : ENCODER_CCW_EVENT, .pressed = pressed}};
+            if (!pre_process_record_kb(0, &r)) continue;
+            uint16_t kc = keymap_key_to_keycode(layer_switch_get_layer(r.event.key), r.event.key);
+            if (!process_record_kb(kc, &r) || !pressed) continue;
+            if (kc == RM_VALU) rgb_matrix_increase_val();
+            if (kc == RM_VALD) rgb_matrix_decrease_val();
+        }
         run(gap);
     }
 }
@@ -197,6 +206,7 @@ static void knob_push(void) { tap(3, 0, 90); }
 int main(int argc, char **argv) {
     frames   = fopen(argv[1], "wb");
     captions = fopen(argv[2], "w");
+    memcpy(knob_map, encoder_map, sizeof(knob_map));
     eeconfig_init_kb();
     keyboard_pre_init_kb();
     oled_init(OLED_ROTATION_0);
@@ -234,9 +244,9 @@ int main(int argc, char **argv) {
     turn(1, 300), turn(1, 300), run(300);
     caption("OLED brightness");
     turn(1, 300), knob_push(), turn(-3, 250), turn(3, 250), knob_push(), run(400);
-    caption("Knob mode: VOL, SCRL, TRCK, ZOOM, SCRN");
-    turn(1, 300), knob_push(), turn(5, 600), turn(1, 600), knob_push(), run(500);
-    caption("Knob direction: FWD / REV");
+    caption("Knob turn: presets (any keys in Vial)");
+    turn(1, 300), knob_push(), turn(6, 600), turn(1, 600), knob_push(), run(500);
+    caption("Knob direction: forward / reversed");
     turn(1, 300), knob_push(), run(600), knob_push(), run(500);
     caption("Flip the screen 180 degrees");
     turn(1, 300), knob_push(), run(1500), knob_push(), run(800);
@@ -246,9 +256,13 @@ int main(int argc, char **argv) {
     turn(1, 400), run(300), knob_push(), run(1200), turn(1, 500), run(300);
     caption("Exit");
     turn(1, 400), run(500), knob_push(), run(600);
-    caption("Knob mode now SCROLL");
+    caption("Knob turn is now Scroll");
     tap(0, 0, 250), tap(1, 2, 250), tap(2, 1, 250);
     turn(4, 150), turn(-3, 150), run(500);
+    caption("Knob set to undo / redo in Vial");
+    dynamic_keymap_set_encoder(0, 0, false, C(KC_Z)), dynamic_keymap_set_encoder(0, 0, true, C(KC_Y));
+    run(700), turn(-3, 400), turn(2, 400), run(1000);
+    knob_hold_begin(), run(700), knob_hold_end(), run(300), turn(7, 100), run(1500), tap(0, 0, 100), run(300);
     caption("Knob + top-right key: MACRO layer (F13-F24)");
     knob_hold_begin(), tap(0, 3, 200), knob_hold_end(), run(300);
     tap(0, 1, 300), tap(1, 3, 300), run(800);
