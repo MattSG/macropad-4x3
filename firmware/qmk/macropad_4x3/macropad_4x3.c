@@ -7,6 +7,10 @@
 #include <stdio.h>
 #include <math.h>
 #include "macropad_4x3.h"
+#ifdef OLED_ENABLE
+#    include "bitmaps.h"
+#    include "glcdfont.c" // QMK's 6x8 font, for text at any pixel position and at 2x
+#endif
 
 // ---------------------------------------------------------------- persistent settings
 
@@ -49,6 +53,8 @@ static uint32_t history_bucket;      // bucket index of history[0]
 static bool     menu_open;
 static bool     menu_editing;
 static uint8_t  menu_item;
+static int8_t   menu_slide;          // direction of the last move, for the card slide-in
+static uint16_t menu_slide_time;
 static uint8_t  cat_paw;             // paw last brought down: 1 left, 2 right
 static uint32_t cat_paw_time;
 static uint16_t knob_hold_timer;
@@ -143,27 +149,50 @@ static void open_menu(bool open) {
 #endif
 }
 
-static void menu_label(uint8_t item, char *out) {
+// One menu card: name, short value (big text), optional slider 0-255 (-1 = none), hint, icon.
+typedef struct {
+    const char    *name, *hint;
+    char           value[6];
+    int16_t        slider;
+    const uint8_t *icon;
+} menu_card_t;
+
+static menu_card_t menu_card(uint8_t item) {
+    menu_card_t c = {.slider = -1, .hint = menu_item_is_value(item) ? (menu_editing ? "push: save" : "push: edit") : "push: swap"};
     switch (item) {
-        case M_RGB: snprintf(out, 11, "RGB    %s", rgb_matrix_is_enabled() ? " ON" : "OFF"); break;
-        case M_EFFECT: snprintf(out, 11, "EFFECT %3d", rgb_matrix_get_mode()); break;
-        case M_BRIGHT: snprintf(out, 11, "BRIGHT %3d", rgb_matrix_get_val()); break;
-        case M_HUE: snprintf(out, 11, "HUE    %3d", rgb_matrix_get_hue()); break;
-        case M_SAT: snprintf(out, 11, "SAT    %3d", rgb_matrix_get_sat()); break;
-        case M_SPEED: snprintf(out, 11, "SPEED  %3d", rgb_matrix_get_speed()); break;
-        case M_OLED: snprintf(out, 11, "OLED   %3d", cfg.oled_level * 17); break;
-        case M_KNOB: snprintf(out, 11, "KNOB  %4s", knob_mode_names[cfg.knob_mode]); break;
-        case M_REVERSE: snprintf(out, 11, "DIR    %s", cfg.knob_reverse ? "REV" : "FWD"); break;
-        case M_FLIP: snprintf(out, 11, "FLIP   %s", cfg.oled_flip ? " ON" : "OFF"); break;
-        case M_HOME: snprintf(out, 11, "HOME  %4s", cfg.home_info ? "INFO" : "CAT"); break;
-        case M_DEFAULT: snprintf(out, 11, "START %4s", get_highest_layer(default_layer_state) ? "CTRL" : "BASE"); break;
-        case M_BOOT: snprintf(out, 11, "BOOTLOADER"); break;
-        default: snprintf(out, 11, "EXIT"); break;
+        case M_RGB: c.name = "LIGHTS", c.icon = icon_lights, snprintf(c.value, 6, "%s", rgb_matrix_is_enabled() ? "ON" : "OFF"); break;
+        case M_EFFECT:
+            c.name = "EFFECT", c.icon = icon_effect, snprintf(c.value, 6, "%d", rgb_matrix_get_mode());
+            c.slider = (rgb_matrix_get_mode() - 1) * 255 / MAX(RGB_MATRIX_EFFECT_MAX - 2, 1);
+            break;
+        case M_BRIGHT:
+            c.name = "BRIGHTNESS", c.icon = icon_bright, c.slider = rgb_matrix_get_val() * 255 / RGB_MATRIX_MAXIMUM_BRIGHTNESS;
+            snprintf(c.value, 6, "%d%%", rgb_matrix_get_val() * 100 / RGB_MATRIX_MAXIMUM_BRIGHTNESS);
+            break;
+        case M_HUE: c.name = "HUE", c.icon = icon_hue, c.slider = rgb_matrix_get_hue(), snprintf(c.value, 6, "%d", rgb_matrix_get_hue() * 360 / 256); break;
+        case M_SAT: c.name = "SATURATION", c.icon = icon_sat, c.slider = rgb_matrix_get_sat(), snprintf(c.value, 6, "%d%%", rgb_matrix_get_sat() * 100 / 255); break;
+        case M_SPEED: c.name = "SPEED", c.icon = icon_speed, c.slider = rgb_matrix_get_speed(), snprintf(c.value, 6, "%d%%", rgb_matrix_get_speed() * 100 / 255); break;
+        case M_OLED: c.name = "SCREEN", c.icon = icon_screen, c.slider = cfg.oled_level * 17, snprintf(c.value, 6, "%d%%", cfg.oled_level * 100 / 15); break;
+        case M_KNOB:
+            c.name = "KNOB MODE", c.icon = icon_knob, snprintf(c.value, 6, "%s", knob_mode_names[cfg.knob_mode]);
+            c.slider = cfg.knob_mode * 255 / (KNOB_MODE_COUNT - 1);
+            break;
+        case M_REVERSE: c.name = "KNOB DIR", c.icon = icon_dir, snprintf(c.value, 6, "%s", cfg.knob_reverse ? "REV" : "FWD"); break;
+        case M_FLIP: c.name = "FLIP", c.icon = icon_flip, snprintf(c.value, 6, "%s", cfg.oled_flip ? "ON" : "OFF"); break;
+        case M_HOME: c.name = "HOME", c.icon = icon_home, snprintf(c.value, 6, "%s", cfg.home_info ? "INFO" : "CAT"); break;
+        case M_DEFAULT: c.name = "START", c.icon = icon_layer, snprintf(c.value, 6, "%s", get_highest_layer(default_layer_state) ? "CTRL" : "BASE"); break;
+        case M_BOOT:
+            c.name = "BOOTLOADER", c.icon = icon_boot, c.hint = menu_editing ? "push again" : "push: flash";
+            snprintf(c.value, 6, "%s", menu_editing ? "SURE?" : "");
+            break;
+        default: c.name = "EXIT", c.icon = icon_exit, c.hint = "push: close", c.value[0] = 0; break;
     }
+    return c;
 }
 
 static void menu_adjust(int8_t step) {
     switch (menu_item) {
+        case M_BOOT: menu_editing = false; break; // turning cancels the confirm
         case M_EFFECT: step > 0 ? rgb_matrix_step() : rgb_matrix_step_reverse(); break;
         case M_BRIGHT: step > 0 ? rgb_matrix_increase_val() : rgb_matrix_decrease_val(); break;
         case M_HUE: step > 0 ? rgb_matrix_increase_hue() : rgb_matrix_decrease_hue(); break;
@@ -186,6 +215,10 @@ static void menu_adjust(int8_t step) {
 static void menu_select(void) {
     if (menu_item_is_value(menu_item)) {
         menu_editing = !menu_editing;
+        return;
+    }
+    if (menu_item == M_BOOT && !menu_editing) {
+        menu_editing = true; // ask first
         return;
     }
     switch (menu_item) {
@@ -263,7 +296,9 @@ bool encoder_update_kb(uint8_t index, bool clockwise) {
         if (menu_editing) {
             menu_adjust(step);
         } else {
-            menu_item = (menu_item + M_COUNT + step) % M_COUNT;
+            menu_item       = (menu_item + M_COUNT + step) % M_COUNT;
+            menu_slide      = step;
+            menu_slide_time = timer_read();
         }
     } else if (IS_LAYER_ON(1)) {
         clockwise ? rgb_matrix_increase_val() : rgb_matrix_decrease_val();
@@ -294,6 +329,36 @@ static void rect(uint8_t x, uint8_t y, uint8_t w, uint8_t h, bool filled) {
     }
 }
 
+static void fill(int x, int y, int w, int h, bool on) {
+    for (int i = MAX(x, 0); i < x + w && i < 64; i++) {
+        for (int j = MAX(y, 0); j < y + h && j < 128; j++) oled_write_pixel(i, j, on);
+    }
+}
+
+// Text at any pixel position, scale 1 (6 x 8) or 2 (12 x 16). Only lit pixels are drawn, unless `on` is false.
+static void text(int x, int y, const char *str, uint8_t scale, bool on) {
+    for (; *str; str++, x += 6 * scale) {
+        for (uint8_t col = 0; col < 6; col++) {
+            uint8_t bits = pgm_read_byte(&font[(uint8_t)*str * OLED_FONT_WIDTH + col]);
+            for (uint8_t row = 0; row < 8; row++) {
+                if (bits >> row & 1) fill(x + col * scale, y + row * scale, scale, scale, on);
+            }
+        }
+    }
+}
+static int  text_width(const char *str, uint8_t scale) { return strlen(str) ? strlen(str) * 6 * scale - scale : 0; }
+static void text_centre(int cx, int y, const char *str, uint8_t scale, bool on) { text(cx - text_width(str, scale) / 2, y, str, scale, on); }
+
+// Row-major MSB-first bitmap; writes every pixel so it replaces what was under it.
+static void bitmap(int x, int y, const uint8_t *data, uint8_t w, uint8_t h) {
+    for (uint8_t j = 0; j < h; j++) {
+        for (uint8_t i = 0; i < w; i++) {
+            if (x + i < 0 || x + i >= 64 || y + j >= 128) continue;
+            oled_write_pixel(x + i, y + j, pgm_read_byte(&data[j * (w / 8) + i / 8]) >> (7 - i % 8) & 1);
+        }
+    }
+}
+
 static void line(int x0, int y0, int x1, int y1) {
     int dx = abs(x1 - x0), dy = -abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, err = dx + dy;
     for (;;) {
@@ -320,24 +385,21 @@ static void draw_dial(uint8_t cx, uint8_t cy) {
 }
 
 static void draw_splash(uint32_t t) {
-    oled_set_cursor(1, 3);
-    oled_write_P(PSTR("MACROPAD"), false);
-    oled_set_cursor(3, 5);
-    oled_write_P(PSTR("4 x 3"), false);
+    text_centre(32, 18, "MACRO", 2, true);
+    text_centre(32, 38, "PAD", 2, true);
+    text_centre(32, 60, "4 x 3", 1, true);
     uint8_t lit = t / 110; // keys light up one by one
-    for (uint8_t k = 0; k < 12; k++) {
-        rect(6 + (k % 4) * 14, 64 + (k / 4) * 14, 11, 11, k < lit);
-    }
+    for (uint8_t k = 0; k < 12; k++) rect(6 + (k % 4) * 14, 76 + (k / 4) * 14, 11, 11, k < lit);
 }
 
 static void draw_home(void) {
     uint8_t layer = get_highest_layer(layer_state | default_layer_state);
     char    buf[11];
 
-    // Title bar: layer name, caps lock flag.
-    snprintf(buf, sizeof(buf), " %-6s %c ", layer < ARRAY_SIZE(layer_names) ? layer_names[layer] : "?", host_keyboard_led_state().caps_lock ? 'A' : ' ');
-    oled_set_cursor(0, 0);
-    oled_write(buf, true);
+    // Layer pill, caps lock flag.
+    fill(2, 1, 60, 11, true);
+    text_centre(32, 3, layer < ARRAY_SIZE(layer_names) ? layer_names[layer] : "?", 1, false);
+    if (host_keyboard_led_state().caps_lock) text(54, 3, "A", 1, false);
 
     // Dial + knob mode + last action.
     draw_dial(13, 24);
@@ -376,102 +438,88 @@ static void draw_home(void) {
     }
 }
 
-// ---- Bongo cat (original pixel art): paws drum with each key press, blinks, naps when idle.
-
-static void arc(int cx, int cy, int rx, int ry, int from, int to) {
-    for (int a = from; a <= to; a += 3) {
-        float r = a * (float)M_PI / 180;
-        oled_write_pixel(cx + lroundf(rx * cosf(r)), cy - lroundf(ry * sinf(r)), true);
-    }
-}
-
-static void draw_paw(int x, bool down) {
-    if (down) {
-        arc(x, 61, 6, 2, 0, 360); // flat on the desk
-        line(x - 9, 57, x - 11, 55), line(x - 7, 55, x - 8, 53), line(x + 9, 57, x + 11, 55), line(x + 7, 55, x + 8, 53);
-    } else {
-        arc(x, 55, 4, 4, 0, 360); // raised
-    }
-}
+// ---- Bongo cat home: the classic animation (ported from QMK keyboards/torn), tap frames alternate paws
+// per key press, "ready" pose while you are typing, idle sway otherwise, naps after 10 s.
 
 static void draw_cat_home(void) {
     uint8_t  layer = get_highest_layer(layer_state | default_layer_state);
     uint32_t now   = timer_read32();
-    char     buf[11];
+    uint32_t since = now - cat_paw_time;
+    bool     asleep = last_input_activity_elapsed() > 10000;
+    char     buf[12];
 
-    snprintf(buf, sizeof(buf), " %-6s %c ", layer < ARRAY_SIZE(layer_names) ? layer_names[layer] : "?", host_keyboard_led_state().caps_lock ? 'A' : ' ');
-    oled_set_cursor(0, 0);
-    oled_write(buf, true);
+    fill(0, 0, 64, 128, false);
+    // Layer as a pill at the top.
+    const char *name = layer < ARRAY_SIZE(layer_names) ? layer_names[layer] : "?";
+    fill(2, 1, 60, 11, true);
+    text_centre(32, 3, name, 1, false);
+    if (host_keyboard_led_state().caps_lock) text(54, 3, "A", 1, false);
 
-    for (uint8_t y = 16; y < 94; y++) {
-        for (uint8_t x = 0; x < 64; x++) oled_write_pixel(x, y, false);
-    }
-    bool asleep = last_input_activity_elapsed() > 10000;
-    oled_set_cursor(6, 1);
-    if (asleep) {
-        uint8_t phase = (now / 600) % 3;
-        oled_write(phase == 0 ? "z   " : phase == 1 ? "z Z " : " Z z", false);
-    } else {
-        oled_write("    ", false);
-    }
-
-    // Head, ears, body sides.
-    arc(32, 46, 19, 15, 0, 180);
-    line(13, 46, 10, 64), line(51, 46, 54, 64);
-    line(16, 37, 18, 24), line(18, 24, 26, 33);
-    line(48, 37, 46, 24), line(46, 24, 38, 33);
-    // Face: eyes shut while asleep or blinking.
-    if (asleep || (now / 100) % 40 == 0) {
-        line(23, 46, 27, 46), line(37, 46, 41, 46);
-    } else {
-        rect(24, 45, 2, 3, true), rect(38, 45, 2, 3, true);
-    }
-    oled_write_pixel(30, 51, true), oled_write_pixel(31, 52, true), oled_write_pixel(32, 51, true);
-    oled_write_pixel(33, 52, true), oled_write_pixel(34, 51, true);
-
-    bool drumming = now - cat_paw_time < 140;
-    draw_paw(18, drumming && cat_paw == 1);
-    draw_paw(46, drumming && cat_paw == 2);
-
-    // Desk, and a tiny macropad on it that shows the keys you hold.
-    line(0, 64, 63, 64), line(0, 65, 63, 65);
-    rect(7, 69, 50, 17, false);
-    for (uint8_t row = 0; row < 3; row++) {
-        for (uint8_t col = 0; col < 4; col++) rect(10 + col * 11, 71 + row * 4, 9, 3, matrix_is_on(row, col));
+    // The cat, 64 x 32.
+    static const uint8_t *const idle[] = {bongo_idle0, bongo_idle1, bongo_idle2, bongo_idle3, bongo_idle4};
+    const uint8_t *frame = since < 150 && key_count ? (cat_paw == 1 ? bongo_tap1 : bongo_tap0)
+                         : since < 1500 && key_count ? bongo_prep0
+                         : asleep ? bongo_idle0
+                         : idle[(now / 200) % 5];
+    bitmap(0, 22, frame, BONGO_W, BONGO_H);
+    if (asleep) { // z's drifting up from the cat
+        uint8_t phase = (now / 300) % 8;
+        text(30 + phase, 20 - phase, "z", 1, true);
+        if (phase > 3) text(38 + phase, 16 - phase, "Z", 1, true);
     }
 
+    // Last action, big when it fits.
+    uint8_t scale = text_width(last_action, 2) <= 62 ? 2 : 1;
+    text_centre(32, scale == 2 ? 64 : 68, last_action, scale, true);
+
+    // Stats.
     uint16_t per_minute = 0;
     advance_history();
     for (uint8_t i = 0; i < 30; i++) per_minute += history[i];
-    snprintf(buf, sizeof(buf), "%-10s", last_action);
-    oled_set_cursor(0, 12);
-    oled_write(buf, false);
-    snprintf(buf, sizeof(buf), "KEYS%6lu", (unsigned long)key_count);
-    oled_set_cursor(0, 13);
-    oled_write(buf, false);
-    snprintf(buf, sizeof(buf), "KPM %6u", per_minute);
-    oled_set_cursor(0, 14);
-    oled_write(buf, false);
-    snprintf(buf, sizeof(buf), "KNOB  %4s", knob_mode_names[cfg.knob_mode]);
-    oled_set_cursor(0, 15);
-    oled_write(buf, false);
+    line(4, 88, 59, 88);
+    text(2, 94, "KEYS", 1, true);
+    snprintf(buf, sizeof(buf), "%lu", (unsigned long)key_count);
+    text(62 - text_width(buf, 1), 94, buf, 1, true);
+    text(2, 105, "KPM", 1, true);
+    snprintf(buf, sizeof(buf), "%u", per_minute);
+    text(62 - text_width(buf, 1), 105, buf, 1, true);
+    text(2, 116, "KNOB", 1, true);
+    text(62 - text_width(knob_mode_names[cfg.knob_mode], 1), 116, knob_mode_names[cfg.knob_mode], 1, true);
 }
 
+// Settings as a carousel of cards: icon, name, big value, slider, hint; cards slide in as you turn.
 static void draw_menu(void) {
-    char buf[11];
-    oled_set_cursor(0, 0);
-    oled_write_P(PSTR("   MENU   "), true);
-    for (uint8_t i = 0; i < M_COUNT; i++) {
-        menu_label(i, buf);
-        oled_set_cursor(0, 1 + i);
-        bool selected = i == menu_item;
-        // While editing, the selected row blinks.
-        bool invert = selected && (!menu_editing || (timer_read() / 250) % 2);
-        snprintf(buf + strlen(buf), 11 - strlen(buf), "%*s", (int)(10 - strlen(buf)), "");
-        oled_write(buf, invert);
+    fill(0, 0, 64, 128, false);
+    text_centre(32, 1, "SETTINGS", 1, true);
+    for (uint8_t i = 0; i < M_COUNT; i++) { // position dots
+        int x = 32 - M_COUNT * 2 + i * 4;
+        i == menu_item ? fill(x, 11, 3, 3, true) : fill(x + 1, 12, 1, 1, true);
     }
-    oled_set_cursor(0, 15);
-    oled_write_P(menu_editing ? PSTR("TURN  PUSH") : PSTR("TURN  PICK"), false);
+
+    uint16_t elapsed = timer_elapsed(menu_slide_time);
+    int      ox      = elapsed < 160 ? menu_slide * (160 - elapsed) * 48 / 160 : 0;
+    menu_card_t c    = menu_card(menu_item);
+
+    bitmap(20 + ox, 22, c.icon, ICON_SIZE, ICON_SIZE);
+    if (!menu_editing) { // neighbours hint
+        text(1, 30, "<", 1, true);
+        text(58, 30, ">", 1, true);
+    }
+    text_centre(32 + ox, 54, c.name, 1, true);
+
+    if (c.value[0]) {
+        if (menu_editing) {
+            fill(4, 66, 56, 20, true);
+            text_centre(32, 68, c.value, 2, false);
+        } else {
+            text_centre(32 + ox, 68, c.value, 2, true);
+        }
+    }
+    if (c.slider >= 0) {
+        rect(6, 94, 52, 6, false);
+        fill(7, 95, MIN(c.slider, 255) * 50 / 255, 4, true);
+    }
+    text_centre(32, 116, c.hint, 1, true);
 }
 
 // Drifting stars until the OLED times out.

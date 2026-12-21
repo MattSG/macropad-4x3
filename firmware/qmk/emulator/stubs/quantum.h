@@ -14,6 +14,7 @@
 #define MATRIX_ROWS 4
 #define MATRIX_COLS 4
 #define RGB_MATRIX_MAXIMUM_BRIGHTNESS 96
+#define RGB_MATRIX_EFFECT_MAX 15
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "compiler_support.h"

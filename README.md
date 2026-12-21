@@ -68,12 +68,19 @@ while plugging in), then drop the UF2 on the RPI-RP2 drive. Knob-hold + bottom-r
 | Knob hold | FN layer: media keys, RGB on/effect/hue, CTRL layer toggle, menu, bootloader; turning sets RGB brightness |
 | Knob hold ~0.7 s alone, release | OLED settings menu |
 
-OLED screens (portrait 64 x 128): boot splash; home = **bongo cat** (original pixel art, paws drum with each key,
-blinks, naps after 10 s idle, sits at a tiny macropad that shows held keys) with keys/KPM/knob mode, or the
-**info** home (knob dial, live 4x3 key map, one-minute activity graph, RGB bar); starfield after 30 s idle,
-off at 2 min. The menu (turn to move, push to pick/edit, any key to leave) sets RGB on/effect/brightness/hue/
-saturation/speed, OLED brightness, knob mode and direction, screen flip, home screen, start-up layer and the
-bootloader; settings live in EEPROM. RGB is capped at 96/255 (about 0.27 A full white, under the 0.5 A PTC).
+OLED screens (portrait 64 x 128): boot splash; home = **Bongo Cat** (the classic animation ported from QMK's
+`keyboards/torn/bongocat.c`, GPL-2.0, art by StrayRogue and @DitzyFlama: paws alternate with each key, "ready"
+pose while typing, idle sway, naps with z's after 10 s) with the last key in big type and keys/KPM/knob mode, or
+the **info** home (knob dial, live 4x3 key map, one-minute activity graph, RGB bar); starfield after 30 s idle,
+off at 2 min.
+
+**Settings menu:** a card carousel, one setting per screen with a pixel icon, its name, the value in big type,
+a slider for numbers and position dots; cards slide in as you turn. Push to edit (the value inverts), turn to
+change, push to save; any key leaves. Cards: lights, effect, brightness, hue, saturation, speed, screen
+brightness, knob mode, knob direction, flip, home screen, start-up layer, bootloader (asks "SURE?" first),
+exit. Settings live in EEPROM. RGB is capped at 96/255 (about 0.27 A full white, under the 0.5 A PTC).
+
+Bitmaps (cat frames, menu icons) are generated into `macropad_4x3/bitmaps.h` by `firmware/qmk/tools/make_bitmaps.py`.
 
 Build: copy `firmware/qmk/macropad_4x3` to `qmk_firmware/keyboards/` and run
 `qmk compile -kb macropad_4x3 -km default`.

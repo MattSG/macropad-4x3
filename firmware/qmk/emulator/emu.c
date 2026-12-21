@@ -224,8 +224,10 @@ int main(int argc, char **argv) {
     turn(1, 300), knob_push(), run(900);
     caption("Start-up layer: BASE or CTRL");
     turn(1, 300), knob_push(), run(700), knob_push(), run(500);
-    caption("Bootloader (for flashing), Exit");
-    turn(1, 400), run(600), turn(1, 400), run(600), knob_push(), run(600);
+    caption("Bootloader asks first; turning cancels");
+    turn(1, 400), run(300), knob_push(), run(1200), turn(1, 500), run(300);
+    caption("Exit");
+    turn(1, 400), run(500), knob_push(), run(600);
     caption("Info home: knob dial, key map, activity");
     tap(0, 0, 250), tap(1, 2, 250), tap(2, 1, 250);
     turn(4, 150), turn(-3, 150), run(500);
