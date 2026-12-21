@@ -2,8 +2,10 @@
 
 Twelve MX keys (4 x 3, 19.05 mm pitch) with per-key RGB, a flush portrait 1.54" 128 x 64 OLED and a 24 mm
 knurled volume knob below it, USB-C on the top edge. QMK firmware: turn the knob for volume, tap to mute,
-hold for the FN layer, hold and release for the OLED menu. Default keys are everyday shortcuts (undo/redo/copy/paste, snip, task view,
-desktop, lock, media, mic mute); a MACRO layer sends F13-F24.
+hold for the FN layer, hold and release for the OLED menu. Default keys are everyday shortcuts (undo/redo/copy/paste,
+snip, task view, desktop, lock, media, mic mute); a MACRO layer sends F13-F24; two keystroke macros can be recorded
+on the pad. The OLED shows what every key does on the active layer. Vial-compatible: remap keys, edit macros, tap
+dance and combos in the Vial app.
 
 ## Files
 
@@ -56,7 +58,8 @@ Two 2 mm pin holes in the tray floor (with 3.6 mm lead-ins) sit under the RP2040
 ## Firmware (QMK)
 
 `firmware/qmk/macropad_4x3/` is a QMK keyboard (RP2040, custom matrix so the knob push is a normal key,
-WS2812 PIO driver, SSD1309 OLED on I2C0 at 400 kHz). Prebuilt: `firmware/qmk/macropad_4x3_default.uf2`.
+WS2812 PIO driver, SSD1309 OLED on I2C0 at 400 kHz). Prebuilt: `firmware/qmk/macropad_4x3_vial.uf2` (Vial, recommended)
+and `firmware/qmk/macropad_4x3_default.uf2` (plain QMK, same keymap).
 
 Flash: double-tap RESET through the tray pin hole (or hold BOOT while plugging in, or hold the top-left key
 while plugging in), then drop the UF2 on the RPI-RP2 drive. Knob-hold + bottom-right key also enters the bootloader.
@@ -68,13 +71,18 @@ while plugging in), then drop the UF2 on the RPI-RP2 drive. Knob-hold + bottom-r
 | BASE row 3 | previous, play/pause, next, mic mute (Win+Alt+K) |
 | Knob turn | knob mode from the menu: volume (default), scroll, track, zoom, screen brightness |
 | Knob tap | mute |
-| Knob hold (FN) | row 1: files, calculator, task manager, MACRO toggle; row 2: clipboard history, emoji, reopen tab, keyboard language; row 3: menu, RGB on/off, RGB effect, bootloader; turning sets RGB brightness |
+| Knob hold (FN) | row 1: files, calculator, task manager, MACRO toggle; row 2: REC 1, PLAY 1, REC 2, PLAY 2; row 3: menu, RGB on/off, clipboard history, bootloader; turning sets RGB brightness |
 | Knob hold ~0.7 s alone, release | OLED settings menu |
 | MACRO layer | F13-F24 for app-bound macros (toggle with FN + top-right, or make it the start-up layer) |
+| Record a macro | FN + REC 1 (keys turn red, screen blinks REC 1), type it, FN + REC 1 again; FN + PLAY 1 replays. Slot 2 likewise. Kept until unplugged; the knob is not recorded |
 
-OLED screens (portrait 64 x 128): boot splash; home shows the layer, a knob dial with the knob mode, the name
-of the last shortcut sent, a live 4x3 key map, a key count with a one-minute activity graph and an RGB bar;
-starfield after 30 s idle, off at 2 min.
+Layers are BASE, MACRO, FN, EXTRA: FN sits above MACRO so holding the knob still reaches FN while MACRO is on.
+
+OLED screens (portrait 64 x 128): boot splash; home is a **key legend**: the layer (or a blinking REC while
+recording), what the knob turn does, then all 12 keys by name in three row groups, the pressed key inverted.
+Names come from the live keymap, so keys remapped in Vial show their new action (shortcuts by name, other
+combos as e.g. `CS+T`, Vial macros as `MACRO n`). Holding the knob shows the FN layer. Starfield after 30 s
+idle, off at 2 min.
 
 **Settings menu:** a card carousel, one setting per screen with a pixel icon, its name, the value in big type,
 a slider for numbers and position dots; cards slide in as you turn. Push to edit (the value inverts), turn to
@@ -84,8 +92,14 @@ exit. Settings live in EEPROM. RGB is capped at 96/255 (about 0.27 A full white,
 
 Menu icons are generated into `macropad_4x3/bitmaps.h` by `firmware/qmk/tools/make_bitmaps.py`.
 
+**Vial:** flash `macropad_4x3_vial.uf2` and open the Vial app (vial.rocks or desktop); the board definition is
+built into the firmware, so nothing to load. Keys, layers, Vial macros, tap dance, combos and RGB (VialRGB) are
+editable; the OLED menu button is the custom key MENU. Unlock combo: top-left key + knob. The knob's turn stays
+with the firmware's knob modes (set in the OLED menu) rather than a Vial encoder map.
+
 Build: copy `firmware/qmk/macropad_4x3` to `qmk_firmware/keyboards/` and run
-`qmk compile -kb macropad_4x3 -km default`.
+`qmk compile -kb macropad_4x3 -km default`; for Vial, copy it into a
+[vial-qmk](https://github.com/vial-kb/vial-qmk) checkout and run `make macropad_4x3:vial`.
 
 **Emulator:** `firmware/qmk/emulator/build.sh` compiles QMK's real `oled_driver.c` with this keyboard's code
 for the PC, decodes the SSD1306 stream into a panel and renders a scripted tour to
