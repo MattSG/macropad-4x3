@@ -1,0 +1,1048 @@
+{
+  "commands": [
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          -10.5,
+          -7.0,
+          0
+        ],
+        "length": 124.5,
+        "width": 79.6,
+        "height": 14.6,
+        "operation": "new",
+        "name": "Tray",
+        "body_name": "Tray"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "body": "Tray",
+        "radius": 17.0,
+        "edges": [
+          [
+            114.0,
+            -7.0,
+            7.3
+          ]
+        ]
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "body": "Tray",
+        "radius": 4.0,
+        "edges": [
+          [
+            -10.5,
+            -7.0,
+            7.3
+          ],
+          [
+            -10.5,
+            72.6,
+            7.3
+          ],
+          [
+            114.0,
+            72.6,
+            7.3
+          ]
+        ]
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "body": "Tray",
+        "radius": 0.8,
+        "edges": [
+          [
+            40,
+            -7.0,
+            14.6
+          ]
+        ]
+      }
+    },
+    {
+      "command": "solid.chamfer",
+      "params": {
+        "body": "Tray",
+        "distance": 1.2,
+        "edges": [
+          [
+            40,
+            -7.0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          -8.0,
+          -4.5,
+          2.0
+        ],
+        "length": 119.5,
+        "width": 74.6,
+        "height": 14.6,
+        "operation": "new",
+        "name": "Cavity",
+        "body_name": "Cavity"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "body": "Cavity",
+        "radius": 14.5,
+        "edges": [
+          [
+            111.5,
+            -4.5,
+            9.3
+          ]
+        ]
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "body": "Cavity",
+        "radius": 1.5,
+        "edges": [
+          [
+            -8.0,
+            -4.5,
+            9.3
+          ],
+          [
+            -8.0,
+            70.1,
+            9.3
+          ],
+          [
+            111.5,
+            70.1,
+            9.3
+          ]
+        ]
+      }
+    },
+    {
+      "command": "solid.combine",
+      "params": {
+        "target": "Tray",
+        "tools": [
+          "Cavity"
+        ],
+        "operation": "cut"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          73.05,
+          69.6,
+          1.4
+        ],
+        "length": 10.5,
+        "width": 3.5,
+        "height": 4.6,
+        "operation": "cut",
+        "name": "USB-C slot",
+        "targets": [
+          "Tray"
+        ]
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "base": [
+          2.5,
+          64.5,
+          1.9
+        ],
+        "diameter": 5.6,
+        "height": 6.1,
+        "operation": "join",
+        "targets": [
+          "Tray"
+        ],
+        "name": "PCB post 1"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "base": [
+          2.5,
+          64.5,
+          -0.1
+        ],
+        "diameter": 2.8,
+        "height": 8.2,
+        "operation": "cut",
+        "targets": [
+          "Tray"
+        ],
+        "name": "M2.5 clearance 1"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "base": [
+          2.5,
+          64.5,
+          -0.1
+        ],
+        "diameter": 5.0,
+        "height": 2.6,
+        "operation": "cut",
+        "targets": [
+          "Tray"
+        ],
+        "name": "Screw head counterbore 1"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "base": [
+          56,
+          64,
+          1.9
+        ],
+        "diameter": 5.6,
+        "height": 6.1,
+        "operation": "join",
+        "targets": [
+          "Tray"
+        ],
+        "name": "PCB post 2"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "base": [
+          56,
+          64,
+          -0.1
+        ],
+        "diameter": 2.8,
+        "height": 8.2,
+        "operation": "cut",
+        "targets": [
+          "Tray"
+        ],
+        "name": "M2.5 clearance 2"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "base": [
+          56,
+          64,
+          -0.1
+        ],
+        "diameter": 5.0,
+        "height": 2.6,
+        "operation": "cut",
+        "targets": [
+          "Tray"
+        ],
+        "name": "Screw head counterbore 2"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "base": [
+          3,
+          3,
+          1.9
+        ],
+        "diameter": 5.6,
+        "height": 6.1,
+        "operation": "join",
+        "targets": [
+          "Tray"
+        ],
+        "name": "PCB post 3"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "base": [
+          3,
+          3,
+          -0.1
+        ],
+        "diameter": 2.8,
+        "height": 8.2,
+        "operation": "cut",
+        "targets": [
+          "Tray"
+        ],
+        "name": "M2.5 clearance 3"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "base": [
+          3,
+          3,
+          -0.1
+        ],
+        "diameter": 5.0,
+        "height": 2.6,
+        "operation": "cut",
+        "targets": [
+          "Tray"
+        ],
+        "name": "Screw head counterbore 3"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "base": [
+          69.5,
+          3,
+          1.9
+        ],
+        "diameter": 5.6,
+        "height": 6.1,
+        "operation": "join",
+        "targets": [
+          "Tray"
+        ],
+        "name": "PCB post 4"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "base": [
+          69.5,
+          3,
+          -0.1
+        ],
+        "diameter": 2.8,
+        "height": 8.2,
+        "operation": "cut",
+        "targets": [
+          "Tray"
+        ],
+        "name": "M2.5 clearance 4"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "base": [
+          69.5,
+          3,
+          -0.1
+        ],
+        "diameter": 5.0,
+        "height": 2.6,
+        "operation": "cut",
+        "targets": [
+          "Tray"
+        ],
+        "name": "Screw head counterbore 4"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "base": [
+          73.73,
+          51.0,
+          -0.1
+        ],
+        "diameter": 2.0,
+        "height": 2.2,
+        "operation": "cut",
+        "targets": [
+          "Tray"
+        ],
+        "name": "Button 1 pin hole"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "base": [
+          73.73,
+          51.0,
+          -0.1
+        ],
+        "diameter": 3.6,
+        "height": 0.9,
+        "operation": "cut",
+        "targets": [
+          "Tray"
+        ],
+        "name": "Button 1 pin lead-in"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "base": [
+          82.87,
+          51.0,
+          -0.1
+        ],
+        "diameter": 2.0,
+        "height": 2.2,
+        "operation": "cut",
+        "targets": [
+          "Tray"
+        ],
+        "name": "Button 2 pin hole"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "base": [
+          82.87,
+          51.0,
+          -0.1
+        ],
+        "diameter": 3.6,
+        "height": 0.9,
+        "operation": "cut",
+        "targets": [
+          "Tray"
+        ],
+        "name": "Button 2 pin lead-in"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "base": [
+          -5.5,
+          -2,
+          -0.1
+        ],
+        "diameter": 8,
+        "height": 0.9,
+        "operation": "cut",
+        "targets": [
+          "Tray"
+        ],
+        "name": "Foot recess 1"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "base": [
+          -5.5,
+          67.5,
+          -0.1
+        ],
+        "diameter": 8,
+        "height": 0.9,
+        "operation": "cut",
+        "targets": [
+          "Tray"
+        ],
+        "name": "Foot recess 2"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "base": [
+          108.5,
+          67.5,
+          -0.1
+        ],
+        "diameter": 8,
+        "height": 0.9,
+        "operation": "cut",
+        "targets": [
+          "Tray"
+        ],
+        "name": "Foot recess 3"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "base": [
+          96,
+          -1,
+          -0.1
+        ],
+        "diameter": 8,
+        "height": 0.9,
+        "operation": "cut",
+        "targets": [
+          "Tray"
+        ],
+        "name": "Foot recess 4"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          -7.75,
+          -4.25,
+          13.1
+        ],
+        "length": 119.0,
+        "width": 74.1,
+        "height": 1.5,
+        "operation": "new",
+        "name": "Plate",
+        "body_name": "Plate"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "body": "Plate",
+        "radius": 14.25,
+        "edges": [
+          [
+            111.25,
+            -4.25,
+            13.85
+          ]
+        ]
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "body": "Plate",
+        "radius": 1.25,
+        "edges": [
+          [
+            -7.75,
+            -4.25,
+            13.85
+          ],
+          [
+            -7.75,
+            69.85,
+            13.85
+          ],
+          [
+            111.25,
+            69.85,
+            13.85
+          ]
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          0.45999999999999996,
+          43.92,
+          13.0
+        ],
+        "length": 14,
+        "width": 14,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "MX opening 1",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          5.71,
+          59.150000000000006,
+          13.0
+        ],
+        "length": 3.5,
+        "width": 1.5,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "RGB aperture 1",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          19.51,
+          43.92,
+          13.0
+        ],
+        "length": 14,
+        "width": 14,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "MX opening 2",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          24.76,
+          59.150000000000006,
+          13.0
+        ],
+        "length": 3.5,
+        "width": 1.5,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "RGB aperture 2",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          38.56,
+          43.92,
+          13.0
+        ],
+        "length": 14,
+        "width": 14,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "MX opening 3",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          43.81,
+          59.150000000000006,
+          13.0
+        ],
+        "length": 3.5,
+        "width": 1.5,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "RGB aperture 3",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          57.61,
+          43.92,
+          13.0
+        ],
+        "length": 14,
+        "width": 14,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "MX opening 4",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          62.86,
+          59.150000000000006,
+          13.0
+        ],
+        "length": 3.5,
+        "width": 1.5,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "RGB aperture 4",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          0.45999999999999996,
+          24.87,
+          13.0
+        ],
+        "length": 14,
+        "width": 14,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "MX opening 5",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          5.71,
+          40.1,
+          13.0
+        ],
+        "length": 3.5,
+        "width": 1.5,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "RGB aperture 5",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          19.51,
+          24.87,
+          13.0
+        ],
+        "length": 14,
+        "width": 14,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "MX opening 6",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          24.76,
+          40.1,
+          13.0
+        ],
+        "length": 3.5,
+        "width": 1.5,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "RGB aperture 6",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          38.56,
+          24.87,
+          13.0
+        ],
+        "length": 14,
+        "width": 14,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "MX opening 7",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          43.81,
+          40.1,
+          13.0
+        ],
+        "length": 3.5,
+        "width": 1.5,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "RGB aperture 7",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          57.61,
+          24.87,
+          13.0
+        ],
+        "length": 14,
+        "width": 14,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "MX opening 8",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          62.86,
+          40.1,
+          13.0
+        ],
+        "length": 3.5,
+        "width": 1.5,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "RGB aperture 8",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          0.45999999999999996,
+          5.82,
+          13.0
+        ],
+        "length": 14,
+        "width": 14,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "MX opening 9",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          5.71,
+          21.05,
+          13.0
+        ],
+        "length": 3.5,
+        "width": 1.5,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "RGB aperture 9",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          19.51,
+          5.82,
+          13.0
+        ],
+        "length": 14,
+        "width": 14,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "MX opening 10",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          24.76,
+          21.05,
+          13.0
+        ],
+        "length": 3.5,
+        "width": 1.5,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "RGB aperture 10",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          38.56,
+          5.82,
+          13.0
+        ],
+        "length": 14,
+        "width": 14,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "MX opening 11",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          43.81,
+          21.05,
+          13.0
+        ],
+        "length": 3.5,
+        "width": 1.5,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "RGB aperture 11",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          57.61,
+          5.82,
+          13.0
+        ],
+        "length": 14,
+        "width": 14,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "MX opening 12",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          62.86,
+          21.05,
+          13.0
+        ],
+        "length": 3.5,
+        "width": 1.5,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "RGB aperture 12",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          78.24,
+          25.0,
+          13.0
+        ],
+        "length": 27.52,
+        "width": 42.34,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "OLED glass aperture",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          85.85,
+          3.8499999999999996,
+          13.0
+        ],
+        "length": 12.3,
+        "width": 12.3,
+        "height": 1.7,
+        "operation": "cut",
+        "name": "Encoder clearance",
+        "targets": [
+          "Plate"
+        ]
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Tray"
+        ],
+        "color": "#202124"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Plate"
+        ],
+        "color": "#2b2c30"
+      }
+    }
+  ]
+}
