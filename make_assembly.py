@@ -12,7 +12,7 @@ for exploded in (False, True):
     gx, gy = model["glass"][:2]
     pcb_z = 26 if exploded else 8
     plate_raise = 41 if exploded else 0
-    caps_z = 73 if exploded else 17
+    caps_z = 73 if exploded else 19.8   # MX stem top 24.8; skirt 5.2 above plate clears 4 mm travel
     knob_z = 73 if exploded else 16.5   # EC11 H20 shaft tops out at 29.6
     screw_drop = -14 if exploded else 0
 
@@ -68,15 +68,15 @@ for exploded in (False, True):
          targets=["Volume knob"])
     color("Volume knob", "#3b3d42")
 
-    # Underside fasteners: M2.5x10 button heads recessed in the tray, nuts above the PCB.
+    # Underside fasteners: M2x10 button heads recessed in the tray, nuts above the PCB.
     for i,(x,y) in enumerate(model["mounts"],1):
-        head = f"M2.5 screw {i}"
-        step("solid.cylinder", body_name=head, base=[x,y,1.0+screw_drop], diameter=4.6, height=1.5)
-        step("solid.cylinder", base=[x,y,2.5+screw_drop], diameter=2.5, height=10, operation="join", targets=[head])
+        head = f"M2 screw {i}"
+        step("solid.cylinder", body_name=head, base=[x,y,1.2+screw_drop], diameter=3.5, height=1.3)
+        step("solid.cylinder", base=[x,y,2.5+screw_drop], diameter=2.0, height=10, operation="join", targets=[head])
         color(head, "#5a5d62")
-        nut = f"M2.5 nut {i}"
-        step("solid.cylinder", body_name=nut, base=[x,y,pcb_z+1.6+(8 if exploded else 0)], diameter=5.6, height=2)
-        step("solid.cylinder", base=[x,y,pcb_z+1.5+(8 if exploded else 0)], diameter=2.5, height=2.2,
+        nut = f"M2 nut {i}"
+        step("solid.cylinder", body_name=nut, base=[x,y,pcb_z+1.6+(8 if exploded else 0)], diameter=4.6, height=1.6)
+        step("solid.cylinder", base=[x,y,pcb_z+1.5+(8 if exploded else 0)], diameter=2.0, height=2.2,
              operation="cut", targets=[nut])
         color(nut, "#5a5d62")
 

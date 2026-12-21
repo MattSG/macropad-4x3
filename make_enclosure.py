@@ -3,7 +3,8 @@ from pathlib import Path
 
 # Case coordinates: x = PCB x - 30, y = 97 - PCB y, z up from the bottom of the tray.
 # Flush-plate design: the plate drops inside the tray rim, top faces level, no top fasteners.
-# The PCB is screwed from underneath (M2.5x10 through the posts into a nut above the PCB);
+# The PCB is screwed from underneath (M2x10 through the posts into a nut above the PCB;
+# M2 because an M2.5 nut on the bottom holes would sit within ~0.3 mm of the bottom-row switch housings);
 # the plate is carried by the plate-mount switches soldered to the PCB.
 
 commands = []
@@ -53,8 +54,8 @@ step("solid.combine", target="Tray", tools=["Cavity"], operation="cut")
 box("USB-C slot", 78.3-5.25, inner[1][1]-.5, 1.4, 10.5, WALL+1, 4.6, "cut", "Tray")
 for i,(x,y) in enumerate(mounts,1):
     cylinder(f"PCB post {i}", x, y, FLOOR-.1, 5.6, 8-FLOOR+.1, "join", "Tray")
-    cylinder(f"M2.5 clearance {i}", x, y, -.1, 2.8, 8.2, "cut", "Tray")
-    cylinder(f"Screw head counterbore {i}", x, y, -.1, 5.0, 2.6, "cut", "Tray")
+    cylinder(f"M2 clearance {i}", x, y, -.1, 2.4, 8.2, "cut", "Tray")
+    cylinder(f"Screw head counterbore {i}", x, y, -.1, 4.4, 2.6, "cut", "Tray")
 # Pin holes under the RP2040-Zero BOOT/RESET buttons (module buttons face the floor, U1 at PCB (108.3,41.75)).
 for name,(x,y) in [("Button 1",(73.73,51.0)),("Button 2",(82.87,51.0))]:
     cylinder(f"{name} pin hole", x, y, -.1, 2.0, FLOOR+.2, "cut", "Tray")

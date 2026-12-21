@@ -1,0 +1,83 @@
+{
+    "keyboard_name": "Macropad 4x3",
+    "manufacturer": "MattSG",
+    "maintainer": "MattSG",
+    "url": "https://github.com/MattSG/macropad-4x3",
+    "usb": {"vid": "0x4D47", "pid": "0x0403", "device_version": "1.0.0"},
+    "processor": "RP2040",
+    "bootloader": "rp2040",
+    "features": {
+        "bootmagic": true,
+        "extrakey": true,
+        "mousekey": true,
+        "nkro": true,
+        "encoder": true,
+        "oled": true,
+        "rgb_matrix": true
+    },
+    "matrix_pins": {
+        "custom_lite": true,
+        "cols": ["GP0", "GP1", "GP2", "GP3"],
+        "rows": ["GP15", "GP14", "GP26", "GP8"]
+    },
+    "diode_direction": "COL2ROW",
+    "encoder": {
+        "rotary": [{"pin_a": "GP6", "pin_b": "GP7", "resolution": 2}]
+    },
+    "ws2812": {"pin": "GP27", "driver": "vendor"},
+    "rgb_matrix": {
+        "driver": "ws2812",
+        "max_brightness": 96,
+        "sleep": true,
+        "timeout": 600000,
+        "default": {"hue": 150, "sat": 220, "val": 64, "speed": 64},
+        "animations": {
+            "breathing": true,
+            "cycle_all": true,
+            "cycle_left_right": true,
+            "cycle_up_down": true,
+            "rainbow_moving_chevron": true,
+            "cycle_pinwheel": true,
+            "hue_wave": true,
+            "raindrops": true,
+            "typing_heatmap": true,
+            "solid_reactive_simple": true,
+            "solid_reactive_wide": true,
+            "splash": true,
+            "solid_splash": true
+        },
+        "layout": [
+            {"matrix": [0, 0], "x": 0,   "y": 0,  "flags": 4},
+            {"matrix": [0, 1], "x": 75,  "y": 0,  "flags": 4},
+            {"matrix": [0, 2], "x": 149, "y": 0,  "flags": 4},
+            {"matrix": [0, 3], "x": 224, "y": 0,  "flags": 4},
+            {"matrix": [1, 0], "x": 0,   "y": 32, "flags": 4},
+            {"matrix": [1, 1], "x": 75,  "y": 32, "flags": 4},
+            {"matrix": [1, 2], "x": 149, "y": 32, "flags": 4},
+            {"matrix": [1, 3], "x": 224, "y": 32, "flags": 4},
+            {"matrix": [2, 0], "x": 0,   "y": 64, "flags": 4},
+            {"matrix": [2, 1], "x": 75,  "y": 64, "flags": 4},
+            {"matrix": [2, 2], "x": 149, "y": 64, "flags": 4},
+            {"matrix": [2, 3], "x": 224, "y": 64, "flags": 4}
+        ]
+    },
+    "layouts": {
+        "LAYOUT": {
+            "layout": [
+                {"label": "K1",  "matrix": [0, 0], "x": 0, "y": 0},
+                {"label": "K2",  "matrix": [0, 1], "x": 1, "y": 0},
+                {"label": "K3",  "matrix": [0, 2], "x": 2, "y": 0},
+                {"label": "K4",  "matrix": [0, 3], "x": 3, "y": 0},
+                {"label": "K5",  "matrix": [1, 0], "x": 0, "y": 1},
+                {"label": "K6",  "matrix": [1, 1], "x": 1, "y": 1},
+                {"label": "K7",  "matrix": [1, 2], "x": 2, "y": 1},
+                {"label": "K8",  "matrix": [1, 3], "x": 3, "y": 1},
+                {"label": "K9",  "matrix": [2, 0], "x": 0, "y": 2},
+                {"label": "K10", "matrix": [2, 1], "x": 1, "y": 2},
+                {"label": "K11", "matrix": [2, 2], "x": 2, "y": 2},
+                {"label": "K12", "matrix": [2, 3], "x": 3, "y": 2},
+                {"label": "Knob", "matrix": [3, 0], "x": 4.5, "y": 1.5}
+            ]
+        }
+    }
+}

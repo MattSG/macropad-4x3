@@ -1,8 +1,8 @@
 # 4 x 3 RGB macropad
 
 Twelve MX keys (4 x 3, 19.05 mm pitch) with per-key RGB, a flush portrait 1.54" 128 x 64 OLED and a 24 mm
-knurled volume knob below it, USB-C on the top edge. Turn the knob for volume, tap to mute, hold and release
-to switch layers. Layer 1 sends F13-F24, layer 2 Ctrl+F13-F24.
+knurled volume knob below it, USB-C on the top edge. QMK firmware: turn the knob for volume, tap to mute,
+hold for the FN layer, hold and release for the OLED menu. Keys send F13-F24 (CTRL layer: Ctrl+F13-F24).
 
 ## Files
 
@@ -15,7 +15,7 @@ to switch layers. Layer 1 sends F13-F24, layer 2 Ctrl+F13-F24.
 | PCB renders / layers | `PCB-top.png`, `PCB-bottom.png`, `PCB-perspective.png`, `pcb-layers/` |
 | Case (SolidCraft) | `Enclosure.sc`, `Enclosure.step`, `Tray.3mf`, `Plate.3mf` |
 | Assembly views | `Assembled.sc/.png`, `Exploded.sc/.png`, `Macropad-assembly.step` |
-| Firmware | `firmware/code.py` (CircuitPython) |
+| Firmware | `firmware/qmk/` (QMK keyboard, prebuilt UF2, OLED emulator + demo video) |
 
 ## Electronics
 
@@ -24,8 +24,8 @@ to switch layers. Layer 1 sends F13-F24, layer 2 Ctrl+F13-F24.
 - **RP2040-Zero** on the underside handles USB-C (CC resistors, regulation).
 - **RGB:** 12 x OPSCO SK6812MINI-012 (pin 1 DIN, 2 VDD, 3 DOUT, 4 GND; VDD 3.7-5.5 V; 12 mA/channel).
   Land pattern follows the datasheet (section 6). Data goes GP27 -> SN74AHCT1G125 (VIH needs 0.7*VDD)
-  -> 330 ohm -> chain. 100 nF per LED, 4.7 uF reservoir, 0.5 A PTC. Firmware caps brightness at 10 %
-  (full white across all 12 is about 0.43 A).
+  -> 330 ohm -> chain. 100 nF per LED, 4.7 uF reservoir, 0.5 A PTC. QMK caps brightness at 96/255
+  (about 0.27 A full white across all 12).
 - **OLED:** Waveshare 1.54" module (SSD1309). Move its two 0R links to the I2C position, tie DC to GND
   (address 0x3C), leave CS open. Solder a 5-wire harness to J1 pads (no header: it would hit the module):
   1 RST (GP28), 2 GND, 3 3V3, 4 SDA (GP4), 5 SCL (GP5). R2/R3 are 4.7k pull-ups; omit them if the module
@@ -44,24 +44,51 @@ to switch layers. Layer 1 sends F13-F24, layer 2 Ctrl+F13-F24.
 
 124.5 x 79.6 x 14.6 mm (before caps and knob). The plate drops inside the tray rim, flush with it, so the top has
 no fasteners. 4 mm corners with a 17 mm curve around the knob, 0.8 mm top fillet, 1.2 mm bottom chamfer.
-The PCB is held by four M2.5 x 10 screws from underneath (recessed heads) into nuts on top of the PCB. The
+The PCB is held by four M2 x 10 button-head screws from underneath (recessed heads) into M2 nuts on top of the PCB
+(M2, not M2.5: an M2.5 nut on the two bottom holes would almost touch the bottom-row switch housings). The
 plate is carried by the soldered plate-mount switches. The OLED glass locates in a 27.52 x 42.34 mm aperture
 and sits flush, with the module PCB against the plate underside (tape or glue). Check glass thickness against
 your module: a 1.5 mm plate assumes about 1.5 mm glass.
 Two 2 mm pin holes in the tray floor (with 3.6 mm lead-ins) sit under the RP2040-Zero BOOT and RESET buttons
 (`Case-button-holes.png`): poke a paperclip in to press them with the case closed. The module silk says which is which.
 
-## Firmware
+## Firmware (QMK)
 
-CircuitPython for Waveshare RP2040-Zero. Copy `firmware/code.py` to CIRCUITPY and, from the matching bundle,
-`neopixel`, `adafruit_hid`, `adafruit_display_text` and `adafruit_displayio_ssd1306` (SSD1309 is
-command-compatible) into `lib`.
+`firmware/qmk/macropad_4x3/` is a QMK keyboard (RP2040, custom matrix so the knob push is a normal key,
+WS2812 PIO driver, SSD1309 OLED on I2C0 at 400 kHz). Prebuilt: `firmware/qmk/macropad_4x3_default.uf2`.
+
+Flash: double-tap RESET through the tray pin hole (or hold BOOT while plugging in, or hold the top-left key
+while plugging in), then drop the UF2 on the RPI-RP2 drive. Knob-hold + bottom-right key also enters the bootloader.
+
+| Input | Action |
+| --- | --- |
+| Keys | F13-F24 (layer CTRL: Ctrl+F13-F24) |
+| Knob turn | knob mode from the menu: volume (default), scroll, track, zoom, screen brightness |
+| Knob tap | mute |
+| Knob hold | FN layer: media keys, RGB on/effect/hue, CTRL layer toggle, menu, bootloader; turning sets RGB brightness |
+| Knob hold ~0.7 s alone, release | OLED settings menu |
+
+OLED screens (portrait 64 x 128): boot splash; home = **bongo cat** (original pixel art, paws drum with each key,
+blinks, naps after 10 s idle, sits at a tiny macropad that shows held keys) with keys/KPM/knob mode, or the
+**info** home (knob dial, live 4x3 key map, one-minute activity graph, RGB bar); starfield after 30 s idle,
+off at 2 min. The menu (turn to move, push to pick/edit, any key to leave) sets RGB on/effect/brightness/hue/
+saturation/speed, OLED brightness, knob mode and direction, screen flip, home screen, start-up layer and the
+bootloader; settings live in EEPROM. RGB is capped at 96/255 (about 0.27 A full white, under the 0.5 A PTC).
+
+Build: copy `firmware/qmk/macropad_4x3` to `qmk_firmware/keyboards/` and run
+`qmk compile -kb macropad_4x3 -km default`.
+
+**Emulator:** `firmware/qmk/emulator/build.sh` compiles QMK's real `oled_driver.c` with this keyboard's code
+for the PC, decodes the SSD1306 stream into a panel and renders a scripted tour to
+`firmware/qmk/emulator/oled-demo.mp4` (stills in `oled-screens.png`).
 
 ## Verification
 
 KiCad 10: 0 ERC, 0 DRC, 0 unconnected, 0 schematic-parity issues. SolidCraft: tray and plate are closed
-solids with no interference. Firmware passes a syntax check. Still needs a prototype: fit, OLED glass height,
-USB current and firmware behaviour.
+solids with no interference; in the full assembly only expected model overlaps remain (switch clips in the plate,
+stems inside the solid keycap models). QMK: lint passes, builds with 0 warnings, OLED/menu code exercised in the
+emulator. Still needs a prototype: fit, OLED glass height and orientation (menu has FLIP), knob direction (menu has
+DIR), USB current.
 
 ## References
 

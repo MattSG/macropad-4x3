@@ -189,13 +189,13 @@
           64.5,
           -0.1
         ],
-        "diameter": 2.8,
+        "diameter": 2.4,
         "height": 8.2,
         "operation": "cut",
         "targets": [
           "Tray"
         ],
-        "name": "M2.5 clearance 1"
+        "name": "M2 clearance 1"
       }
     },
     {
@@ -206,7 +206,7 @@
           64.5,
           -0.1
         ],
-        "diameter": 5.0,
+        "diameter": 4.4,
         "height": 2.6,
         "operation": "cut",
         "targets": [
@@ -240,13 +240,13 @@
           64,
           -0.1
         ],
-        "diameter": 2.8,
+        "diameter": 2.4,
         "height": 8.2,
         "operation": "cut",
         "targets": [
           "Tray"
         ],
-        "name": "M2.5 clearance 2"
+        "name": "M2 clearance 2"
       }
     },
     {
@@ -257,7 +257,7 @@
           64,
           -0.1
         ],
-        "diameter": 5.0,
+        "diameter": 4.4,
         "height": 2.6,
         "operation": "cut",
         "targets": [
@@ -291,13 +291,13 @@
           3,
           -0.1
         ],
-        "diameter": 2.8,
+        "diameter": 2.4,
         "height": 8.2,
         "operation": "cut",
         "targets": [
           "Tray"
         ],
-        "name": "M2.5 clearance 3"
+        "name": "M2 clearance 3"
       }
     },
     {
@@ -308,7 +308,7 @@
           3,
           -0.1
         ],
-        "diameter": 5.0,
+        "diameter": 4.4,
         "height": 2.6,
         "operation": "cut",
         "targets": [
@@ -342,13 +342,13 @@
           3,
           -0.1
         ],
-        "diameter": 2.8,
+        "diameter": 2.4,
         "height": 8.2,
         "operation": "cut",
         "targets": [
           "Tray"
         ],
-        "name": "M2.5 clearance 4"
+        "name": "M2 clearance 4"
       }
     },
     {
@@ -359,7 +359,7 @@
           3,
           -0.1
         ],
-        "diameter": 5.0,
+        "diameter": 4.4,
         "height": 2.6,
         "operation": "cut",
         "targets": [

@@ -654,7 +654,7 @@
 				)
 			)
 		)
-		(property "Value" "Gateron Yellow SMD 3-pin"
+		(property "Value" "MX plate mount 3-pin"
 			(at -2.54 12.954 0)
 			(layer "F.Fab")
 			(uuid "c781aa67-8c6c-4462-8197-5a534dd68c66")
@@ -1491,7 +1491,7 @@
 				)
 			)
 		)
-		(property "Value" "Gateron Yellow SMD 3-pin"
+		(property "Value" "MX plate mount 3-pin"
 			(at -2.54 12.954 0)
 			(layer "F.Fab")
 			(uuid "34971de7-b306-4221-88da-b0cbfdbab57c")
@@ -4457,7 +4457,7 @@
 				)
 			)
 		)
-		(property "Value" "Gateron Yellow SMD 3-pin"
+		(property "Value" "MX plate mount 3-pin"
 			(at -2.54 12.954 0)
 			(layer "F.Fab")
 			(uuid "46d44012-ecb5-4dd4-96e6-027101ade172")
@@ -5270,7 +5270,7 @@
 				)
 			)
 		)
-		(property "Value" "Gateron Yellow SMD 3-pin"
+		(property "Value" "MX plate mount 3-pin"
 			(at -2.54 12.954 0)
 			(layer "F.Fab")
 			(uuid "8f571b2e-bfb7-48e6-8780-d881fad2f81b")
@@ -5537,7 +5537,7 @@
 				)
 			)
 		)
-		(property "Value" "Gateron Yellow SMD 3-pin"
+		(property "Value" "MX plate mount 3-pin"
 			(at -2.54 12.954 0)
 			(layer "F.Fab")
 			(uuid "c6adcc04-56e5-4eac-b307-72b20db87255")
@@ -6363,7 +6363,7 @@
 				)
 			)
 		)
-		(property "Value" "Gateron Yellow SMD 3-pin"
+		(property "Value" "MX plate mount 3-pin"
 			(at -2.54 12.954 0)
 			(layer "F.Fab")
 			(uuid "9d3bb8c2-b6f5-4c90-8ffc-4e5b84156262")
@@ -7051,7 +7051,7 @@
 				)
 			)
 		)
-		(property "Value" "Gateron Yellow SMD 3-pin"
+		(property "Value" "MX plate mount 3-pin"
 			(at -2.54 12.954 0)
 			(layer "F.Fab")
 			(uuid "633e859c-eb09-4f33-92bd-e3c20309ffbf")
@@ -7591,7 +7591,7 @@
 				)
 			)
 		)
-		(property "Value" "Gateron Yellow SMD 3-pin"
+		(property "Value" "MX plate mount 3-pin"
 			(at -2.54 12.954 0)
 			(layer "F.Fab")
 			(uuid "c0edc257-951b-4994-a6f6-782f352c83aa")
@@ -7858,7 +7858,7 @@
 				)
 			)
 		)
-		(property "Value" "Gateron Yellow SMD 3-pin"
+		(property "Value" "MX plate mount 3-pin"
 			(at -2.54 12.954 0)
 			(layer "F.Fab")
 			(uuid "e4009355-3c28-4799-848e-7e0f745c59e7")
@@ -8536,7 +8536,7 @@
 				)
 			)
 		)
-		(property "Value" "Gateron Yellow SMD 3-pin"
+		(property "Value" "MX plate mount 3-pin"
 			(at -2.54 12.954 0)
 			(layer "F.Fab")
 			(uuid "c2559f7a-48f1-4196-8f21-27192dbac663")
@@ -9323,7 +9323,7 @@
 				)
 			)
 		)
-		(property "Value" "Gateron Yellow SMD 3-pin"
+		(property "Value" "MX plate mount 3-pin"
 			(at -2.54 12.954 0)
 			(layer "F.Fab")
 			(uuid "c7f585b9-fc0e-4e31-9aac-890e01849e18")
@@ -9590,7 +9590,7 @@
 				)
 			)
 		)
-		(property "Value" "Gateron Yellow SMD 3-pin"
+		(property "Value" "MX plate mount 3-pin"
 			(at -2.54 12.954 0)
 			(layer "F.Fab")
 			(uuid "484396eb-3f2b-4f2b-8f7f-012c6650d5b4")

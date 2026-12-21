@@ -1,0 +1,248 @@
+// PC emulator for the macropad's OLED: runs the real QMK oled_driver.c plus the keyboard's
+// macropad_4x3.c and keymap.c, decodes the SSD1306 command/data stream into a 128x64 panel and
+// writes frames for a scripted demo. Usage: emu <out.raw> <captions.txt>
+#include <stdio.h>
+#include "quantum.h"
+#include "i2c_master.h"
+
+uint32_t      emu_ms;
+layer_state_t layer_state, default_layer_state = 1;
+static bool   matrix[MATRIX_ROWS][MATRIX_COLS];
+static uint32_t last_activity, eeprom;
+extern const uint16_t keymaps[][MATRIX_ROWS][MATRIX_COLS];
+
+// ------------------------------------------------------------ SSD1306 panel
+static uint8_t gddram[8][128];
+static uint8_t col_lo, col_hi = 127, page_lo, page_hi = 7, col, page, contrast = 0x7f;
+static bool    display_on, inverted, seg_remap, com_reverse;
+static uint8_t pending[8], pending_len, pending_need;
+
+static void command(uint8_t c) {
+    if (pending_need) {
+        pending[pending_len++] = c;
+        if (pending_len < pending_need) return;
+        switch (pending[0]) {
+            case 0x21: col_lo = pending[1], col_hi = pending[2], col = col_lo; break;
+            case 0x22: page_lo = pending[1] & 7, page_hi = pending[2] & 7, page = page_lo; break;
+            case 0x81: contrast = pending[1]; break;
+        }
+        pending_need = 0;
+        return;
+    }
+    static const uint8_t arg_count[256] = {[0x20] = 1, [0x21] = 2, [0x22] = 2, [0x81] = 1, [0x8D] = 1, [0xA8] = 1, [0xD3] = 1, [0xD5] = 1,
+                                           [0xD9] = 1, [0xDA] = 1, [0xDB] = 1, [0x26] = 6, [0x27] = 6, [0x29] = 5, [0x2A] = 5, [0xA3] = 2};
+    if (arg_count[c]) {
+        pending[0] = c, pending_len = 1, pending_need = arg_count[c] + 1;
+        return;
+    }
+    if (c == 0xAE) display_on = false;
+    if (c == 0xAF) display_on = true;
+    if (c == 0xA6) inverted = false;
+    if (c == 0xA7) inverted = true;
+    if (c == 0xA0) seg_remap = false;
+    if (c == 0xA1) seg_remap = true;
+    if (c == 0xC0) com_reverse = false;
+    if (c == 0xC8) com_reverse = true;
+}
+
+static void data(uint8_t d) {
+    gddram[page][col] = d;
+    if (++col > col_hi) {
+        col = col_lo;
+        if (++page > page_hi) page = page_lo;
+    }
+}
+
+void         i2c_init(void) {}
+i2c_status_t i2c_transmit(uint8_t a, const uint8_t *d, uint16_t n, uint16_t t) {
+    bool is_data = d[0] == 0x40;
+    for (uint16_t i = 1; i < n; i++) is_data ? data(d[i]) : command(d[i]);
+    return 0;
+}
+i2c_status_t i2c_transmit_P(uint8_t a, const uint8_t *d, uint16_t n, uint16_t t) { return i2c_transmit(a, d, n, t); }
+i2c_status_t i2c_write_register(uint8_t a, uint8_t reg, const uint8_t *d, uint16_t n, uint16_t t) {
+    for (uint16_t i = 0; i < n; i++) reg == 0x40 ? data(d[i]) : command(d[i]);
+    return 0;
+}
+
+// Pixel as the glass shows it (physical 128 x 64), brightness 0-255.
+static uint8_t panel_pixel(int x, int y) {
+    if (!display_on) return 0;
+    int c = seg_remap ? 127 - x : x, r = com_reverse ? 63 - y : y;
+    bool on = (gddram[r / 8][c] >> (r % 8)) & 1;
+    return (on ^ inverted) ? 90 + contrast * 165 / 255 : 0;
+}
+
+// ------------------------------------------------------------ QMK stand-ins
+uint8_t get_highest_layer(layer_state_t s) {
+    for (int l = 31; l >= 0; l--)
+        if ((s >> l) & 1) return l;
+    return 0;
+}
+void     set_single_persistent_default_layer(uint8_t l) { default_layer_state = 1u << l; }
+uint16_t keymap_key_to_keycode(uint8_t l, keypos_t k) { return keymaps[l][k.row][k.col]; }
+bool     matrix_is_on(uint8_t r, uint8_t c) { return matrix[r][c]; }
+uint32_t last_input_activity_elapsed(void) { return emu_ms - last_activity; }
+led_t    host_keyboard_led_state(void) { return (led_t){0}; }
+void     tap_code16(uint16_t c) {}
+void     reset_keyboard(void) { puts("reset_keyboard()"); }
+uint32_t eeconfig_read_kb(void) { return eeprom; }
+void     eeconfig_update_kb(uint32_t v) { eeprom = v; }
+void     eeconfig_init_user(void) {}
+void     keyboard_pre_init_user(void) {}
+void     keyboard_post_init_user(void) {}
+bool     process_record_user(uint16_t k, keyrecord_t *r) { return true; }
+bool     encoder_update_user(uint8_t i, bool cw) { return true; }
+oled_rotation_t oled_init_user(oled_rotation_t r) { return r; }
+bool     oled_task_user(void) { return true; }
+
+static bool    rgb_on = true;
+static uint8_t rgb_mode = 3, rgb_hue = 150, rgb_sat = 220, rgb_val = 64, rgb_speed = 64;
+#define CLAMP_ADD(v, d, hi) v = (uint8_t)MAX(0, MIN((int)(hi), (int)(v) + (d)))
+bool    rgb_matrix_is_enabled(void) { return rgb_on; }
+uint8_t rgb_matrix_get_mode(void) { return rgb_mode; }
+uint8_t rgb_matrix_get_hue(void) { return rgb_hue; }
+uint8_t rgb_matrix_get_sat(void) { return rgb_sat; }
+uint8_t rgb_matrix_get_val(void) { return rgb_val; }
+uint8_t rgb_matrix_get_speed(void) { return rgb_speed; }
+void    rgb_matrix_toggle(void) { rgb_on = !rgb_on; }
+void    rgb_matrix_step(void) { rgb_mode = rgb_mode % 14 + 1; }
+void    rgb_matrix_step_reverse(void) { rgb_mode = rgb_mode == 1 ? 14 : rgb_mode - 1; }
+void    rgb_matrix_increase_val(void) { CLAMP_ADD(rgb_val, 16, RGB_MATRIX_MAXIMUM_BRIGHTNESS); }
+void    rgb_matrix_decrease_val(void) { CLAMP_ADD(rgb_val, -16, 255); }
+void    rgb_matrix_increase_hue(void) { rgb_hue += 8; }
+void    rgb_matrix_decrease_hue(void) { rgb_hue -= 8; }
+void    rgb_matrix_increase_sat(void) { CLAMP_ADD(rgb_sat, 16, 255); }
+void    rgb_matrix_decrease_sat(void) { CLAMP_ADD(rgb_sat, -16, 255); }
+void    rgb_matrix_increase_speed(void) { CLAMP_ADD(rgb_speed, 16, 255); }
+void    rgb_matrix_decrease_speed(void) { CLAMP_ADD(rgb_speed, -16, 255); }
+
+void keyboard_pre_init_kb(void);
+void keyboard_post_init_kb(void);
+void eeconfig_init_kb(void);
+bool process_record_kb(uint16_t keycode, keyrecord_t *record);
+bool encoder_update_kb(uint8_t index, bool clockwise);
+
+// ------------------------------------------------------------ demo script
+static FILE *frames, *captions;
+static uint32_t next_frame, frame_count;
+
+static void run(uint32_t ms) {
+    for (uint32_t end = emu_ms + ms; emu_ms < end; emu_ms++) {
+        oled_task();
+        if (emu_ms >= next_frame) {
+            next_frame += 40; // 25 fps
+            uint8_t img[128 * 64];
+            for (int y = 0; y < 64; y++)
+                for (int x = 0; x < 128; x++) img[y * 128 + x] = panel_pixel(x, y);
+            fwrite(img, 1, sizeof(img), frames);
+            frame_count++;
+        }
+    }
+}
+static void skip(uint32_t ms) { // fast-forward without frames
+    for (uint32_t end = emu_ms + ms; emu_ms < end; emu_ms++) oled_task();
+    next_frame = emu_ms;
+}
+static void caption(const char *text) { fprintf(captions, "%u %s\n", (unsigned)frame_count, text); }
+
+static void activity(void) {
+    last_activity = emu_ms;
+    oled_on();
+}
+static void key_event(uint8_t row, uint8_t col, bool pressed, uint8_t taps) {
+    if (row < 3) matrix[row][col] = pressed;
+    activity();
+    uint16_t    kc = keymaps[get_highest_layer(layer_state | default_layer_state)][row][col];
+    if (kc == KC_TRNS) kc = keymaps[0][row][col];
+    keyrecord_t r  = {.event = {.key = {.row = row, .col = col}, .type = KEY_EVENT, .pressed = pressed}, .tap = {.count = taps}};
+    if (!process_record_kb(kc, &r)) return;
+    // The bits of QMK's action layer the demo needs.
+    if (IS_QK_LAYER_TAP(kc) && !taps) pressed ? (layer_state |= 1u << ((kc >> 8) & 0xF)) : (layer_state &= ~(1u << ((kc >> 8) & 0xF)));
+    if (IS_QK_TOGGLE_LAYER(kc) && pressed) layer_state ^= 1u << (kc & 0x1F);
+}
+static void tap(uint8_t row, uint8_t col, uint32_t hold) {
+    bool knob = row == 3;
+    if (!knob) key_event(row, col, true, 0);
+    run(hold);
+    if (knob) key_event(row, col, true, 1); // LT tap resolves on release
+    key_event(row, col, false, knob);
+    run(120);
+}
+static void knob_hold_begin(void) { run(200), key_event(3, 0, true, 0); } // after TAPPING_TERM
+static void knob_hold_end(void) { key_event(3, 0, false, 0); }
+static void turn(int detents, uint32_t gap) {
+    for (int i = 0; i < abs(detents); i++) {
+        activity();
+        encoder_update_kb(0, detents > 0);
+        run(gap);
+    }
+}
+static void knob_push(void) { tap(3, 0, 90); }
+
+int main(int argc, char **argv) {
+    frames   = fopen(argv[1], "wb");
+    captions = fopen(argv[2], "w");
+    eeconfig_init_kb();
+    keyboard_pre_init_kb();
+    oled_init(OLED_ROTATION_0);
+    keyboard_post_init_kb();
+
+    caption("Power on: boot splash");
+    run(2200);
+    caption("Home: bongo cat drums as you type");
+    static const uint8_t keys[][2] = {{0, 0}, {1, 1}, {2, 3}, {0, 2}, {1, 2}, {2, 0}, {0, 1}, {1, 3}, {2, 2}, {0, 3}, {1, 0}, {2, 1}, {0, 0}, {1, 1}, {2, 3}, {0, 2}};
+    for (int i = 0; i < 16; i++) tap(keys[i][0], keys[i][1], 70);
+    run(1200);
+    caption("Turn the knob: volume");
+    turn(6, 120), turn(-3, 120), run(400);
+    caption("Tap the knob: mute");
+    knob_push(), run(700);
+    caption("Hold knob + turn: RGB brightness");
+    knob_hold_begin(), turn(-2, 300), turn(2, 300), knob_hold_end(), run(600);
+    caption("Hold knob alone, release: menu");
+    knob_hold_begin(), run(700), knob_hold_end(), run(900);
+    caption("Turn to scroll the menu");
+    turn(13, 220), turn(-13, 140), run(400);
+    caption("RGB on/off");
+    knob_push(), run(500), knob_push(), run(500);
+    caption("Effect: push to edit, turn, push to save");
+    turn(1, 300), knob_push(), run(400), turn(3, 350), run(800), knob_push(), run(400);
+    caption("Brightness, hue, saturation, speed");
+    turn(1, 300), knob_push(), turn(-2, 300), turn(1, 300), knob_push(), run(300);
+    turn(1, 300), knob_push(), turn(4, 200), knob_push(), run(300);
+    turn(1, 300), turn(1, 300), run(300);
+    caption("OLED brightness");
+    turn(1, 300), knob_push(), turn(-3, 250), turn(3, 250), knob_push(), run(400);
+    caption("Knob mode: VOL, SCRL, TRCK, ZOOM, SCRN");
+    turn(1, 300), knob_push(), turn(5, 600), turn(1, 600), knob_push(), run(500);
+    caption("Knob direction: FWD / REV");
+    turn(1, 300), knob_push(), run(600), knob_push(), run(500);
+    caption("Flip the screen 180 degrees");
+    turn(1, 300), knob_push(), run(1500), knob_push(), run(800);
+    caption("Home screen: CAT or INFO");
+    turn(1, 300), knob_push(), run(900);
+    caption("Start-up layer: BASE or CTRL");
+    turn(1, 300), knob_push(), run(700), knob_push(), run(500);
+    caption("Bootloader (for flashing), Exit");
+    turn(1, 400), run(600), turn(1, 400), run(600), knob_push(), run(600);
+    caption("Info home: knob dial, key map, activity");
+    tap(0, 0, 250), tap(1, 2, 250), tap(2, 1, 250);
+    turn(4, 150), turn(-3, 150), run(500);
+    caption("Knob + top-right key: CTRL layer");
+    knob_hold_begin(), tap(0, 3, 200), knob_hold_end(), run(300);
+    tap(0, 1, 300), tap(1, 3, 300), run(800);
+    caption("Back to the cat");
+    knob_hold_begin(), run(700), knob_hold_end(), run(500);
+    turn(10, 120), knob_push(), run(300), turn(3, 150), knob_push(), run(500);
+    tap(1, 1, 80), tap(1, 2, 80), tap(0, 1, 80), tap(2, 2, 80), run(900);
+    caption("Idle 10 s: the cat naps");
+    skip(9000), run(3500);
+    caption("Idle 30 s: starfield (screen off at 2 min)");
+    skip(18000), run(4000);
+    caption("Any key wakes it");
+    tap(1, 0, 300), run(1500);
+    fclose(frames);
+    fclose(captions);
+    return 0;
+}
