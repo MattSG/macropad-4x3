@@ -3,9 +3,8 @@ from pathlib import Path
 
 # Case coordinates: x = PCB x - 30, y = 97 - PCB y, z up from the bottom of the tray.
 # Flush-plate design: the plate drops inside the tray rim, top faces level, no top fasteners.
-# The PCB is screwed from underneath (M2x10 through the posts into a nut above the PCB;
-# M2 because an M2.5 nut on the bottom holes would sit within ~0.3 mm of the bottom-row switch housings);
-# the plate is carried by the plate-mount switches soldered to the PCB.
+# Four M2x10 screws from underneath go through the tray posts and the PCB into M2x3 heat-set inserts in
+# bosses under the plate, so the same screws clamp tray, PCB and plate together.
 
 commands = []
 def step(command, **params):
@@ -70,6 +69,14 @@ for row in range(3):
         i = row*4+col+1
         box(f"MX opening {i}", x-7, y-7, TOP-PLATE-.1, 14, 14, PLATE+.2, "cut", "Plate")
         box(f"RGB aperture {i}", x-1.75, y+8.23, TOP-PLATE-.1, 3.5, 1.5, PLATE+.2, "cut", "Plate")
+# Insert bosses: from the plate down to the PCB top (9.6), 3.2 mm hole for an M2x3 insert (OD 3.5-3.6),
+# 1.4 mm of plate left above. The bottom pair is cut flat next to the bottom-row switch housings (y 5.82).
+PCB_TOP, INSERT_HOLE, HOLE_TOP = 9.6, 3.2, 13.2
+for i,(x,y) in enumerate(mounts,1):
+    cylinder(f"Insert boss {i}", x, y, PCB_TOP+.05, 5.6, TOP-PLATE-PCB_TOP+.05, "join", "Plate")
+    if y < 10:
+        box(f"Boss flat {i}", x-3, 5.5, PCB_TOP, 6, 1, TOP-PLATE-PCB_TOP, "cut", "Plate")
+    cylinder(f"Insert hole {i}", x, y, PCB_TOP, INSERT_HOLE, HOLE_TOP-PCB_TOP, "cut", "Plate")
 gx, gy, gw, gh = glass
 box("OLED glass aperture", gx-gw/2, gy-gh/2, TOP-PLATE-.1, gw, gh, PLATE+.2, "cut", "Plate")
 box("Encoder clearance", knob[0]-6.15, knob[1]-6.15, TOP-PLATE-.1, 12.3, 12.3, PLATE+.2, "cut", "Plate")

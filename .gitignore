@@ -8,3 +8,9 @@ __pycache__/
 design-source/
 downloads/
 .serena/
+# Generated on the way to the committed files
+case/*.json
+case/*.stl
+*.stl
+pcb/*-drc.txt
+pcb/*-erc.txt
