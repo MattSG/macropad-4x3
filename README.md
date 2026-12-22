@@ -11,6 +11,8 @@ A 12-key RGB macropad with a screen that tells you what every key does, and a bi
 
 > **Rev 5 is an unbuilt prototype.** The images are CAD renders with simulated lighting. Use the matching PCB, case and firmware. The direct RP2040 needs controlled reflow. [Controller checks](docs/rev5.md) · [Previous module build](https://github.com/MattSG/macropad-4x3/tree/5f18163)
 
+**Magnetic build budget** · [£210–£364 for one finished pad plus spare boards](docs/pricing.md), before delivery, extra taxes and any fixture charge. This is an estimate.
+
 [Controls](#use-it) · [Build guide](#build-it) · [Parts](#parts) · [Order and print](#order-and-print) · [Source files](#repo-layout)
 
 - **12 hot-swap keys** (Kailh sockets, 3-pin or 5-pin MX switches) with per-key RGB

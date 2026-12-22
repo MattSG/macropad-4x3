@@ -10,6 +10,8 @@ bottom of each key press and quietens it.
 
 This is the most experimental edition. Magnet pull and foam softness decide how it feels, and only a real build can tune them.
 
+[UK pricing and order quantities](pricing.md)
+
 ## Parts
 
 | Qty | Part | Notes |
@@ -39,6 +41,14 @@ Solder and test the board first: [assembly guide](assembly.md), steps 1 to 4 and
 **Open it** with a fingernail in the notch inside the left edge. Unplug the cable first, because the USB socket moves with the plate.
 
 **Swapping a switch:** lift the whole top out first. Pulling on a switch lifts the plate, and pushing one in needs a finger behind its socket.
+
+## Could one rod replace each pair of magnets?
+
+Eight axially magnetised Ø3 × 10 mm rods would halve the part count. The current ring takes rectangular bars. A rod version needs new bores and a way to control insertion depth. A 10 mm rod in a 10.6 mm post leaves 0.6 mm to distribute between the ends. Any recess at the top adds to the 0.5 mm gap at rest.
+
+The rear posts are the limiting case. They extend 4.4 mm in from the outer edge, and the steel top starts 2.8 mm in. A centred 3 mm rod puts only about 1.8 mm² of its face under the steel, compared with about 14.7 mm² for the current bar. Those are overlap areas, not pull-force ratings. The [steel thickness and gap](https://www.kjmagnetics.com/magnet-vs-steel-thickness-calculator.asp) matter too.
+
+Before changing the ring, test a rear post with the coated plates and foam. Check whether it holds the base when lifted, keeps the top seated against the foam and still allows the full 0.5 mm stroke.
 
 ## Tuning
 
