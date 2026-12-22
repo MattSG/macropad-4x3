@@ -15,7 +15,7 @@
 
 ## Circuit
 
-- **RGB:** GP27 → SN74AHCT1G125 (3.3 V to 5 V) → 330 Ω → 12 key LEDs → 18 edge LEDs, one chain. 100 nF at each LED, 47 µF at U3 output. F1 and the TPS2553 protect the LED branch. [Power calculations and tests](power.md).
+- **RGB:** GP27 → SN74AHCT1G125 (3.3 V to 5 V) → 330 Ω → 12 key LEDs → 18 edge LEDs, one chain. 100 nF at each LED, 47 µF ceramic and two 330 µF polymer capacitors at U3 output. F1 and the TPS2553 protect the LED branch. [Power calculations and tests](power.md).
 - **OLED:** SSD1309 on I²C at address 0x3C, 400 kHz.
 - **Encoder:** the push switch is read as an ordinary key.
 - **Switches:** Kailh PG1511 sockets on the underside, land pattern from Kailh's KH-PS2110-07 datasheet. The pin holes are plated
@@ -88,6 +88,12 @@ The travel fixture tests a 1.35 mm rear-component allowance over an 18.6 × 24 m
 
 The modelled MX housing has about 0.71 mm clearance to the LED. Test one switch from each intended family, both locating pegs and the full stroke. The controller edge is about 2.04 mm from the SW4 contact. Set the knob 3 mm above the face with an 8.5 mm diameter recess at least 5 mm deep. Travel checks use 0.8 mm of encoder motion and 0.5 mm of gasket travel.
 
+## Tolerance checks for Rev 4.1
+
+The 12 modelled switch-to-LED minimum distances are all 0.706 mm. A combined 0.4 mm encroachment from placement and housing variation would leave 0.306 mm. This is a fit criterion for a sample, not a universal MX tolerance. At full gasket stroke the two 4.3 mm capacitor envelopes leave 1.115 mm to the steel before any extra allowance. The selected Panasonic bodies are 3.8 mm tall.
+
+The OLED rear and harness gauges also clear with 0.30 mm extra intrusion toward the PCB. That covers a scenario with 0.20 mm less gap and 0.10 mm taller features **inside the specified footprints only**. Foam stock of 2.3–2.5 mm and a measured gap of 1.7–2.1 mm imply 8.7–32% compression. Actual preload depends on the foam. Dry-fit before soldering the leads. Check the module stays seated when inverted, the PCB stays flat and the glass carries no clamp load.
+
 ## Checked
 
 - KiCad: 0 ERC, 0 DRC, 0 unconnected, 0 schematic mismatches
@@ -105,7 +111,7 @@ cd case
 python make_assembly.py && python make_magnetic.py && python make_enclosure.py   # writes the SolidCraft scripts (.json)
 solidcraft-cli run Glow.json --save Glow.sc     # likewise GlowPrints, Standard, BasePlate, TopPlate, Panels, PanelPrints,
                                                 # Magnetic, MagneticBase, Assembled, MagneticAssembled; exports go to production/
-python check_fit.py  # run CheckStandard, CheckGlow, CheckPanels and CheckTravel JSON with --results
+python check_fit.py  # run CheckStandard, CheckGlow, CheckPanels, CheckTravel and CheckTolerance JSON with --results
 python make_panel_drawings.py                   # order drawings
 cd ../pcb && "C:/Program Files/KiCad/10.0/bin/python.exe" make_top_plate.py      # circuit-board top plate
 cd .. && python docs/make_images.py             # images in docs/images (needs Pillow)

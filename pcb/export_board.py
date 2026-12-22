@@ -55,7 +55,7 @@ def export(tmp):
                     for layer in (p.F_Paste,p.B_Paste):
                         layerset.RemoveLayer(layer)
                     pad.SetLayerSet(layerset)
-        assert len(refs) == (81 if edge else 45),len(refs)
+        assert len(refs) == (83 if edge else 47),len(refs)
         cpl = [["Designator","Mid X","Mid Y","Layer","Rotation"]]
         groups = {}
         for ref in sorted(refs):
@@ -67,7 +67,7 @@ def export(tmp):
         for (val,package),names in groups.items():
             code = {
                 "SK6812MINI-012":"C2886570", "SK6812SIDE-A-S":"C5378737",
-                "100n":"C14663", "47u 10V":"C96123", "1u 10V":"C15849",
+                "330u 10V polymer":"C347552", "100n":"C14663", "47u 10V":"C96123", "1u 10V":"C15849",
                 "1N4148W":"C81598", "0.5A resettable fuse":"C315893",
                 "330R":"C23138", "100k 1%":"C25803", "47k":"C25819",
                 "SN74AHCT1G125DBVR":"C7484", "TPS2553DBVR":"C55266",

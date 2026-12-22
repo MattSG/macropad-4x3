@@ -19,7 +19,7 @@ or chip, and a **bar marks the cathode** (striped end) of a diode. Look around u
 ![Bottom of the PCB with diodes and the buffer chip](images/pcb-bottom-smd.jpg)
 
 1. D1–D12, stripe towards the printed bar.
-2. C14, R1 and U2. Also fit F1, C13 (47 µF), C33 (1 µF), U3, R4 (100 kΩ 1%) and R5 (47 kΩ) on the bottom. U3 pin 1 faces C33 and C13. Measure R4 before fitting it. Mixing it up with R5 raises the limit.
+2. C14, R1 and U2. Also fit F1, C13 (47 µF), C33 (1 µF), C34 and C35 (330 µF each), U3, R4 (100 kΩ 1%) and R5 (47 kΩ) on the bottom. **C34 and C35 are polarised.** Their stripe marks positive. Match it to pad 1, on the J1 side. The diode stripes instead mark negative. U3 pin 1 faces C33 and C13. Measure R4 before fitting it. Mixing it up with R5 raises the limit.
 3. **Editions 2 and 3 only:** C15–C32 and LED13–LED30, the edge lights. The LEDs lie on their side: the lens faces **out** over the
    board edge and pin 1 goes to the dot. Use controlled reflow. Fit all or none, because the data runs through each one to the next.
 
@@ -124,7 +124,7 @@ opening the case.
 | Problem | Check |
 | --- | --- |
 | No USB drive | Charge-only cable; BOOT must be held while plugging in |
-| No LEDs | Rev 4 firmware, USB configuration, U3 enable/output, R4, F1, U2, R1 and LED1 orientation; lights may be off (FN + row 3, key 2) |
+| No LEDs | Rev 4.1 firmware, USB configuration, U3 enable/output, R4, F1, U2, R1 and LED1 orientation; lights may be off (FN + row 3, key 2) |
 | One key dead after a swap | A bent switch pin, or a cracked socket joint |
 | Keys lit, edge dark | Edge lights set to Off in the menu; LED12 and LED13 joints |
 | LEDs stop part way | The first dark LED or the one before it |

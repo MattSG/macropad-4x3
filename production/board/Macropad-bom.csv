@@ -2,6 +2,7 @@ Refs,Part,Package,Qty,Editions,Notes,LCSC
 "C1-C12,C14",100n,0603,13,all,per-LED and buffer decoupling,C14663
 C15-C32,100n,0603,18,2 3,edge light decoupling,C14663
 C13,47u 10V X5R,1206,1,all,switched LED reservoir; check DC bias,C96123
+C34-C35,Panasonic 10TPE330M 330u 10V polymer,7343,2,all,positive stripe to pad 1 on switched rail,C347552
 C33,1u 10V min X5R,0603,1,all,U3 input bypass,C15849
 R4,100k 1%,0603,1,all,U3 ILIM to ground; do not substitute,C25803
 R5,47k 1%,0603,1,all,U3 enable pulldown,C25819

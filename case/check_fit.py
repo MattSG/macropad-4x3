@@ -9,7 +9,7 @@ def cmd(op, **params):
     return dict(command=op, params=params)
 
 def save(name, commands, bodies):
-    commands.append(cmd("inspect.interference", bodies=bodies, against="*"))
+    commands = commands + [cmd("inspect.interference", bodies=bodies, against="*")]
     Path(name + ".json").write_text(json.dumps(dict(commands=commands), indent=2))
 
 assembly = read("Assembled")
@@ -35,3 +35,12 @@ for name,corner,size in [("OLED rear allowance",[80.2,38,10.15],[18.6,24,1.35]),
                          ("Wire allowance",[81,26,10.1],[5,11.8,1.15])]:
     mag.append(cmd("solid.box",body_name=name,corner=corner,length=size[0],width=size[1],height=size[2]))
 save("CheckTravel",mag,["Base plate","Ring","Volume knob","OLED rear allowance","Wire allowance"])
+
+# Repeat the travel test with 0.2 mm less headroom and 0.1 mm taller
+# wiring and rear electronics. Keep top surfaces against the display.
+for item in mag:
+    params = item["params"]
+    if params.get("body_name") in ("OLED rear allowance","Wire allowance"):
+        params["corner"][2] -= .3
+        params["height"] += .3
+save("CheckTolerance",mag,["OLED rear allowance","Wire allowance"])

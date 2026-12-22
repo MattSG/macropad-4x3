@@ -16,10 +16,9 @@ A 12-key RGB macropad with a screen that tells you what every key does, and a bi
 - **Vial firmware**: remap keys, knob and macros from the browser, no compiling
 - **USB-C** on the back edge, RP2040 inside
 
-> **Keep Rev 4 files together.** The controller, USB cutouts and button holes moved. Older firmware leaves the LED rail off. [Power limits](docs/power.md) · [PCBA and stencils](docs/pcba.md)
+> **Use the Rev 4.1 PCB and firmware together.** The new build waits 40 ms for the LED reservoir to charge. Rev 4 cases still fit. [Power limits](docs/power.md) · [PCBA and stencils](docs/pcba.md)
 
-> **Status: not built yet.** Board rev 4 passes all electrical and design-rule checks and the firmware runs in an
-> emulator, but nobody has assembled one. The pictures are renders, not photos, and the glow is a mock-up. Expect to
+> **Status: not built yet.** Board rev 4.1 passes KiCad checks and both firmware builds compile, but nobody has assembled one. The pictures are renders, not photos, and the glow is a mock-up. Expect to
 > adjust something on the first build, and order the minimum board quantity. Edition 3 is the most experimental.
 
 [Parts](#parts) · [Order and print](#order-and-print) · [Build it](#build-it) · [Use it](#use-it) · [Repo layout](#repo-layout)
@@ -53,6 +52,7 @@ Numbers are per macropad. Spreadsheet: [`Macropad-bom.csv`](production/board/Mac
 | 12 | D1–D12 | 1N4148W | SOD-123 | All |
 | 13 | C1–C12, C14 | 100 nF ceramic | 0603 | All |
 | 1 | C13 | 47 µF 10 V X5R ceramic | 1206 | All |
+| 2 | C34, C35 | Panasonic 10TPE330M, 330 µF 10 V polymer, **polarised** | 7343 | All |
 | 1 | C33 | 1 µF X5R ceramic, ≥10 V | 0603 | All |
 | 1 | R4 | 100 kΩ 1% current limit | 0603 | All |
 | 1 | R5 | 47 kΩ enable pull-down | 0603 | All |
