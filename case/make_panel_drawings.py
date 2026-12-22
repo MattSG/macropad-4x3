@@ -40,8 +40,27 @@ def sheet(name, title, t, inset, below, holes, windows, notes, notch=False):
         hdim(0, n, py(H), OY-7, f"{n:.1f}"); hdim(n, n+w, py(H), OY-7, f"{w:.1f}")
         x = px(n+w)+9
         line(px(n+w), py(H-d), x+1.5, py(H-d), .1); line(x, py(H-d), x, py(H), .13, ARROWS); text(x+2, py(H-d)+.5, f"{d:.2f}")
+    front = ""
+    if not below:
+        def slots(side, edge, direction):
+            r, half = m["ROOT_R"], m["SLOT"]/2
+            centres = [u(at+sign*(m["TAB"]+m["SLOT"])/2)
+                       for end,at in m["TABS"] if end==side for sign in (-1,1)]
+            y = edge-direction*m["DEPTH"]
+            path = []
+            for centre in sorted(centres,reverse=direction<0):
+                a,b = centre-direction*half,centre+direction*half
+                path.extend([to(a,edge),to(a,y+direction*r),
+                             arc(r,a+direction*r,y).replace("0 0 1 ","0 0 0 "),
+                             to(b-direction*r,y),arc(r,b,y+direction*r).replace("0 0 1 ","0 0 0 "),to(b,edge)])
+            return " ".join(path)
+        cutout, front = slots("B",H,1), slots("F",0,-1)
+        notes = notes + [
+            f'6 O-RING TABS: {m["TAB"]} wide between paired {m["SLOT"]} x {m["DEPTH"]} edge slots, R{m["ROOT_R"]} internal corners.',
+            'Tab centre X from left: ' + ' / '.join(side + ' ' + ', '.join(f"{u(x):.2f}" for s,x in m["TABS"] if s==side)
+                for side in ("F","B")) + '.  F = lower edge, B = upper edge.']
     out.append(f'<path fill="#eef0f2" stroke="#000" stroke-width=".4" d="M{px(R)} {py(H)} {cutout}{to(W-R,H)} {arc(R,W,H-R)} {to(W,right)} {arc(right,W-right,0)} '
-               f'{to(left,0)} {arc(left,0,left)} {to(0,H-R)} {arc(R,R,H)}Z"/>')
+               f'{front}{to(left,0)} {arc(left,0,left)} {to(0,H-R)} {arc(R,R,H)}Z"/>')
     hdim(0, W, py(H), OY-15 if notch else OY-7, f"{W:.1f}")
     for y in (0, H): line(px(0), py(y), OX-11.5, py(y), .1)
     line(OX-10, py(0), OX-10, py(H), .13, ARROWS)

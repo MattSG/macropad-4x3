@@ -89,6 +89,14 @@ The chain is LED1 to LED12, then LED13 to LED30 around the edge. Fix anything wr
 
 Check the [display clearance limits](hardware.md#display-fit) before closing.
 
+### Optional plate foam
+
+![Three teal strips on the underside of the steel plate](images/plate-foam.jpg)
+
+For either mount, cut three **2.5 × 50 mm** strips from 3 mm soft nonconductive foam. Print the [SVG](../production/plate-foam/Plate-foam.svg) at 100% and verify the long edge measures 50 mm, or use the [DXF](../production/plate-foam/Plate-foam.dxf) in mm.
+
+With the plate face down, centre one strip on each web between switch columns, centred along the three rows. Use removable adhesive on the plate side. Keep the fitted thickness below the 3.5 mm gap. Check the LED windows and switch clips stay clear. Remove the strips if the PCB bows or switches fail to latch. The OLED still needs its own three supports.
+
 **Magnetic** carry on with [magnetic.md](magnetic.md).
 
 ## 7. Join the board and the top

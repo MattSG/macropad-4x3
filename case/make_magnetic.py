@@ -1,7 +1,7 @@
 """Magnetic gasket case: one tall translucent ring between two steel plates, no screws.
 
 Axial rod magnets in the ring's posts pull the base plate up and the top plate down. The top plate, with the switches and PCB
-hanging from it, does not touch the ring: it sits on foam pads and can move 0.5 mm. Same PCB, same heights as the
+hanging from it, does not touch the ring: it sits on silicone O-rings and can move 0.5 mm. Same PCB, same heights as the
 screwed case. Writes Magnetic.json (parts and exports) and MagneticAssembled.json / MagneticExploded.json.
 """
 import json, runpy
@@ -16,14 +16,13 @@ TOP, PLATE, WALL, BASE = m["TOP"], 1.5, m["WALL"], 2.0
 FIT = m["PLATE_IN"]-WALL          # gap round the top plate, so it can move without rubbing
 ROD_D, ROD_H, BORE, ROOF = 4.0, 10.0, 4.3, .2
 MAG_TOP = TOP-PLATE-.5            # 0.5 mm below the top plate; this is also the travel stop
-FOAM, FOAM_GAP = 2.0, 1.5         # soft foam, squashed from 2 to 1.5 mm
-FOAM_TOP = TOP-PLATE-FOAM_GAP
+SEAT = TOP-PLATE-1.7
+TABS, TAB = m["TABS"], m["TAB"]
 USB_X, USB_W = m["USB_X"], m["USB_W"]
 USB_TOP = 10.2                     # taller than on the screwed case: the socket moves with the plate
 
 # Posts stand between the edge LEDs. (side, position along that side)
 magnets = [("F", 3.5), ("F", 36.8), ("F", 69), ("B", 5), ("B", 54.7), ("B", 105), ("L", 33.2), ("R", 13.5)]
-pads = [("F", 20.2), ("F", 53.2), ("F", 94), ("B", 22.5), ("B", 38.5), ("B", 69), ("B", 94), ("L", 16.3), ("L", 56)]
 pins = [(-6, 56), (94, -2.7)]   # 1.75 mm filament pins line the ring up with the base
 
 def side_box(side, at, length, near, far):
@@ -57,10 +56,15 @@ def parts():
         x, y = rod_position(side, at)
         cylinder(f"Pole opening {i}", x, y, BASE-.1, 3.4, MAG_TOP-BASE+.2, "cut", "Ring")
         cylinder(f"Rod bore {i}", x, y, BASE-.1, BORE, ROD_TOP-BASE+.1, "cut", "Ring")
-    for i, (side, at) in enumerate(pads, 1):
-        block(f"Foam post {i}", side, at, 5.4, WALL-.1, REACH[side], BASE, FOAM_TOP, "join", "Ring")
+    for i,(side,at) in enumerate(TABS,1):
+        block(f"Seat {i}",side,at,5.4,WALL-.1,6.4,BASE,SEAT-.6,"join","Ring")
+        block(f"Bearing {i}",side,at,1.8,WALL-.1,6.4,SEAT-.65,SEAT,"join","Ring")
+        for near,far in ((WALL-.1,3.25),(5.95,6.4)):
+            block(f"Guide {i} {near}",side,at,5.4,near,far,SEAT-.65,SEAT+.6,"join","Ring")
+    for side,at in [("F",94),("L",56)]:
+        block(f"Locator {side}",side,at,5.4,WALL-.1,6.4,BASE,6.9,"join","Ring")
     box("Ring USB-C opening", USB_X-USB_W/2, Y1-WALL-.5, BASE-1, USB_W, WALL+1, USB_TOP-BASE+1, "cut", "Ring")
-    box("Nail notch", X0+1.2, 41, FOAM_TOP, WALL, 11, TOP, "cut", "Ring")
+    box("Nail notch", X0+1.2, 41, SEAT, WALL, 11, TOP, "cut", "Ring")
     for i, (x, y) in enumerate(pins, 1):
         cylinder(f"Pin hole {i}", x, y, BASE-.1, 1.9, 4.1, "cut", "Ring")
 
@@ -98,10 +102,19 @@ if __name__ == "__main__":
             step("solid.cylinder", body_name=body, base=[x,y,4 if up else ROD_TOP-ROD_H],
                  diameter=ROD_D, height=ROD_H)
             step("appearance.assign", bodies=[body], color="#aab3c0")
-        for i, (side, at) in enumerate(pads, 1):
-            z = FOAM_TOP + (18 if up else 0)
-            block(f"Foam {i}", side, at, 4.0, 3.3, 5.3, z, z+(FOAM if up else FOAM_GAP))
-            step("appearance.assign", bodies=[f"Foam {i}"], color="#34383e")
+        for i,(side,at) in enumerate(TABS,1):
+            # Rounded band around the tab. Resting envelope, not an elastomer simulation.
+            body = f"O-ring {i}"
+            y = Y0+4.6 if side=="F" else Y1-4.6
+            z = TOP-PLATE+up
+            x = at-TAB/2
+            box(body,x-1.7,y-.89,z-1.7,TAB+3.4,1.78,PLATE+3.4)
+            step("solid.fillet",body=body,radius=1.69,
+                 edges=[[xx,y,zz] for xx in (x-1.7,x+TAB+1.7) for zz in (z-1.7,z+PLATE+1.7)])
+            box(body+" inside",x,y-1,z,TAB,2,PLATE,"cut",body)
+            step("solid.fillet",body=body,radius=.81,
+                 edges=[[at,yy,zz] for yy in (y-.89,y+.89) for zz in (z-1.7,z,z+PLATE,z+PLATE+1.7)])
+            step("appearance.assign",bodies=[body],color="#43484c")
         if up:
             step("solid.move", bodies=["Top plate"], translate=[0, 0, up])
             step("solid.move", bodies=["Ring"], translate=[0, 0, 18])

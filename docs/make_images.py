@@ -113,6 +113,20 @@ path_trace("top-down", glow, [58, 35, 6], -1e-3, 1.5, 290)
 EXPLODED = dict(target=[54, 31, 41], yaw=-.5, pitch=.42, distance=425)
 exploded("glow-exploded", script("Exploded"), **EXPLODED)
 exploded("magnetic-exploded", script("MagneticExploded"), **EXPLODED)
+if wanted("plate-foam") or wanted("plate-rings"):
+    # Isolate the finished steel plate with the fitted loops for both assembly views.
+    plate = script("TopPlate")
+    start = next(i for i,c in enumerate(magnetic) if c["params"].get("body_name") == "O-ring 1")
+    stop = next(i for i,c in enumerate(magnetic) if c["command"] == "file.insert_step")
+    plate += magnetic[start:stop]
+    plate.append(paint("Top plate", "#626b76"))
+    exploded("plate-rings",plate,target=[52,34,14],yaw=-.14,pitch=1.14,distance=318)
+    for i in range(3):
+        strip = f"Optional strip {i+1}"
+        plate += [dict(command="solid.box", params=dict(body_name=strip,
+                  corner=[16.985+19.05*i-1.25,7,10.1], length=2.5,width=50,height=3)),
+                  paint(strip, "#3faaa0")]
+    exploded("plate-foam",plate,target=[52,34,13],yaw=-.14,pitch=-1.05,distance=318)
 if wanted("magnetic-rods"):
     # View from below. Keep the actual bore positions and show each rod before insertion.
     ring = [dict(command="file.insert_mesh", params=dict(

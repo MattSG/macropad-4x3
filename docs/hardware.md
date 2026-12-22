@@ -65,7 +65,7 @@ Without feet the printed mount is 124.5 × 79.6 × 14.6 mm and Magnetic is 124.5
 | --- | --- | --- |
 | Floor | 2 mm printed | 2 mm steel |
 | Sidewall | Integral with the floor or a separate 12.6 mm diffuser | 12.6 mm ring with eight stepped bores |
-| Inset top | Printed, seated on ten supports | Steel on nine foam pads |
+| Inset top | Printed, seated on ten supports | Steel on six AS568-010 silicone O-rings |
 
 ### Printed mount fasteners
 

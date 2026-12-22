@@ -129,9 +129,22 @@ def base_plate(name):
     for label,(x,y) in buttons:
         cylinder(f"{name} {label} hole", x, y, -1, 2.5, FLOOR+2, "cut", name)
 
+# Paired slots form edge tabs for AS568-010 rings on the steel plate only.
+TABS = [("F",20.2),("F",53.2),("F",85),("B",22.5),("B",69),("B",94)]
+TAB, SLOT, DEPTH, ROOT_R = 8.4, 2.6, 3.6, .5
+
 def top_plate(name):
     outline(name, PLATE_IN, TOP-PLATE, TOP, MAG_EXTRA)
     plate_openings(name, STEEL_KEY)
+    for i,(side,at) in enumerate(TABS,1):
+        edge = outer[0][1]+PLATE_IN if side=="F" else back+MAG_EXTRA-PLATE_IN
+        root = edge + (DEPTH if side=="F" else -DEPTH)
+        for sign in (-1,1):
+            x = at + sign*(TAB+SLOT)/2
+            y = edge-1 if side=="F" else root
+            box(f"Tab {i} slot {sign}",x-SLOT/2,y,TOP-PLATE-.1,SLOT,DEPTH+1,PLATE+.2,"cut",name)
+            step("solid.fillet",body=name,radius=ROOT_R,
+                 edges=[[x+d*SLOT/2,root,TOP-PLATE/2] for d in (-1,1)])
 
 BLACK, FACE, MILKY, STEEL = "#202124", "#2b2c30", "#dff3ff", "#aeb4bb"
 def colour(body, value, opacity=1):

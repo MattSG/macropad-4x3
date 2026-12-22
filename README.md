@@ -72,14 +72,14 @@ unlock, hold the top-left key and the knob. More in [docs/firmware.md](docs/firm
 | Printed · screw mount | Magnetic · gasket mount |
 | --- | --- |
 | ![Printed mount, exploded](docs/images/glow-exploded.jpg) | ![Magnetic mount, exploded](docs/images/magnetic-exploded.jpg) |
-| Four screws and heat-set inserts clamp the printed parts together. | **Eight upright Ø4 × 10 mm N52 magnets** hold both plates. Nine charcoal PORON pads sit on the shorter posts. |
+| Four screws and heat-set inserts clamp the printed parts together. | **Eight upright Ø4 × 10 mm N52 magnets** hold both plates. Six replaceable O-rings support the switch plate. |
 
 <details>
 <summary>Magnetic mount · how the eight rods fit</summary>
 
 ![Eight cylindrical magnets aligned with the bores under the ring](docs/images/magnetic-rods.jpg)
 
-Insert one axially magnetised rod into each large bore from underneath. The two smaller holes take filament alignment pins. The foam pads sit on the opposite face. [Assembly and retention test](docs/magnetic.md#build).
+Insert one axially magnetised rod into each large bore from underneath. The two smaller holes take filament alignment pins. Slip the six rings over the steel tabs before seating the plate. [Assembly and retention test](docs/magnetic.md#build).
 
 </details>
 
@@ -157,7 +157,8 @@ The table covers the lighting and matrix. Include the [controller parts](docs/re
 | 4 | M2 x 10 mm button-head screw, ISO 7380. No longer, or it pushes through the top | Printed |
 | 2 | Alignment pins cut from 1.75 mm filament, 5 mm long | Magnetic |
 | 8 | N52 neodymium cylinder, Ø4 × 10 mm, axially magnetised (poles on the flat ends) | Magnetic |
-| 1 strip | [PORON keyboard strip, 20 × 4 × 2 mm](https://computerorbit.com/products/gmmk-pro-poron-gasket-foam) · cut nine 2 mm slices across the width | Magnetic |
+| 6 | [AS568-010 silicone O-ring](https://www.canyoncomponents.com/product/si40tr20-or-010), 6.07 mm ID × 1.78 mm section, 40 Shore A | Magnetic |
+| 3 | [Optional plate foam](docs/assembly.md#optional-plate-foam), 2.5 × 50 × 3 mm each | Either mount |
 | – | Polyimide (Kapton) tape | Any metal base |
 
 **Tools:** soldering iron with a fine tip, solder, flux, tweezers, 1.3 mm hex key (M2 button heads), flush cutters, wire

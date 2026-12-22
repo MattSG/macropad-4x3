@@ -1,10 +1,10 @@
 # Magnetic edition · UK home assembly
 
-**One home-built Magnetic pad costs an estimated £61.30–£122.30 plus eight N52 rod magnets and the two coated steel plates**, before shipping and taxes. This includes four spare bare PCBs.
+**One home-built Magnetic pad costs an estimated £61.30–£122.30 plus six silicone O-rings, eight N52 rod magnets and the two coated steel plates**, before shipping and taxes. This includes four spare bare PCBs.
 
 ## Steel plate pricing
 
-The previous $9.66 JLCCNC estimate was for the shorter case. The 4 mm rod design extends both plates by 2.5 mm. Get a fresh [sheet metal quote](https://jlccnc.com/sheet-metal-quote) with one [top](../production/panels/Top-plate.step) and one [base](../production/panels/Base-plate-magnetic.step). Check the [dimensions and finish](sheet-metal.md) before ordering.
+The previous $9.66 JLCCNC estimate was for the shorter case without O-ring slots. The 4 mm rod design extends both plates by 2.5 mm. Get a fresh [sheet metal quote](https://jlccnc.com/sheet-metal-quote) with one [top](../production/panels/Top-plate.step) and one [base](../production/panels/Base-plate-magnetic.step). Check the [dimensions and finish](sheet-metal.md) before ordering.
 
 ## Shopping list
 
@@ -22,10 +22,10 @@ Order five bare boards and populate one at home. The target column sets spending
 | 12 Kailh sockets | £3–£6 | £4 |
 | 12 MX switches and 12 XDA keycaps | £10–£25 | £12 |
 | 8 axially magnetised [Ø4 × 10 mm N52 rods](https://www.buyneomagnets.com/p/4mm-dia-x-10mm-thick-neodymium-cylinder-magnets-n52-super-strong-long-rare-earth-rod-magnet-sale-4x10mm/) | Price separately | Price separately |
-| Gasket pads, display foam, feet, wire, insulation, glue and optional pull-ups | £5–£12 | £5 |
-| **Subtotal excluding plates and magnets** | **£61.30–£122.30** | **£77.30** |
+| Display foam, feet, wire, insulation, glue and optional pull-ups | £5–£12 | £5 |
+| **Subtotal excluding plates, rings and magnets** | **£61.30–£122.30** | **£77.30** |
 
-The small supplies allowance includes a [£3 pack of 20 × 4 mm PORON strips](https://computerorbit.com/products/gmmk-pro-poron-gasket-foam). Choose GKF-PORON-2MM. One strip covers all nine posts. The OLED price is a UK retail listing. Confirm magnet grade, pack count and retention before buying a batch. The other sterling figures are allowances. Buying full packs or a spool can cost more.
+Price the [six rings](magnetic.md#parts) and any optional switch-plate foam separately. The OLED price is a UK retail listing. Confirm magnet grade, pack count and retention before buying a batch. The other sterling figures are allowances. Buying full packs or a spool can cost more.
 
 ## Where to save
 
