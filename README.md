@@ -7,7 +7,7 @@ Twelve hot-swap MX keys, an OLED key legend and a programmable dial. One four-la
 | Printed · keys only | Printed · edge RGB | Magnetic · edge RGB |
 | --- | --- | --- |
 | ![Opaque body](docs/images/opaque.jpg) | ![Full-height diffuser](docs/images/glow.jpg) | ![Magnetic gasket mount](docs/images/magnetic.jpg) |
-| Print the top and one-piece body | Print the same top, base and translucent ring | Print the magnet carrier and order two steel plates |
+| Print the top and one-piece body | Print the same top with a separate base and translucent ring | Print the magnet carrier and order two steel plates |
 
 **Skipping edge lighting?** Leave LED13–LED30 and C15–C32 empty. All twelve key LEDs still work. The opaque printed body includes the wall. The magnetic mount always needs its structural ring.
 
@@ -24,7 +24,18 @@ Twelve hot-swap MX keys, an OLED key legend and a programmable dial. One four-la
 - **Vial firmware**: remap keys, knob and macros from the browser, no compiling
 - **USB-C** on the back edge, RP2040 inside
 
+<details>
+<summary>See both mounts with the LEDs off</summary>
+
+| Printed with diffuser | Magnetic with steel plates |
+| --- | --- |
+| ![Printed case with the diffuser unlit](docs/images/glow-off.jpg) | ![Magnetic case with the diffuser unlit](docs/images/magnetic-off.jpg) |
+
+</details>
+
 ## Use it
+
+![Top view showing the twelve switches, OLED key legend and volume dial](docs/images/top-down.jpg)
 
 Out of the box (Windows shortcuts):
 
@@ -73,6 +84,19 @@ The exploded views separate the parts to show where they fit. In the magnetic ca
 | --- | --- |
 | ![Populated board with MX switches and encoder](docs/images/pcb-top.jpg) | ![Board, underside with sockets and RP2040](docs/images/pcb-bottom.jpg) |
 
+<details>
+<summary>Assembly close-ups · reflow, sockets and the printed case</summary>
+
+| Key side after reflow | Controller side with sockets fitted |
+| --- | --- |
+| ![Key LEDs and capacitors before switches](docs/images/pcb-top-smd.jpg) | ![Controller, side LEDs and hot-swap sockets](docs/images/pcb-bottom-smd.jpg) |
+| **Printed top · four insert bosses** | **Printed base · screws and button access** |
+| ![Printed top face down](docs/images/top-print.jpg) | ![Underside with screw heads and button holes](docs/images/bottom.jpg) |
+
+The edge RGB build is shown. For keys only, leave the perimeter LEDs and their capacitors off. Fit the sockets by hand after both reflow passes.
+
+</details>
+
 ## Parts
 
 Numbers are per macropad. Spreadsheet: [`Macropad-bom.csv`](production/board/Macropad-bom.csv).
@@ -93,7 +117,8 @@ Numbers are per macropad. Spreadsheet: [`Macropad-bom.csv`](production/board/Mac
 | 5 | Thin stranded wires, about 60 mm (30 AWG) | OLED to PCB |
 | 3 | 25, 12 and 10 mm lengths of 3 × 2.4 mm extra-soft insulating foam strips | Captive OLED mount |
 
-### Small parts on the board
+<details>
+<summary>Lighting, protection and switch matrix parts</summary>
 
 The table covers the lighting and matrix. Include the [controller parts](docs/rev5.md) and use the complete [placement lists](docs/pcba.md) for assembly.
 
@@ -114,6 +139,8 @@ The table covers the lighting and matrix. Include the [controller parts](docs/re
 | 1 | U2 | SN74AHCT1G125DBVR | SOT-23-5 | All |
 | 18 | LED13–LED30 | OPSCO SK6812SIDE-A-S, side-firing (LCSC C5378737) | 4.0 x 1.6 mm | Edge lighting |
 | 18 | C15–C32 | 100 nF ceramic | 0603 | Edge lighting |
+
+</details>
 
 ### Case hardware
 
@@ -145,15 +172,19 @@ Use [keys only](production/board/pcba-keys) or [edge RGB](production/board/pcba-
 
 ## PCB layout
 
-| Inner 1 · LED power, core power and local ground | Inner 2 · continuous ground reference |
+| Front · key side | Back · controller side |
 | --- | --- |
+| ![Front copper and ground fill](docs/images/layer-1-top.svg) | ![Back copper and ground fill](docs/images/layer-4-bottom.svg) |
+| **Inner 1 · LED power, core power and local ground** | **Inner 2 · ground reference** |
 | ![In1 copper](docs/images/layer-2-5v.svg) | ![In2 ground](docs/images/layer-3-gnd.svg) |
 
 The closest trace is 0.451 mm from the board edge. The USB data routes stay on the bottom over ground. See the [four copper layers and layout checks](docs/hardware.md#layers) before changing the stack-up.
 
 ## Under the switches
 
-![Bare PCB with the MSG maker mark, Halo ring and hidden details](docs/images/pcb-top-bare.jpg)
+| Bare PCB · key side | Bare PCB · controller side |
+| --- | --- |
+| ![MSG maker mark, Halo ring and hidden details](docs/images/pcb-top-bare.jpg) | ![Socket footprints and assembly markings](docs/images/pcb-bottom-bare.jpg) |
 
 Look under the display for the ring and targeting reticle. The angled **MSG** monogram sits by the encoder. The bottom edge carries the wake-up message.
 
