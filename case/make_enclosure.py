@@ -37,7 +37,10 @@ outer = ((-10.5,-7.0), (114.0,72.6))
 R, KNOB_R = 4.0, 17.0   # knob corner concentric-ish with the 24 mm knob at (92, 10)
 knob = (92.0, 10.0)
 glass = (92.0, 25.0+42.34/2, 27.52, 42.34)   # 1.54" SSD1309 glass 27.22 x 42.04 + 0.15 per side
-mounts = [(2.5,64.5),(56,64),(3,3),(69.5,3)]
+# The right pair bypasses the PCB and bears directly on the insert bosses.
+PRINT_EXTRA = 6.5
+OUTBOARD = [(114.5,20),(114.5,56)]
+mounts = [(2.5,64.5),(56,64),(3,3),(69.5,3)] + OUTBOARD
 
 MAG_EXTRA = 2.5  # USB-side extension for 4 mm magnet posts
 
@@ -45,6 +48,11 @@ def outline(name, inset, z, top, extra=0):
     """The case outline moved in by `inset`, from z to top."""
     (x, y), (right, back) = outer
     rounded(name, (x+inset, y+inset), (right-inset, back+extra-inset), z, top-z, max(R-inset, .4), KNOB_R-inset)
+
+def printed_outline(name, inset, z, top):
+    (x,y),(right,back) = outer
+    rounded(name,(x+inset,y+inset),(right+PRINT_EXTRA-inset,back-inset),
+            z,top-z,max(R-inset,.4),KNOB_R-inset)
 
 def cut(target, tool):
     step("solid.combine", target=target, tools=[tool], operation="cut")
@@ -62,11 +70,12 @@ STEEL_KEY = 14.1        # switch openings in the steel top plate: powder coat ta
 feet = [(-5.5,-2),(-5.5,67.5),(108.5,67.5),(96,-1)]
 
 def base(name):
-    outline(name, 0, 0, FLOOR)
+    printed_outline(name, 0, 0, FLOOR)
     step("solid.chamfer", body=name, distance=1.2, edges=[[40,outer[0][1],0]])
     for i,(x,y) in enumerate(mounts,1):
-        cylinder(f"{name} post {i}", x, y, FLOOR-.1, 5.6, 8-FLOOR+.1, "join", name)
-        cylinder(f"{name} M2 clearance {i}", x, y, -.1, 2.4, 8.2, "cut", name)
+        height = PCB_TOP+.05 if (x,y) in OUTBOARD else 8
+        cylinder(f"{name} post {i}", x, y, FLOOR-.1, 5.6, height-FLOOR+.1, "join", name)
+        cylinder(f"{name} M2 clearance {i}", x, y, -.1, 2.4, height+.2, "cut", name)
     for i,(x,y) in enumerate(mounts,1):
         cylinder(f"{name} screw head counterbore {i}", x, y, -.1, 4.4, 2.6, "cut", name)
     for label,(x,y) in buttons:
@@ -76,17 +85,17 @@ def base(name):
         cylinder(f"{name} foot recess {i}", x, y, -.1, 8, .9, "cut", name)
 
 def band(split=True):
-    # Rigid seats between edge LEDs, at the magnetic case's gasket locations.
-    outline("Band", 0, FLOOR, TOP)
+    # Rigid perimeter seats between edge LEDs.
+    printed_outline("Band", 0, FLOOR, TOP)
     step("solid.fillet", body="Band", radius=.8, edges=[[40,outer[0][1],TOP]])
-    outline("Band inside", WALL, FLOOR-1, TOP+1)
+    printed_outline("Band inside", WALL, FLOOR-1, TOP+1)
     cut("Band", "Band inside")
     x0,y0 = outer[0]
     x1,y1 = outer[1]
     seats = [(x-2.7,y0+WALL-.1,5.4,4) for x in (20.2,53.2,94)]
     seats += [(x-2.7,y1-4.4,5.4,2) for x in (22.5,38.5,69,94)]
     seats += [(x0+WALL-.1,y-2.7,4,5.4) for y in (16.3,56)]
-    seats.append((x1-8,10.8,5.6,5.4))
+    seats.append((x1+PRINT_EXTRA-8,10.8,5.6,5.4))
     for i,(x,y,w,d) in enumerate(seats,1):
         box(f"Plate seat {i}",x,y,FLOOR,w,d,TOP-PLATE-FLOOR,"join","Band")
     for i,(x,y) in enumerate([(-6,56),(94,-2.7)] if split else [],1):
@@ -172,7 +181,7 @@ def printed(split):
     band(split)
     if not split:
         join("Base", "Band")
-    outline("Top", PLATE_IN, TOP-PLATE, TOP)
+    printed_outline("Top", PLATE_IN, TOP-PLATE, TOP)
     bosses("Top")
     colour("Base", BLACK)
     if split:

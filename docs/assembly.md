@@ -60,13 +60,13 @@ The chain is LED1 to LED12, then LED13 to LED30 around the edge. Fix anything wr
 
 ## 5. Heat-set inserts (printed mount only)
 
-![Underside of the top part with its four insert bosses](images/top-print.jpg)
+![Underside of the top part with its six insert bosses](images/top-print.jpg)
 
 1. Lay the top part face down on something flat and heat-proof.
 2. Set the iron to about 220 °C for PLA or 245 °C for PETG.
 3. Rest an insert on a boss and let the heat sink it, flush with the top of the boss. Hardly push: there is only
    1.4 mm of plastic between the hole and the visible face.
-4. Let it cool, then check that a screw turns in freely.
+4. Repeat for all six bosses. Let them cool, then check that each screw turns in freely.
 
 ## 6. OLED and encoder
 
@@ -115,11 +115,11 @@ To swap a switch later, squeeze its clips with a switch puller and pull straight
 
 ## 8. Close the case
 
-![Underside with four screws and two button holes](images/bottom.jpg)
+![Underside with six screws and two button holes](images/bottom.jpg)
 
 1. Print `Top.3mf` face down. For keys only, print `Body.3mf` posts up. Its wall is integral. For edge lighting, print `Base.3mf` posts up and `Band.3mf` locator holes down. Fit the diffuser over the two pins with the USB opening at the back.
 2. Lower the board and inset top together onto the ten seats. Check that the plate sits flush around the rim and the USB plug fits freely.
-3. Fit the four M2 x 10 screws from below, a few turns each in a cross pattern. Finger-tight plus a little: the inserts are in plastic.
+3. Start all six M2 × 10 mm screws from below. Four pass through the PCB mounting holes. The two beside the screen and dial go straight through the taller posts outside the PCB. Tighten by hand in a cross pattern until snug.
    The parts should close without a gap. If not, look for a trapped wire before tightening.
 4. Stick the feet in their recesses, push on the keycaps, then the knob. Leave 3 mm between its skirt and the top surface. Check the click and return.
 

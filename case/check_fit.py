@@ -28,6 +28,8 @@ for name,parts in [("Opaque",["Base","Top"]),("Glow",["Base","Band","Top"])]:
     case = read(name)
     case = case[:next((i for i,c in enumerate(case) if c["command"] == "file.export"),len(case))]
     case += assembly[start:]
+    # SolidCraft names the six generated fastener solids Body1 through Body6.
+    parts += [f"Body{i}" for i in range(1,7)]
     save("Check"+name,case,parts+add_strips(case)+["Left OLED spring","Right OLED spring","Upper right OLED spring","OLED module PCB","Volume knob"])
 
 # Relative motion: lift the steel floor to simulate 0.5 mm gasket travel.

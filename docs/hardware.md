@@ -59,7 +59,7 @@ Some nearby holes share a clearance opening, particularly under U1 and at the MX
 
 ## Cases
 
-Without feet the printed mount is 124.5 × 79.6 × 14.6 mm and Magnetic is 124.5 × 82.1 × 14.6 mm. The same 1.6 mm board sits at z = 8–9.6 mm. The switch plate spans 13.1–14.6 mm. The edge LEDs sit at about 7 mm.
+Without feet the printed mount is 131 × 79.6 × 14.6 mm and Magnetic is 124.5 × 82.1 × 14.6 mm. The same 1.6 mm board sits at z = 8–9.6 mm. The switch plate spans 13.1–14.6 mm. The edge LEDs sit at about 7 mm.
 
 | Part | Printed mount | Magnetic mount |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ Without feet the printed mount is 124.5 × 79.6 × 14.6 mm and Magnetic is 124.5
 
 ### Printed mount fasteners
 
-Use four M2 × 10 mm ISO 7380 button heads with M2 × 0.4 inserts. A 4.4 mm diameter counterbore seats each head 2.5 mm deep. Nominal engagement is 2.85 mm (seven turns), leaving 0.7 mm beyond the screw tip. A longer screw can damage the face. Tighten by hand.
+Use six M2 × 10 mm ISO 7380 button heads with M2 × 0.4 inserts. A 4.4 mm diameter counterbore seats each head 2.5 mm deep. Nominal engagement is 2.85 mm (seven turns), leaving 0.7 mm beyond the screw tip. A longer screw can damage the face. Tighten by hand. Four posts rise to 8 mm under the PCB. Two more rise to 9.65 mm outside the board and meet the bosses directly. The right bosses have 0.75 mm nominal clearance to the OLED module in X.
 
 ### Fits and tolerances
 
@@ -107,7 +107,7 @@ The OLED rear and harness gauges also clear with 0.30 mm extra intrusion toward 
 ## Checked
 
 - KiCad: 0 ERC, 0 DRC, 0 unconnected, 0 schematic mismatches
-- Cases: both printed configurations checked against the fully populated board. Each shows 24 switch clip contacts and four heat-set insert overlaps. Magnetic shows the same clip contacts. No other intersections in these fixtures. The full-stroke and expanded OLED clearance gauges both report zero intersections.
+- Cases: both printed configurations checked against the fully populated board. Each shows 24 switch clip contacts and six heat-set insert overlaps. Magnetic shows the same clip contacts. No other intersections in these fixtures. The full-stroke and expanded OLED clearance gauges both report zero intersections.
 - Firmware: both builds compiled. Both UF2 driver tables point to the current limiter. Host tests exercise 130,000 frames.
 
 **Only a prototype can check:** print fit, OLED glass height, real USB current, brightness and evenness of the edge band.
@@ -125,7 +125,7 @@ cd case
 python make_assembly.py && python make_magnetic.py && python make_enclosure.py   # writes the SolidCraft scripts (.json)
 solidcraft-cli run Glow.json --save Glow.sc     # likewise GlowPrints, Opaque, TopPlate,
                                                 # Magnetic, MagneticBase, Assembled, MagneticAssembled; exports go to production/
-python check_fit.py  # run CheckOpaque, CheckGlow, CheckTravel and CheckTolerance JSON with --results
+python check_fit.py  # run CheckOpaque, CheckGlow, CheckTravel, CheckRings and CheckTolerance JSON with --results
 python make_panel_drawings.py                   # order drawings
 cd .. && python docs/make_images.py             # images in docs/images (needs Pillow)
 ```
