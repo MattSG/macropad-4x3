@@ -39,7 +39,7 @@ start-up layer, bootloader, exit. Settings survive unplugging.
 
 ## Edge lights
 
-For editions 2 and 3. Edition 1 uses the same firmware; set the mode to Off.
+Both mounts use the same firmware. Set edge lighting to Off if LED13–LED30 are absent.
 
 The 18 edge LEDs do not follow the key effects unless you ask them to. Set them in the menu, or put these on keys or the knob in Vial:
 

@@ -1,4 +1,4 @@
-"""Edition 3, magnetic gasket case: one tall translucent ring between two steel plates, no screws.
+"""Magnetic gasket case: one tall translucent ring between two steel plates, no screws.
 
 Bar magnets in the ring's posts pull the base plate up and the top plate down. The top plate, with the switches and PCB
 hanging from it, does not touch the ring: it sits on foam pads and can move 0.5 mm. Same PCB, same heights as the
@@ -56,7 +56,7 @@ def parts():
         cylinder(f"Pin hole {i}", x, y, BASE-.1, 1.9, 4.1, "cut", "Ring")
 
     m["top_plate"]("Top plate")
-    m["base_plate"]("Base plate", False)
+    m["base_plate"]("Base plate")
     for i, (x, y) in enumerate(pins, 1):
         cylinder(f"Base pin hole {i}", x, y, -1, 2.0, BASE+2, "cut", "Base plate")
     for body, colour in (("Ring", "#e4eef4"), ("Top plate", "#2b2c30"), ("Base plate", "#aeb4bb")):
@@ -65,12 +65,14 @@ def parts():
 if __name__ == "__main__":
     commands.clear()
     parts()
-    export("Ring", "edition-3-magnetic/Ring.3mf")
+    step("solid.move", bodies=["Ring"], translate=[0,0,-BASE])
+    export("Ring", "magnetic/Ring.3mf")
+    step("solid.move", bodies=["Ring"], translate=[0,0,BASE])
     export("Base plate", "panels/Base-plate-magnetic.step")
     save("Magnetic")
 
     commands.clear()
-    m["base_plate"]("Base plate", False)
+    m["base_plate"]("Base plate")
     for i, (x, y) in enumerate(pins, 1):
         cylinder(f"Base pin hole {i}", x, y, -1, 2.0, BASE+2, "cut", "Base plate")
     dxf("panels/Base-plate-magnetic.dxf", True)

@@ -1,13 +1,13 @@
 # Assembly guide
 
-For all three [editions](../README.md). Edition 3 leaves this guide after step 6.
+Both mounts use the same PCB. For Magnetic, skip step 5 and switch guides after step 6.
 
 Parts and tools are listed in the [README](../README.md#parts). Read a step to the end before starting it.
 The pictures are renders. Use the [matching stencils or PCBA files](pcba.md). Inspect any factory-fitted parts and skip those placements. Finish both reflow passes before fitting the sockets and encoder.
 
 "Top" is the side with the keys. The controller and the edge LEDs go on the **bottom**.
 
-The board helps you: keys are labelled K1 to K12, part values and the build order are printed on it, a **dot marks pin 1** of an LED
+The board helps you: keys are labelled K1 to K12, selected part values are printed on it, a **dot marks pin 1** of an LED
 or chip, and a **bar marks the cathode** (striped end) of a diode. Look around under the screen before you cover it.
 
 | | |
@@ -22,10 +22,10 @@ Use the entire bottom CPL, including U1, U4, U6, J2, S1, S2, Y1 and their passiv
 
 1. D1–D12, stripe towards the printed bar.
 2. C14, R1 and U2. Also fit F1, C13 (47 µF), C33 (1 µF), C34 and C35 (330 µF each), U3, R4 (100 kΩ 1%) and R5 (47 kΩ) on the bottom. **C34 and C35 are polarised.** Their stripe marks positive. Match it to pad 1, on the J1 side. The diode stripes instead mark negative. U3 pin 1 faces C33 and C13. Measure R4 before fitting it. Mixing it up with R5 raises the limit.
-3. **Editions 2 and 3 only:** C15–C32 and LED13–LED30, the edge lights. The LEDs lie on their side: the lens faces **out** over the
+3. **Edge lighting only** fit C15–C32 and LED13–LED30, the edge lights. The LEDs lie on their side: the lens faces **out** over the
    board edge and pin 1 goes to the dot. Use controlled reflow. Fit all or none, because the data runs through each one to the next.
 
-For edition 1, leave the C15–C32 and LED13–LED30 pads empty.
+For keys only, leave the C15–C32 and LED13–LED30 pads empty.
 
 ## 2. Top side: LEDs and the rest
 
@@ -56,7 +56,7 @@ Follow the [first-power checks](power.md#first-board-test). Verify VBUS, the swi
 
 The chain is LED1 to LED12, then LED13 to LED30 around the edge. Fix anything wrong now. The LEDs and diodes are hard to reach later.
 
-## 5. Heat-set inserts (editions 1 and 2)
+## 5. Heat-set inserts (printed mount only)
 
 ![Underside of the top part with its four insert bosses](images/top-print.jpg)
 
@@ -87,7 +87,7 @@ The chain is LED1 to LED12, then LED13 to LED30 around the edge. Fix anything wr
 
 Check the [display clearance limits](hardware.md#display-fit) before closing.
 
-**Edition 3:** carry on with [magnetic.md](magnetic.md).
+**Magnetic** carry on with [magnetic.md](magnetic.md).
 
 ## 7. Join the board and the top
 
@@ -107,13 +107,11 @@ To swap a switch later, squeeze its clips with a switch puller and pull straight
 
 ![Underside with four screws and two button holes](images/bottom.jpg)
 
-1. **Glow** uses the same outer profile as Magnetic. Print the base with posts up, the top face down and the 12.6 mm translucent ring with its locator holes down. Fit the ring over both printed pins with the USB-C notch at the back.
-2. Lower the board and top together. On Glow the inset plate rests on ten seats. Check that it lies flush all around before tightening. On Standard the top lip fits inside the body.
+1. Print `Top.3mf` face down. For keys only, print `Body.3mf` posts up. Its wall is integral. For edge lighting, print `Base.3mf` posts up and `Band.3mf` locator holes down. Fit the diffuser over the two pins with the USB opening at the back.
+2. Lower the board and inset top together onto the ten seats. Check that the plate sits flush around the rim and the USB plug fits freely.
 3. Fit the four M2 x 10 screws from below, a few turns each in a cross pattern. Finger-tight plus a little: the inserts are in plastic.
    The parts should close without a gap. If not, look for a trapped wire before tightening.
 4. Stick the feet in their recesses, push on the keycaps, then the knob. Leave 3 mm between its skirt and the top surface. Check the click and return.
-
-Building Standard with a metal base or top? See [sheet-metal.md](sheet-metal.md#fit-them-standard).
 
 The two small holes underneath reach the controller's BOOT and RESET buttons with a paperclip, for reflashing without
 opening the case.

@@ -1,11 +1,11 @@
 # Rev 5 assembly and stencil files
 
-Use the [board Gerbers](../production/board/Macropad-gerbers.zip) for fabrication and select **one** matching assembly folder. Both require double-sided assembly.
+Use the [board Gerbers](../production/board/Macropad-gerbers.zip) for fabrication and select **one** matching assembly folder. Both require double-sided assembly. The keys-only pack omits LED13–LED30 and C15–C32. LED12 drives LED13, so this leaves the key chain intact without a jumper.
 
-| Edition | Files | Placements |
+| Lighting | Files | Placements |
 | --- | --- | ---: |
-| Standard | [BOM, CPL and stencil](../production/board/pcba-standard) | 91 |
-| Glow and Magnetic | [BOM, CPL and stencil](../production/board/pcba-edge) | 127 |
+| Keys only | [BOM, CPL and stencil](../production/board/pcba-keys) | 91 |
+| Keys + edge RGB | [BOM, CPL and stencil](../production/board/pcba-edge) | 127 |
 
 For a factory quote, upload BOM.csv and CPL.csv from the same folder. Check [JLCPCB's parts catalogue](https://jlcpcb.com/parts) for availability and verify every match. In particular use [active-high U3](https://www.lcsc.com/product-detail/C55266.html), [R4](https://jlcpcb.com/partdetail/C25803), [U2](https://www.lcsc.com/product-detail/Buffers-Drivers_Texas-Instruments-SN74AHCT1G125DBVR_C7484.html) and [C13](https://jlcpcb.com/partdetail/97327-CL31A476MPHNNNE/C96123). No order has been placed or validated in a supplier preview.
 

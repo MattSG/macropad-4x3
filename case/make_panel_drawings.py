@@ -13,7 +13,7 @@ COMMON = ["EDGES: deburr and break all sharp edges, 0.2 to 0.4 mm.",
           "Units: mm. If this drawing and the STEP file disagree, ask before cutting."]
 MAGNETIC = "MATERIAL MUST BE MAGNETIC: no 304 stainless, no aluminium."
 
-def sheet(name, title, t, inset, below, holes, windows, notes, notch=False, section=False):
+def sheet(name, title, t, inset, below, holes, windows, notes, notch=False):
     """holes: (tag, x, y, diameters, text). windows: (tag, x, y, w, h, text), lower-left corners. In case coordinates."""
     X0, Y0, X1, Y1 = x0+inset, y0+inset, x1-inset, y1-inset
     W, H, R, K = X1-X0, Y1-Y0, max(m["R"]-inset, .4), m["KNOB_R"]-inset
@@ -34,7 +34,7 @@ def sheet(name, title, t, inset, below, holes, windows, notes, notch=False, sect
     left, right = (K, R) if below else (R, K)                 # bottom corners as drawn
     cutout = ""
     if notch:
-        w, d = m["USB_W"], (13.0 if name == "Base-plate-magnetic" else m["INNER"])
+        w, d = m["USB_W"], 13.0
         n = u(m["USB_X"])-w/2
         cutout = f"{to(n,H)} {to(n,H-d)} {to(n+w,H-d)} {to(n+w,H)} "
         hdim(0, n, py(H), OY-7, f"{n:.1f}"); hdim(n, n+w, py(H), OY-7, f"{w:.1f}")
@@ -61,20 +61,9 @@ def sheet(name, title, t, inset, below, holes, windows, notes, notch=False, sect
         line(px(a)-4.5, py(b), px(a)+4.5, py(b), .1); line(px(a), py(b)-4.5, px(a), py(b)+4.5, .1)
         text(px(a)+3.5, py(b)-2.5, tag, 3.4, extra='font-weight="bold"')
         rows.append((tag, f"{a:.2f}", f"{b:.2f}", label))
-    text(px(W/2), py(0)+8, "SEEN FROM BELOW" + (" (countersink side)" if section else "") if below else "SEEN FROM ABOVE", 3.4, "middle", 'fill="#555"')
+    text(px(W/2), py(0)+8, "SEEN FROM BELOW" if below else "SEEN FROM ABOVE", 3.4, "middle", 'fill="#555"')
 
     ty = 40
-    if section:             # through a countersunk hole, 6:1
-        cx, cy, s = 236, 34, 6
-        half, big, wide, d = 1.2*s, CSK/2*s, 5*s, (CSK-2.4)/2*s
-        for g in (-1, 1):
-            out.append(f'<path fill="url(#h)" stroke="#000" stroke-width=".35" d="M{cx+g*wide} {cy} L{cx+g*half} {cy} L{cx+g*half} {cy+t*s-d} L{cx+g*big} {cy+t*s} L{cx+g*wide} {cy+t*s}"/>')
-        line(cx, cy-4, cx, cy+t*s+5, .1, 'stroke-dasharray="3 1 .6 1"')
-        line(cx-half, cy-3, cx+half, cy-3, .13, ARROWS); text(cx, cy-5, "&#216;2.4 THRU", anchor="middle")
-        line(cx-big, cy+t*s+4, cx+big, cy+t*s+4, .13, ARROWS); text(cx, cy+t*s+9, f"&#216;{CSK} x 90&#176; (underside)", anchor="middle")
-        line(cx+wide+3, cy, cx+wide+3, cy+t*s, .13, ARROWS); text(cx+wide+5, cy+t*s/2+1, f"{t:.1f}")
-        text(cx, cy-12, "HOLES A, SECTION 6:1", 3.2, "middle", 'font-weight="bold"')
-        ty = 74
     text(206, ty-3, "CUTOUTS (from 0,0; rectangles: lower left corner)", 3, extra='font-weight="bold"')
     for i, row in enumerate([("", "X", "Y", "Size")] + rows):
         for dx, cell in zip((1, 12, 28, 42), row): text(206+dx, ty+4+i*5, cell, 2.9)
@@ -96,11 +85,6 @@ def sheet(name, title, t, inset, below, holes, windows, notes, notch=False, sect
 
 COAT = "FINISH: black powder coat, both sides."
 buttons = [(f"B{i}", x, y, (2.5,), "&#216;2.5 thru") for i, (_, (x, y)) in enumerate(m["buttons"], 1)]
-sheet("Base-plate", "base plate", m["FLOOR"], 0, True,
-      [(f"A{i}", x, y, (CSK, 2.4), f"&#216;2.4 thru, csk &#216;{CSK} x 90&#176;") for i, (x, y) in enumerate(m["mounts"], 1)] + buttons, [],
-      ["MATERIAL: cold rolled steel, 2.0 mm. Flat part, no bends.", "NO THREADS: nothing is tapped and no inserts are pressed in.",
-       f"COUNTERSINKS: 4, on the underside. An M2 ISO 10642 head must sit flush or below; &#216;{CSK} +0.2/0 after coating.",
-       COAT + " Holes A must still pass an M2 screw."], notch=True, section=True)
 sheet("Base-plate-magnetic", "base plate, magnetic", m["FLOOR"], 0, True,
       buttons + [(f"C{i}", x, y, (2.0,), "&#216;2.0 thru") for i, (x, y) in enumerate(mag["pins"], 1)], [],
       ["MATERIAL: cold rolled steel, 2.0 mm. Flat part, no bends, no threads, no countersinks.", MAGNETIC, COAT], notch=True)

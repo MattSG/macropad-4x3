@@ -15,11 +15,10 @@ def save(name, commands, bodies):
 assembly = read("Assembled")
 start = next(i for i,c in enumerate(assembly) if c["command"] == "file.insert_step")
 stop = next(i for i,c in enumerate(assembly) if c["command"] == "parts.fastener")
-for name,parts in [("Standard",["Body","Top"]),("Glow",["Base","Band","Top"]),
-                   ("Panels",["Base plate","Base frame","Top frame","Top plate"])]:
+for name,parts in [("Opaque",["Base","Top"]),("Glow",["Base","Band","Top"])]:
     case = read(name)
     case = case[:next((i for i,c in enumerate(case) if c["command"] == "file.export"),len(case))]
-    case += assembly[start:stop if name=="Panels" else None]
+    case += assembly[start:]
     save("Check"+name,case,parts+["Left OLED spring","Right OLED spring","Upper right OLED spring","OLED module PCB","Volume knob"])
 
 # Relative motion: lift the steel floor to simulate 0.5 mm gasket travel.

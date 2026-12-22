@@ -1,6 +1,6 @@
-Refs,Part,Package,Qty,Editions,Notes,LCSC
+Refs,Part,Package,Qty,Use,Notes,LCSC
 "C1-C12,C14",100n,0603,13,all,per-LED and buffer decoupling,C14663
-C15-C32,100n,0603,18,2 3,edge light decoupling,C14663
+C15-C32,100n,0603,18,Edge RGB,edge light decoupling,C14663
 C13,47u 10V X5R,1206,1,all,switched LED reservoir; check DC bias,C96123
 C34-C35,Panasonic 10TPE330M 330u 10V polymer,7343,2,all,positive stripe to pad 1 on switched rail,C347552
 C33,1u 10V min X5R,0603,1,all,U3 input bypass,C15849
@@ -13,7 +13,7 @@ D1-D12,1N4148W,SOD-123,12,all,"matrix diodes, cathode to row",C81598
 ENC1,Alps EC11E15244G1,through-hole,1,all,"20 mm D-shaft, 30 detents",
 J1,OLED harness,solder pads,1,all,"5 wires, no header: 1 RST 2 GND 3 3V3 4 SDA 5 SCL",
 LED1-LED12,OPSCO SK6812MINI-012,3.7 x 3.5 mm,12,all,key lights,C2886570
-LED13-LED30,OPSCO SK6812SIDE-A-S,4.0 x 1.6 mm,18,2 3,"edge lights, side-firing, underside",C5378737
+LED13-LED30,OPSCO SK6812SIDE-A-S,4.0 x 1.6 mm,18,Edge RGB,"edge lights, side-firing, underside",C5378737
 R1,330R,0603,1,all,RGB data series,C23138
 "R2,R3",4.7k,0603,2,all,I2C pull-ups; leave off if the OLED module has its own,
 SW1-SW12,Kailh CPG151101S11 hot-swap socket,"SMD, underside",12,all,,C2803348
@@ -24,23 +24,19 @@ U2,SN74AHCT1G125DBVR,SOT-23-5,1,all,3.3 V to 5 V data buffer,C7484
 -,"Knob 24 mm, 6 mm D-shaft",-,1,all,8.5 mm diameter x 5 mm deep recess; set skirt 3 mm above face,
 -,"Waveshare 1.54inch OLED Module (SSD1309, 128x64)",-,1,all,,
 -,"Rubber feet, 8 mm stick-on, at least 2 mm tall",-,4,all,,
--,Body.3mf,3D print,1,1,opaque,
--,Base.3mf,3D print,1,2,opaque,
--,Band.3mf,3D print,1,2,12.6 mm translucent ring,
--,Top.3mf,3D print,1,1 2,opaque,
--,"M2 x 3 mm brass heat-set insert, 3.5 mm OD",hardware,4,1 2,3.2 mm holes,
--,M2 x 10 button head screw (ISO 7380),hardware,4,1 2,printed base; not longer,
--,Ring.3mf,3D print,1,3,translucent,
--,"Top-plate, 1.5 mm cold rolled steel, black powder coat",sheet metal,1,3,must be magnetic; no threads or countersinks,
--,"Base-plate-magnetic, 2 mm cold rolled steel, black powder coat",sheet metal,1,3,must be magnetic; no threads or countersinks,
--,"Magnet 10 x 3 x 2 mm N52, magnetised through 2 mm",hardware,16,3,glued,
--,Soft foam pad 5 x 3 x 2 mm,hardware,9,3,,
--,Polyimide (Kapton) tape,hardware,1,"3, any metal base",under the controller,
--,"OPTION metal base: Base-plate, 2 mm steel, black powder coat",sheet metal,1,1,"4 countersinks 4.6 x 90 deg, no threads",
--,OPTION metal base: Body-for-metal-plate.3mf,3D print,1,1,replaces Body.3mf,
--,OPTION metal base: M2 x 12 countersunk screw (ISO 10642),hardware,4,1,replaces the M2 x 10,
--,OPTION metal top: Top-plate (steel) or Top-plate-fr4 (PCB),sheet metal or PCB,1,1,bonded with epoxy,
--,OPTION metal top: Top-for-metal-plate.3mf,3D print,1,1,replaces Top.3mf,
+-,Body.3mf,3D print,1,Printed keys only,opaque,
+-,Base.3mf,3D print,1,Printed edge RGB,opaque,
+-,Band.3mf,3D print,1,Printed edge RGB,12.6 mm translucent ring,
+-,Top.3mf,3D print,1,Printed,opaque,
+-,"M2 x 3 mm brass heat-set insert, 3.5 mm OD",hardware,4,Printed,3.2 mm holes,
+-,M2 x 10 button head screw (ISO 7380),hardware,4,Printed,printed base; not longer,
+-,1.75 mm filament pin x 5 mm,hardware,2,Magnetic,base alignment,
+-,Ring.3mf,3D print,1,Magnetic,translucent for RGB or opaque for keys only,
+-,"Top-plate, 1.5 mm cold rolled steel, black powder coat",sheet metal,1,Magnetic,must be magnetic; no threads or countersinks,
+-,"Base-plate-magnetic, 2 mm cold rolled steel, black powder coat",sheet metal,1,Magnetic,must be magnetic; no threads or countersinks,
+-,"Magnet 10 x 3 x 2 mm N52, magnetised through 2 mm",hardware,16,Magnetic,glued,
+-,Soft foam pad 5 x 3 x 2 mm,hardware,9,Magnetic,,
+-,Polyimide (Kapton) tape,hardware,1,Magnetic,under the controller,
 "C36,C37,C38,C39,C40,C41,C42,C43,C44,C47,C52,C53,C54",100n,C_0402_1005Metric,13,all,factory reflow,C1525
 "C45,C46,C50,C51",1u,C_0402_1005Metric,4,all,factory reflow,C52923
 "C48,C49",15p,C_0402_1005Metric,2,all,factory reflow,C88877

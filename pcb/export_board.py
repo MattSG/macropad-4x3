@@ -35,7 +35,13 @@ def export(tmp):
     run("pcb","export","pos","--format","csv","--units","mm","-o",tmp/"pos.csv",src)
     with (tmp/"pos.csv").open() as f:
         positions = {r["Ref"]:r for r in csv.DictReader(f)}
-    for edition, edge in [("standard",False),("edge",True)]:
+    # Both packs populate the same copper. Keys-only must be a complete prefix.
+    layout = p.LoadBoard(str(src))
+    for i in range(1,31):
+        led = layout.FindFootprintByReference(f"LED{i}")
+        nets = {pad.GetNetname() for pad in led.Pads()}
+        assert f"/RGB{i-1}" in nets and (i == 30 or f"/RGB{i}" in nets), (i,nets)
+    for edition, edge in [("keys",False),("edge",True)]:
         folder = out / ("pcba-" + edition)
         folder.mkdir(exist_ok=True)
         board = p.LoadBoard(str(src))

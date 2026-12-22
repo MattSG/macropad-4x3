@@ -1,10 +1,10 @@
-# Edition 3: magnetic gasket case
+# Magnetic gasket case
 
 ![Exploded view: keycaps, steel top plate, switches and board, foam and magnets, ring, steel base plate](images/magnetic-exploded.jpg)
 
 The silver bars in the exploded view are magnets. The orange tabs are foam pads. Both are shown lifted out of their seats for clarity.
 
-One translucent ring stands between two steel plates. Magnets in the ring's posts hold both plates, so there are no screws. The top plate
+One printed ring stands between two steel plates. Magnets in the ring's posts hold both plates, so there are no screws. The top plate
 carries the switches, screen and board. It does not touch the ring: it rests on nine foam pads and can move 0.5 mm, which softens the
 bottom of each key press and quietens it.
 
@@ -16,7 +16,7 @@ This is the most experimental edition. Magnet pull and foam softness decide how 
 
 | Qty | Part | Notes |
 | --: | --- | --- |
-| 1 | [`Ring.3mf`](../production/edition-3-magnetic/Ring.3mf) | Natural or clear PETG or PLA, posts down as saved, no supports |
+| 1 | [`Ring.3mf`](../production/magnetic/Ring.3mf) | Natural or clear for RGB, opaque for keys only. Print posts down. |
 | 1 | `Top-plate`, 1.5 mm steel | [How to order](sheet-metal.md). Must be cold rolled steel: 304 stainless is not magnetic |
 | 1 | `Base-plate-magnetic`, 2 mm steel | Same |
 | 16 | Magnet, 10 x 3 x 2 mm, N52 | Magnetised through the 2 mm thickness |

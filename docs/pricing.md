@@ -40,7 +40,7 @@ The OLED and magnet pack are UK retail listings. The other sterling figures are 
 1. **Order fabrication only.** Use the [Gerbers](../production/board/Macropad-gerbers.zip) and leave JLCPCB assembly off. That removes the previous £94–£106 assembly allowance and the second component set. Use the [placement file](../production/board/pcba-edge/CPL.csv) as a reference for home assembly.
 2. **Keep the stencil.** Use the [edge stencil ZIP](../production/board/pcba-edge/stencil.zip) with both paste layers. Ask for both patterns separately on one [frameless sheet](https://jlcpcb.com/help/article/how-to-order-a-stencil) and check orientation and spacing in the preview. The board exceeds the [100 mm promotional size](https://jlcpcb.com/resources/small-stencil). Follow the [two-sided reflow guide](pcba.md).
 3. **Compare delivered costs.** Freight can exceed the steel price. The target leaves £13.21 for both finished plates and all delivery charges to stay under £100 before tax.
-4. **Reuse switches and caps first.** If the steel quotes are high and the magnetic mount is optional, [Glow](../production/edition-2-glow) uses the same lit board. It replaces the steel and magnets with printed parts, inserts and screws.
+4. **Reuse switches and caps first.** If the steel quotes are high and the magnetic mount is optional, [Glow](../production/printed) uses the same lit board. It replaces the steel and magnets with printed parts, inserts and screws.
 
 Tools, labour, cable and failed prints are excluded.
 

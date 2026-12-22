@@ -45,29 +45,17 @@ Some nearby holes share a clearance opening, particularly under U1 and at the MX
 
 ## Cases
 
-All three editions are 124.5 x 79.6 x 14.6 mm without feet, and hold the board at the same height: PCB from 8 to 9.6 mm, 1.5 mm plate
-from 13.1 to 14.6 mm.
+Both mounts are 124.5 × 79.6 × 14.6 mm without feet. The same 1.6 mm board sits at z = 8–9.6 mm. The switch plate spans 13.1–14.6 mm. The edge LEDs sit at about 7 mm.
 
-| Height from the underside | Edition 1 | Edition 2 | Edition 3 |
-| --- | --- | --- | --- |
-| 0–2 mm | Floor | Floor | Steel base plate |
-| 2–10 mm | Body | Ring | Ring |
-| 10–14.6 mm | Top | Ring with inset printed plate | Ring, with the steel top plate inside it |
-
-The edge LEDs are centred at about 7 mm.
-
-### Fasteners (editions 1 and 2)
-
-| | Printed base | Metal base (Standard only) |
+| Part | Printed mount | Magnetic mount |
 | --- | --- | --- |
-| Screw | M2 x 10 button head, ISO 7380 | M2 x 12 countersunk, ISO 10642 |
-| Thread | M2 x 0.4 | M2 x 0.4 |
-| Head seat | 4.4 mm counterbore, 2.5 mm deep | 4.6 mm x 90° countersink |
-| Thread in the insert | 2.85 mm (7 turns) | 2.35 mm (6 turns) |
-| Room beyond the screw tip | 0.7 mm | 1.2 mm |
+| Floor | 2 mm printed | 2 mm steel |
+| Sidewall | Integral with the floor or a separate 12.6 mm diffuser | 12.6 mm ring with magnet pockets |
+| Inset top | Printed, seated on ten supports | Steel on nine foam pads |
 
-Screw length matters: a screw 1 mm longer than listed bottoms out on the printed base and marks the visible face.
-Tighten by hand only.
+### Printed mount fasteners
+
+Use four M2 × 10 mm ISO 7380 button heads with M2 × 0.4 inserts. A 4.4 mm diameter counterbore seats each head 2.5 mm deep. Nominal engagement is 2.85 mm (seven turns), leaving 0.7 mm beyond the screw tip. A longer screw can damage the face. Tighten by hand.
 
 ### Fits and tolerances
 
@@ -75,16 +63,15 @@ Tighten by hand only.
 | --- | --- | --- |
 | Insert hole | 3.2 mm +0.1/0, 3.55 mm deep | For a 3.5 mm insert. Boss is 6 mm: 1.4 mm wall |
 | Plastic above the insert hole | 1.4 mm | Do not push the insert deeper than flush |
-| Screw clearance hole | 2.4 mm | In base, posts and metal base |
-| Standard lip | 0.15 mm per side | Sand the mating edge if tight |
-| Glow plate to ring | 0.30 mm per side | Dry fit before assembly |
+| Screw clearance hole | 2.4 mm | In printed base and posts |
+| Printed plate to wall | 0.30 mm per side | Dry fit before assembly |
 | Glow locating pins | Ø2 × 1.7 mm into Ø2.5 × 2.1 mm | Remove first-layer flare at the holes |
 | Switch opening | 14.0 x 14.0 mm (14.1 in steel, before coating) | Cherry's size. If your printer makes small holes, scale compensation matters here |
 | OLED window | 27.52 x 42.34 mm | Glass + 0.15 mm per side, glass about 1.5 mm thick |
-| USB-C opening | 13 x 7.2 mm (13 x 6.5 above the base plate in edition 3) | Fits a plug body up to 12.35 x 6.5 mm |
-| Metal top plate in its recess | 0.15 mm per side (0.3 mm in edition 3) | |
+| USB-C opening | 13 mm wide, open from z = 2 to 9.95 mm (10.2 mm on Magnetic) | Fits a plug body up to 12.35 x 6.5 mm |
+| Metal top plate in its recess | 0.30 mm per side | |
 | Magnet pocket | 10.15 x 3.15 x 2.1 mm | For a 10 x 3 x 2 mm magnet, glued |
-| Top plate travel, edition 3 | 0.5 mm | Then it stops on the magnet posts |
+| Top plate travel, Magnetic | 0.5 mm | Then it stops on the magnet posts |
 | BOOT and RESET holes | 2 mm (2.5 mm in steel) | Paperclip |
 
 Print the top first and test an insert, a switch and the glass before printing the rest.
@@ -106,7 +93,7 @@ The OLED rear and harness gauges also clear with 0.30 mm extra intrusion toward 
 ## Checked
 
 - KiCad: 0 ERC, 0 DRC, 0 unconnected, 0 schematic mismatches
-- Cases: all three editions and the metal panels checked for collisions against the board in CAD
+- Cases: both printed configurations checked against the fully populated board. Each shows 24 switch clip contacts and four heat-set insert overlaps. Magnetic shows the same clip contacts. No other intersections in these fixtures. The full-stroke and expanded OLED clearance gauges both report zero intersections.
 - Firmware: both builds compiled. Both UF2 driver tables point to the current limiter. Host tests exercise 130,000 frames.
 
 **Only a prototype can check:** print fit, OLED glass height, real USB current, brightness and evenness of the edge band.
@@ -118,11 +105,10 @@ kicad-cli pcb export step --force --user-origin 30x97mm -o case/Macropad-assembl
 "C:/Program Files/KiCad/10.0/bin/python.exe" pcb/export_board.py
 cd case
 python make_assembly.py && python make_magnetic.py && python make_enclosure.py   # writes the SolidCraft scripts (.json)
-solidcraft-cli run Glow.json --save Glow.sc     # likewise GlowPrints, Standard, StandardPrints, BasePlate, TopPlate, Panels, PanelPrints,
+solidcraft-cli run Glow.json --save Glow.sc     # likewise GlowPrints, Opaque, TopPlate,
                                                 # Magnetic, MagneticBase, Assembled, MagneticAssembled; exports go to production/
-python check_fit.py  # run CheckStandard, CheckGlow, CheckPanels, CheckTravel and CheckTolerance JSON with --results
+python check_fit.py  # run CheckOpaque, CheckGlow, CheckTravel and CheckTolerance JSON with --results
 python make_panel_drawings.py                   # order drawings
-cd ../pcb && "C:/Program Files/KiCad/10.0/bin/python.exe" make_top_plate.py      # circuit-board top plate
 cd .. && python docs/make_images.py             # images in docs/images (needs Pillow)
 ```
 
