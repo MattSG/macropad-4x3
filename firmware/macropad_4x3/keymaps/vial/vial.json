@@ -3,7 +3,11 @@
     "lighting": "vialrgb",
     "matrix": {"rows": 4, "cols": 4},
     "customKeycodes": [
-        {"name": "KC_MENU_OPEN", "title": "Open the OLED settings menu", "shortName": "MENU"}
+        {"name": "KC_MENU_OPEN", "title": "Open the OLED settings menu", "shortName": "MENU"},
+        {"name": "EDGE_MODE", "title": "Edge lights: next mode", "shortName": "Edge\nmode"},
+        {"name": "EDGE_HUE", "title": "Edge lights: next colour", "shortName": "Edge\nhue"},
+        {"name": "EDGE_UP", "title": "Edge lights: brighter", "shortName": "Edge\n+"},
+        {"name": "EDGE_DOWN", "title": "Edge lights: dimmer", "shortName": "Edge\n-"}
     ],
     "layouts": {
         "keymap": [

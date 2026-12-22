@@ -10,7 +10,7 @@ QMK keyboard for the RP2040, in [`firmware/macropad_4x3`](../firmware/macropad_4
 Enter the bootloader any of these ways, then copy the UF2 to the `RPI-RP2` drive:
 
 - Hold the knob and press the bottom-right key
-- Double-tap RESET through the hole in the tray
+- Double-tap RESET through the hole in the base
 - Hold BOOT, or the top-left key, while plugging in
 
 ## Vial
@@ -32,8 +32,20 @@ Layers: 0 BASE, 1 MACRO, 2 FN, 3 EXTRA (empty, for you).
 - **Idle:** starfield after 30 s, off after 2 min.
 
 **Settings menu** (hold the knob about 0.7 s and release): turn to pick a card, push to edit, turn, push to save. Any key leaves.
-Cards: lights, effect, brightness, hue, saturation, speed, screen brightness, knob preset (Vial build), knob direction, flip,
+Cards: lights, effect, brightness, hue, saturation, speed, edge lights, edge hue, edge level, screen brightness, knob preset (Vial build), knob direction, flip,
 start-up layer, bootloader, exit. Settings survive unplugging.
+
+## Edge lights
+
+The 18 edge LEDs do not follow the key effects unless you ask them to. Set them in the menu, or put these on keys or the knob in Vial:
+
+| Setting | Vial key | Values |
+| --- | --- | --- |
+| Mode | `EDGE_MODE` | Off, Match (same as the keys), Solid, Breathe, Spin |
+| Hue | `EDGE_HUE` | Solid, Breathe and Spin colour |
+| Level | `EDGE_UP`, `EDGE_DOWN` | Own brightness |
+
+Turning the key brightness to 0 leaves the edge on. The lights on/off key turns off everything.
 
 ## Record a macro on the pad
 

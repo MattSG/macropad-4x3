@@ -63,6 +63,7 @@ USB_X, USB_Z, USB_W, USB_H = 79.8, 4.45, 13.0, 7.2
 back = outer[1][1]
 # Pin holes under the RP2040-Zero BOOT/RESET buttons (module buttons face the floor, U1 at PCB (109.8,41.75)).
 buttons = [("Button 1",(75.23,51.0)),("Button 2",(84.37,51.0))]
+STEEL_CSK = 4.6         # ISO 10642 M2 heads are 3.7-4.1 across: they end up flush or just below
 feet = [(-5.5,-2),(-5.5,67.5),(108.5,67.5),(96,-1)]
 
 def base(name):
@@ -137,7 +138,8 @@ if __name__ == "__main__":
     save("Prints")
 
     # SteelBase.json: optional heavy base. A 2 mm laser-cut steel plate takes the place of the printed floor, and a
-    # printed frame carries the wall, lip and posts. Everything above z 2 is the same. Screws are M2x12 here.
+    # printed frame carries the wall, lip and posts. Everything above z 2 is the same. Screws are countersunk M2x12
+    # here, flush with the underside. No threads in the steel: they stay in the brass inserts.
     commands.clear()
     outline("Steel plate", 0, 0, FLOOR)
     box("Steel USB-C notch", USB_X-USB_W/2, back-INNER, -1, USB_W, INNER+1, FLOOR+2, "cut", "Steel plate")
@@ -146,9 +148,13 @@ if __name__ == "__main__":
     for name,(x,y) in buttons:
         cylinder(f"Steel {name} hole", x, y, -1, 2.5, FLOOR+2, "cut", "Steel plate")
     step("appearance.assign", bodies=["Steel plate"], color="#aeb4bb")
-    export("Steel plate", "option-steel-base/Steel-plate.step")
+    # The DXF is the plain cut profile seen from underneath, so it is written before the countersinks go in.
     step("file.export_view_dxf", path=str(Path("../production/option-steel-base/Steel-plate.dxf").resolve()),
-         camera=dict(target=[0,0,0], yaw=-1.5707963, pitch=1.5707963, distance=300, fov=0), curves="arcs", zero="origin")
+         camera=dict(target=[0,0,0], yaw=0, pitch=-1.5707963, distance=300, fov=0), curves="arcs", zero="origin")
+    for i,(x,y) in enumerate(mounts,1):
+        step("solid.cone", name=f"Steel countersink {i}", base=[x,y,0], diameter=STEEL_CSK, top_diameter=2.4,
+             height=(STEEL_CSK-2.4)/2, operation="cut", targets=["Steel plate"])     # 90 degrees, underside
+    export("Steel plate", "option-steel-base/Steel-plate.step")
     base("Base frame")
     for i,(x,y) in enumerate(mounts,1):       # tie each post to the nearest wall, below the edge lights
         low, high = (y, back-1) if y > 30 else (outer[0][1]+1, y)

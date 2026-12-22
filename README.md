@@ -2,34 +2,34 @@
 
 A 12-key RGB macropad with a screen that tells you what every key does, and a big knob.
 
-![Render of the finished macropad](docs/images/hero.jpg)
+![Mock-up of the macropad with its edge lights on](docs/images/glow.jpg)
 
-- **12 MX keys** with per-key RGB, on a 19.05 mm grid
+- **12 MX keys**, 3-pin or 5-pin switches, with per-key RGB
+- **Edge lighting**: 18 side-firing LEDs behind a translucent band, controlled separately from the keys
 - **1.54" OLED** showing a live key legend for the active layer, plus a settings menu
 - **24 mm knob**: turn, tap and hold are all configurable
 - **Vial firmware**: remap keys, knob and macros from the browser, no compiling
-- **Printed two-part case**, no visible screws on top, brass inserts underneath
+- **Printed three-part case**, no visible screws on top, brass inserts underneath, optional steel base
 - **USB-C** on the back edge, RP2040 inside
 
-> **Status: not built yet.** The board passes all electrical and design-rule checks and the firmware runs in an
-> emulator, but nobody has assembled one. The pictures here are renders. Expect to adjust something on the first build,
-> and order the minimum board quantity.
->
-> **Do not order this board revision:** D4 sits partly under the RP2040-Zero. A fixed revision is in progress.
+> **Status: not built yet.** Board rev 2 passes all electrical and design-rule checks and the firmware runs in an
+> emulator, but nobody has assembled one. The pictures are renders, not photos. Expect to adjust something on the first
+> build, and order the minimum board quantity.
 
 | | |
 | --- | --- |
-| ![Top view](docs/images/top-down.jpg) | ![Underside: screws, feet and button holes](docs/images/bottom.jpg) |
+| ![Lights off](docs/images/hero.jpg) | ![Top view](docs/images/top-down.jpg) |
+| ![Board, top side with assembly notes](docs/images/pcb-top-bare.jpg) | ![Underside: screws, feet and button holes](docs/images/bottom.jpg) |
 | ![Board, underside with the RP2040-Zero](docs/images/pcb-bottom.jpg) | ![OLED screens](firmware/emulator/oled-screens.png) |
 
 ## Contents
 
 [What you need](#what-you-need) · [Order and print](#order-and-print) · [Build it](#build-it) · [Use it](#use-it) ·
-[Repo layout](#repo-layout) · [Assembly guide](docs/assembly.md) · [Firmware](docs/firmware.md) · [Hardware notes](docs/hardware.md)
+[Repo layout](#repo-layout) · [Assembly guide](docs/assembly.md) · [Steel base](docs/steel-base.md) · [Firmware](docs/firmware.md) · [Hardware notes](docs/hardware.md)
 
 ## What you need
 
-![Exploded view: keycaps, knob, plate with OLED, switches, PCB, tray, screws](docs/images/exploded.jpg)
+![Exploded view: keycaps, knob, top with OLED, switches, PCB, translucent band, base, screws, feet](docs/images/exploded.jpg)
 
 ### Main parts
 
@@ -39,7 +39,7 @@ A 12-key RGB macropad with a screen that tells you what every key does, and a bi
 | 1 | Waveshare RP2040-Zero | The version **without** pin headers |
 | 1 | Waveshare 1.54" OLED module (SSD1309, 128 x 64) | |
 | 1 | Alps EC11E15244G1 encoder | 20 mm D-shaft, with push switch |
-| 12 | MX switches, 3-pin (plate mount) | Soldered, not hot-swap. For 5-pin switches, clip off the two plastic pegs |
+| 12 | MX switches, 3-pin or 5-pin | Soldered, not hot-swap |
 | 12 | 1u keycaps | Drawn with XDA; any MX profile fits |
 | 1 | Knob, 24 mm, for a 6 mm D-shaft | Needs an 8 mm recess underneath to clear the encoder nut thread |
 
@@ -47,12 +47,12 @@ A 12-key RGB macropad with a screen that tells you what every key does, and a bi
 
 | Qty | Part | Notes |
 | --: | --- | --- |
-| 4 | M2 x 3 mm brass heat-set insert, about 3.5 mm outside diameter | Go into the plate, 3.2 mm holes |
-| 4 | M2 x 10 mm button-head screw (ISO 7380) | No longer than 10 mm: the plate skin is 1.4 mm thick |
-| 4 | 8 mm stick-on rubber feet | Sit in 0.9 mm recesses |
-| 1 | Tray and plate, 3D printed | [`Tray.3mf`](production/Tray.3mf), [`Plate.3mf`](production/Plate.3mf) |
+| 4 | M2 x 3 mm brass heat-set insert, 3.5 mm outside diameter | Go into the top part, 3.2 mm holes |
+| 4 | M2 x 10 mm button-head screw (ISO 7380) | M2 x 0.4 thread. No longer than 10 mm, or it pushes through the top |
+| 4 | 8 mm stick-on rubber feet, at least 2 mm tall | Sit in 0.9 mm recesses |
+| 1 | Base, band and top, 3D printed | See [Case](#order-and-print) |
 | 5 | Thin stranded wires, about 60 mm (30 AWG) | OLED to PCB |
-| – | Thin double-sided tape or a little glue | Holds the OLED under the plate |
+| – | Thin double-sided tape or a little glue | Holds the OLED under the top |
 
 ### Board components
 
@@ -60,7 +60,8 @@ A 12-key RGB macropad with a screen that tells you what every key does, and a bi
 | --: | --- | --- | --- |
 | 12 | LED1–LED12 | OPSCO SK6812MINI-012 (LCSC C2886570) | 3.7 x 3.5 mm |
 | 12 | D1–D12 | 1N4148W | SOD-123 |
-| 13 | C1–C12, C14 | 100 nF ceramic | 0603 |
+| 18 | LED13–LED30 | OPSCO SK6812SIDE-A-S, side-firing (LCSC C5378737) | 4.0 x 1.6 mm |
+| 31 | C1–C12, C14–C32 | 100 nF ceramic | 0603 |
 | 1 | C13 | 4.7 µF 10 V ceramic | 1206 |
 | 1 | R1 | 330 Ω | 0603 |
 | 2 | R2, R3 | 4.7 kΩ (leave out if your OLED module already has I²C pull-ups) | 0603 |
@@ -79,12 +80,20 @@ Hot air or a hot plate makes the LEDs much easier.
 **PCB.** Upload [`Macropad-gerbers.zip`](production/Macropad-gerbers.zip) to JLCPCB or similar: 4 layers, 1.6 mm,
 any colour, everything else default.
 
-**Case.** PLA or PETG, 0.2 mm layers, no supports.
+**Case.** 0.2 mm layers, no supports. The files are saved in print orientation.
 
-| Part | Size | Orientation |
+| Part | Material | Size |
 | --- | --- | --- |
-| Tray | 124.5 x 79.6 x 14.6 mm | Floor on the bed |
-| Plate | 119.0 x 74.1 x 5.0 mm | Visible face on the bed, insert bosses up (as saved) |
+| [`Base.3mf`](production/Base.3mf) | Opaque PLA or PETG | 124.5 x 79.6 x 8 mm |
+| [`Band.3mf`](production/Band.3mf) | **Translucent**: natural or clear PETG or PLA | 124.5 x 79.6 x 5.5 mm |
+| [`Top.3mf`](production/Top.3mf) | Opaque PLA or PETG | 124.5 x 79.6 x 5.4 mm |
+
+**Optional steel base.** A 2 mm laser-cut plate replaces the printed floor and adds about 130 g. The files, order settings for
+JLCPCB's sheet metal service and fitting steps are in [docs/steel-base.md](docs/steel-base.md).
+
+| | |
+| --- | --- |
+| ![Steel plate, printed frame and countersunk screws](docs/images/steel-base.jpg) | ![Underside with flush screws](docs/images/steel-underside.jpg) |
 
 ## Build it
 
@@ -92,10 +101,10 @@ The [assembly guide](docs/assembly.md) has every step with pictures. In short:
 
 1. Solder the small parts on both sides, then the RP2040-Zero.
 2. Flash it and check that it works **before** the switches go on.
-3. Melt the four inserts into the plate.
-4. Prepare the OLED module, wire it and fix it under the plate.
+3. Melt the four inserts into the top part.
+4. Prepare the OLED module, wire it and fix it under the top part.
 5. Fit the encoder and switches, and solder them.
-6. Drop it in the tray, four screws from below, then feet, keycaps and knob.
+6. Stack base, band and top, four screws from below, then feet, keycaps and knob.
 
 ## Use it
 
@@ -122,6 +131,8 @@ While the knob is held (FN):
 The screen always lists the keys of the layer you are on, so there is nothing to memorise.
 The MACRO layer sends F13–F24, for binding in OBS, Discord, AutoHotkey and so on.
 
+**Edge lights** have their own cards in the settings menu: off, match the keys, solid, breathe or spin, plus hue and level.
+
 **Change anything:** open [vial.rocks](https://vial.rocks) in Chrome or Edge with the pad plugged in. If it asks to
 unlock, hold the top-left key and the knob. More in [docs/firmware.md](docs/firmware.md).
 
@@ -131,7 +142,7 @@ unlock, hold the top-left key and the knob. More in [docs/firmware.md](docs/firm
 
 | Folder | Contents |
 | --- | --- |
-| [`production/`](production) | Everything to order, print and flash: Gerbers, BOM, 3MF, UF2, schematic PDF |
+| [`production/`](production) | Everything to order, print and flash: Gerbers, BOM, 3MF, UF2, schematic PDF, steel base option |
 | [`pcb/`](pcb) | KiCad 10 project |
 | [`case/`](case) | SolidCraft case and assembly, STEP exports, the scripts that build them |
 | [`firmware/`](firmware) | QMK/Vial keyboard, OLED emulator, font and icon tools |

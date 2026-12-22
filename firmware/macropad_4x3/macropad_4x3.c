@@ -6,6 +6,9 @@
 #include QMK_KEYBOARD_H
 #include <stdio.h>
 #include "macropad_4x3.h"
+#ifdef RGB_MATRIX_ENABLE
+#    include "lib/lib8tion/lib8tion.h"
+#endif
 #ifdef OLED_ENABLE
 #    include "bitmaps.h"
 #    include "fonts.h"
@@ -19,10 +22,28 @@ typedef union {
         bool    knob_reverse : 1;
         bool    oled_flip : 1;
         uint8_t oled_level : 4; // brightness = level * 17
+        uint8_t edge_mode : 3;  // enum edge_modes
+        uint8_t edge_level : 4; // 0-15, scaled to RGB_MATRIX_MAXIMUM_BRIGHTNESS
+        uint8_t edge_hue : 8;
     };
 } kb_config_t;
 
 static kb_config_t cfg;
+
+// Edge lights: the 18 side-firing LEDs after the 12 key LEDs, with their own mode, hue and brightness.
+// "Match" leaves them to the key effect.
+enum edge_modes { EDGE_OFF, EDGE_MATCH, EDGE_SOLID, EDGE_BREATHE, EDGE_SPIN, EDGE_MODES };
+static const char *const edge_names[] = {"Off", "Match", "Solid", "Breathe", "Spin"};
+
+static void edge_adjust(uint16_t keycode) {
+    switch (keycode) {
+        case EDGE_MODE: cfg.edge_mode = (cfg.edge_mode + 1) % EDGE_MODES; break;
+        case EDGE_HUE: cfg.edge_hue += 16; break;
+        case EDGE_UP: cfg.edge_level = MIN(cfg.edge_level + 1, 15); break;
+        case EDGE_DOWN: cfg.edge_level = MAX(cfg.edge_level - 1, 0); break;
+    }
+    eeconfig_update_kb(cfg.raw);
+}
 
 // Knob turns are ordinary keycodes in the encoder map, per layer and editable in Vial. The KNOB menu
 // card writes one of these presets into BASE's entry of that same map.
@@ -32,6 +53,7 @@ static const struct {
 } knob_presets[] = {
     {"Vol", KC_VOLD, KC_VOLU},             {"Scroll", MS_WHLD, MS_WHLU}, {"Track", KC_MPRV, KC_MNXT},
     {"Zoom", C(KC_MINS), C(KC_EQL)},       {"Screen", KC_BRID, KC_BRIU}, {"Light", RM_VALD, RM_VALU},
+    {"Edge", EDGE_DOWN, EDGE_UP},
 };
 
 static uint16_t knob_keycode(uint8_t layer, bool clockwise) {
@@ -49,6 +71,9 @@ static int8_t knob_preset(uint16_t ccw, uint16_t cw) {
 void eeconfig_init_kb(void) {
     cfg.raw          = 0;
     cfg.oled_level   = 6;
+    cfg.edge_mode    = EDGE_SPIN;
+    cfg.edge_level   = 10;
+    cfg.edge_hue     = 150;
     eeconfig_update_kb(cfg.raw);
     eeconfig_init_user();
 }
@@ -168,6 +193,10 @@ static void describe(uint16_t keycode, char *out) {
         case MS_WHLD: name = "Scroll dn"; break;
         case QK_BOOT: name = "Bootloader"; break;
         case KC_MENU_OPEN: name = "Menu"; break;
+        case EDGE_MODE: name = "Edge mode"; break;
+        case EDGE_HUE: name = "Edge hue"; break;
+        case EDGE_UP: name = "Edge +"; break;
+        case EDGE_DOWN: name = "Edge -"; break;
         case QK_RGB_MATRIX_TOGGLE: name = "Lights"; break;
         case QK_RGB_MATRIX_MODE_NEXT: name = "Effect"; break;
         case QK_RGB_MATRIX_VALUE_UP: name = "Light +"; break;
@@ -191,7 +220,7 @@ static void describe(uint16_t keycode, char *out) {
 
 // ---------------------------------------------------------------- menu
 
-enum menu_items { M_RGB, M_EFFECT, M_BRIGHT, M_HUE, M_SAT, M_SPEED, M_OLED,
+enum menu_items { M_RGB, M_EFFECT, M_BRIGHT, M_HUE, M_SAT, M_SPEED, M_EDGE, M_EDGE_HUE, M_EDGE_LEVEL, M_OLED,
 #ifdef DYNAMIC_KEYMAP_ENABLE
                   M_KNOB, // needs the keymap in EEPROM (Vial build)
 #endif
@@ -232,6 +261,9 @@ static menu_card_t menu_card(uint8_t item) {
         case M_HUE: c.name = "Hue", c.icon = icon_hue, c.slider = rgb_matrix_get_hue(), snprintf(c.value, sizeof(c.value), "%d", rgb_matrix_get_hue() * 360 / 256); break;
         case M_SAT: c.name = "Saturation", c.icon = icon_sat, c.slider = rgb_matrix_get_sat(), snprintf(c.value, sizeof(c.value), "%d%%", rgb_matrix_get_sat() * 100 / 255); break;
         case M_SPEED: c.name = "Speed", c.icon = icon_speed, c.slider = rgb_matrix_get_speed(), snprintf(c.value, sizeof(c.value), "%d%%", rgb_matrix_get_speed() * 100 / 255); break;
+        case M_EDGE: c.name = "Edge lights", c.icon = icon_effect, c.slider = cfg.edge_mode * 255 / (EDGE_MODES - 1), snprintf(c.value, sizeof(c.value), "%s", edge_names[cfg.edge_mode % EDGE_MODES]); break;
+        case M_EDGE_HUE: c.name = "Edge hue", c.icon = icon_hue, c.slider = cfg.edge_hue, snprintf(c.value, sizeof(c.value), "%d", cfg.edge_hue * 360 / 256); break;
+        case M_EDGE_LEVEL: c.name = "Edge level", c.icon = icon_bright, c.slider = cfg.edge_level * 17, snprintf(c.value, sizeof(c.value), "%d%%", cfg.edge_level * 100 / 15); break;
         case M_OLED: c.name = "Screen", c.icon = icon_screen, c.slider = cfg.oled_level * 17, snprintf(c.value, sizeof(c.value), "%d%%", cfg.oled_level * 100 / 15); break;
 #ifdef DYNAMIC_KEYMAP_ENABLE
         case M_KNOB: {
@@ -261,6 +293,15 @@ static void menu_adjust(int8_t step) {
         case M_HUE: step > 0 ? rgb_matrix_increase_hue() : rgb_matrix_decrease_hue(); break;
         case M_SAT: step > 0 ? rgb_matrix_increase_sat() : rgb_matrix_decrease_sat(); break;
         case M_SPEED: step > 0 ? rgb_matrix_increase_speed() : rgb_matrix_decrease_speed(); break;
+        case M_EDGE:
+            cfg.edge_mode = (cfg.edge_mode + EDGE_MODES + step) % EDGE_MODES;
+            eeconfig_update_kb(cfg.raw);
+            break;
+        case M_EDGE_HUE:
+            cfg.edge_hue += step * 8;
+            eeconfig_update_kb(cfg.raw);
+            break;
+        case M_EDGE_LEVEL: edge_adjust(step > 0 ? EDGE_UP : EDGE_DOWN); break;
         case M_OLED:
             cfg.oled_level = step > 0 ? MIN(cfg.oled_level + 1, 15) : MAX(cfg.oled_level - 1, 1);
 #ifdef OLED_ENABLE
@@ -354,6 +395,7 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
         if (record->event.pressed) open_menu(true);
         return false;
     }
+    if (keycode >= EDGE_MODE && keycode <= EDGE_DOWN && record->event.pressed) edge_adjust(keycode);
 
     // Hold the knob on its own for ~0.7 s and let go: open the menu.
     if (knob_key && IS_QK_LAYER_TAP(keycode) && !record->tap.count) {
@@ -560,10 +602,24 @@ bool oled_task_kb(void) {
 // ---------------------------------------------------------------- RGB
 
 #ifdef RGB_MATRIX_ENABLE
+#    define EDGE_FIRST 12
+
+static void draw_edge(uint8_t led_min, uint8_t led_max) {
+    if (cfg.edge_mode == EDGE_MATCH) return;
+    uint8_t level = cfg.edge_mode == EDGE_OFF ? 0 : cfg.edge_level * RGB_MATRIX_MAXIMUM_BRIGHTNESS / 15;
+    if (cfg.edge_mode == EDGE_BREATHE) level = scale8(level, sin8(timer_read32() / 16));
+    for (uint8_t led = MAX(led_min, EDGE_FIRST); led < led_max; led++) {
+        uint8_t turn   = cfg.edge_mode == EDGE_SPIN ? (led - EDGE_FIRST) * 256 / (RGB_MATRIX_LED_COUNT - EDGE_FIRST) - timer_read32() / 16 : 0;
+        rgb_t   colour = hsv_to_rgb((hsv_t){cfg.edge_hue + turn, 255, level});
+        rgb_matrix_set_color(led, colour.r, colour.g, colour.b);
+    }
+}
+
 // On any layer above BASE, light only the keys that do something there; all keys blue in the menu.
 bool rgb_matrix_indicators_advanced_kb(uint8_t led_min, uint8_t led_max) {
+    draw_edge(led_min, led_max);
     if (!rgb_matrix_indicators_advanced_user(led_min, led_max)) return false;
-    if (dm_recording) { // recording a dynamic macro: all keys red
+    if (dm_recording) { // recording a dynamic macro: everything red
         for (uint8_t led = led_min; led < led_max; led++) rgb_matrix_set_color(led, rgb_matrix_get_val(), 0, 0);
         return false;
     }

@@ -242,10 +242,14 @@ int main(int argc, char **argv) {
     turn(1, 300), knob_push(), turn(-2, 300), turn(1, 300), knob_push(), run(300);
     turn(1, 300), knob_push(), turn(4, 200), knob_push(), run(300);
     turn(1, 300), turn(1, 300), run(300);
+    caption("Edge lights: own mode, hue and level");
+    turn(1, 400), knob_push(), turn(-1, 600), turn(-1, 600), turn(2, 500), knob_push(), run(400);
+    turn(1, 300), knob_push(), turn(5, 200), knob_push(), run(300);
+    turn(1, 300), knob_push(), turn(-3, 250), turn(3, 200), knob_push(), run(300);
     caption("OLED brightness");
     turn(1, 300), knob_push(), turn(-3, 250), turn(3, 250), knob_push(), run(400);
     caption("Knob turn: presets (any keys in Vial)");
-    turn(1, 300), knob_push(), turn(6, 600), turn(1, 600), knob_push(), run(500);
+    turn(1, 300), knob_push(), turn(7, 600), turn(1, 600), knob_push(), run(500);
     caption("Knob direction: forward / reversed");
     turn(1, 300), knob_push(), run(600), knob_push(), run(500);
     caption("Flip the screen 180 degrees");
@@ -262,7 +266,7 @@ int main(int argc, char **argv) {
     caption("Knob set to undo / redo in Vial");
     dynamic_keymap_set_encoder(0, 0, false, C(KC_Z)), dynamic_keymap_set_encoder(0, 0, true, C(KC_Y));
     run(700), turn(-3, 400), turn(2, 400), run(1000);
-    knob_hold_begin(), run(700), knob_hold_end(), run(300), turn(7, 100), run(1500), tap(0, 0, 100), run(300);
+    knob_hold_begin(), run(700), knob_hold_end(), run(300), turn(10, 100), run(1500), tap(0, 0, 100), run(300);
     caption("Knob + top-right key: MACRO layer (F13-F24)");
     knob_hold_begin(), tap(0, 3, 200), knob_hold_end(), run(300);
     tap(0, 1, 300), tap(1, 3, 300), run(800);
