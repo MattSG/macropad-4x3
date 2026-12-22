@@ -59,45 +59,53 @@ def fastener(name, family, length, x, y, z):
     return dict(command="parts.fastener", params=dict(family=family, size="M2", length=length, point=[x, y, z], direction=[0, 0, -1], name=name))
 
 
-assembled, exploded = script("Assembled"), script("Exploded")
-path_trace("hero", assembled, [54, 32, 6], -.36, .95, 285)
-path_trace("exploded", exploded, [54, 31, 41], -.5, .42, 425, (1400, 1200), ground=False)
-path_trace("top-down", assembled, [58, 35, 6], -1e-3, 1.5, 290)
+def lit(name, scene, body, view):
+    """The scene in a dark room with `body` glowing: a mask of that body, tinted and blurred over the picture. A mock-up."""
+    if not wanted(name):
+        return
+    from PIL import Image, ImageChops, ImageFilter
+    path_trace("", scene, *view, png=TMP / "room.png", exposure=-3)
+    names = {b for c in scene if c["command"] == "appearance.assign" for b in c["params"]["bodies"]}
+    mask = [paint(b, "#000000") for b in sorted(names - {body})] + [paint(body, "#ffffff")]
+    path_trace("", scene + mask, *view, png=TMP / "mask.png", ground=False, background=(0, 0, 0))
+    room, light = Image.open(TMP / "room.png").convert("RGB"), Image.open(TMP / "mask.png").convert("L")
+    hue = Image.linear_gradient("L").rotate(90).resize(room.size).point(lambda v: 128 + v * 110 // 255)
+    full = Image.new("L", room.size, 255)
+    tint = Image.merge("HSV", (hue, full.point(lambda v: 205), full)).convert("RGB")
+    glow = ImageChops.multiply(tint, Image.merge("RGB", [light] * 3))
+    for radius, scale in ((6, 1), (25, 1.4), (70, 2.5)):
+        room = ImageChops.add(room, glow.filter(ImageFilter.GaussianBlur(radius)).point(lambda v: v / scale))
+    ImageChops.add(room, glow).save(OUT / f"{name}.jpg", quality=88)
+
+
+def move(body, z):
+    return dict(command="solid.move", params=dict(bodies=[body], translate=[0, 0, z]))
+
+
+HERO = ([54, 32, 6], -.36, .75, 275)
+glow, magnetic = script("Assembled"), script("MagneticAssembled")
+black = [paint("Band", "#202124")]
+path_trace("standard", glow + black, *HERO)
+lit("glow", glow, "Band", HERO)
+lit("magnetic", magnetic, "Ring", HERO)
+path_trace("glow-off", glow, *HERO)
+path_trace("magnetic-off", magnetic, *HERO)
+path_trace("top-down", glow, [58, 35, 6], -1e-3, 1.5, 290)
+path_trace("glow-exploded", script("Exploded"), [54, 31, 41], -.5, .42, 425, (1400, 1200), ground=False)
+path_trace("magnetic-exploded", script("MagneticExploded"), [54, 31, 41], -.5, .42, 425, (1400, 1200), ground=False)
+path_trace("top-print", [dict(command="file.insert_mesh", params=dict(path=str(ROOT / "production/edition-2-glow/Top.3mf"), name="Top")),
+                         paint("Top", "#6d7480")], [52, 33, 2], -.36, .8, 260)
+mounts = [(2.5, 64.5), (56, 64), (3, 3), (69.5, 3)]
+panels = script("Panels") + [move(b, z) for b, z in (("Base frame", 18), ("Band", 32), ("Top frame", 48), ("Top plate", 66))]
+panels += [fastener(f"Screw {i}", "countersunk_socket_screw", 12, x, y, -16) for i, (x, y) in enumerate(mounts)]
+path_trace("panels-exploded", panels, [52, 32, 32], -.45, .5, 375, (1400, 1200), ground=False)
 # From below the path tracer's lights are all on the wrong side, so use the viewport renderer.
-for name, model in (("bottom", "Assembled"), ("steel-underside", "SteelBase")):
+for name, model in (("bottom", "Assembled"), ("base-plate-underside", "Panels")):
     if wanted(name):
         run(CLI, "snapshot", ROOT / f"case/{model}.sc", "--out", TMP / "below.png", "--width", 1600, "--height", 1000, "--no-grid", "--no-axes",
             "--quality", "fine", "--transparent", "--camera", json.dumps(dict(target=[52, 33, 6], yaw=-.36, pitch=-.95, distance=285, fov=.42)))
         run("ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "color=0xdddddd:s=1600x1000", "-i", TMP / "below.png", "-filter_complex",
             "overlay", "-frames:v", 1, "-q:v", 3, OUT / f"{name}.jpg")
-path_trace("top-print", [dict(command="file.insert_mesh", params=dict(path=str(ROOT / "production/Top.3mf"), name="Top")), paint("Top", "#6d7480")],
-           [52, 33, 2], -.36, .8, 260)
-
-path_trace("magnetic", script("MagneticAssembled"), [54, 32, 6], -.36, .8, 285)
-path_trace("magnetic-exploded", script("MagneticExploded"), [54, 31, 41], -.5, .42, 425, (1400, 1200), ground=False)
-
-# Lit edge band: the assembled case in a dark room, plus a mask of the band that is tinted and blurred over it.
-if wanted("glow"):
-    from PIL import Image, ImageChops, ImageFilter
-    view = ([54, 32, 6], -.36, .7, 275)
-    path_trace("", assembled, *view, png=TMP / "room.png", exposure=-3)
-    names = {b for c in assembled if c["command"] == "appearance.assign" for b in c["params"]["bodies"]}
-    mask = [paint(b, "#000000") for b in sorted(names - {"Band"})] + [paint("Band", "#ffffff")]
-    path_trace("", assembled + mask, *view, png=TMP / "mask.png", ground=False, background=(0, 0, 0))
-    room, lit = Image.open(TMP / "room.png").convert("RGB"), Image.open(TMP / "mask.png").convert("L")
-    hue = Image.linear_gradient("L").rotate(90).resize(room.size).point(lambda v: 128 + v * 110 // 255)
-    full = Image.new("L", room.size, 255)
-    tint = Image.merge("HSV", (hue, full.point(lambda v: 205), full)).convert("RGB")
-    glow = ImageChops.multiply(tint, Image.merge("RGB", [lit] * 3))
-    for radius, scale in ((6, 1), (25, 1.4), (70, 2.5)):
-        room = ImageChops.add(room, glow.filter(ImageFilter.GaussianBlur(radius)).point(lambda v: v / scale))
-    ImageChops.add(room, glow).save(OUT / "glow.jpg", quality=88)
-
-# Steel base option, exploded from below: plate, printed frame, screws.
-mounts = [(2.5, 64.5), (56, 64), (3, 3), (69.5, 3)]
-steel = script("SteelBase") + [dict(command="solid.move", params=dict(bodies=["Base frame"], translate=[0, 0, 22]))]
-steel += [fastener(f"Screw {i}", "countersunk_socket_screw", 12, x, y, -16) for i, (x, y) in enumerate(mounts)]
-path_trace("steel-base", steel, [52, 32, 6], -.45, .5, 290, ground=False)
 
 # Board renders at each assembly stage: hide the 3D models that are not fitted yet.
 STAGE = r"""
@@ -105,10 +113,15 @@ import pcbnew, sys
 board = pcbnew.LoadBoard("Macropad.kicad_pcb"); fitted = sys.argv[2].split(",")
 for f in board.GetFootprints():
     ref = f.GetReference()
-    if ref not in fitted and ref.rstrip("0123456789") not in fitted: f.Models().clear()
+    kind = ref.rstrip("0123456789")
+    if kind == "SW" and "SOCKET" in fitted:
+        socket = [m for m in f.Models() if "PG1511" in m.m_Filename]
+        f.Models().clear()
+        for m in socket: f.Models().push_back(m)
+    elif ref not in fitted and kind not in fitted: f.Models().clear()
 pcbnew.SaveBoard(sys.argv[1], board)
 """
-SMD = "C,R,D,LED,F,U2"
+SMD = "C,R,D,LED,F,U2,SOCKET"
 for name, side, fitted in (("pcb-top-bare", "top", "-"), ("pcb-bottom-bare", "bottom", "-"), ("pcb-top-smd", "top", SMD), ("pcb-bottom-smd", "bottom", SMD), ("pcb-bottom", "bottom", SMD + ",U1")):
     if not wanted(name):
         continue

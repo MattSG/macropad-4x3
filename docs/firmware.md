@@ -2,8 +2,8 @@
 
 QMK keyboard for the RP2040, in [`firmware/macropad_4x3`](../firmware/macropad_4x3). Two ready-made builds with the same keymap:
 
-- [`macropad_4x3_vial.uf2`](../production/macropad_4x3_vial.uf2): recommended, configurable with Vial
-- [`macropad_4x3_default.uf2`](../production/macropad_4x3_default.uf2): plain QMK
+- [`macropad_4x3_vial.uf2`](../production/firmware/macropad_4x3_vial.uf2): recommended, configurable with Vial
+- [`macropad_4x3_default.uf2`](../production/firmware/macropad_4x3_default.uf2): plain QMK
 
 ## Flash
 
@@ -36,6 +36,8 @@ Cards: lights, effect, brightness, hue, saturation, speed, edge lights, edge hue
 start-up layer, bootloader, exit. Settings survive unplugging.
 
 ## Edge lights
+
+For editions 2 and 3. Edition 1 uses the same firmware; set the mode to Off.
 
 The 18 edge LEDs do not follow the key effects unless you ask them to. Set them in the menu, or put these on keys or the knob in Vial:
 

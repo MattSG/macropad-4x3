@@ -14,3 +14,4 @@ case/*.stl
 *.stl
 pcb/*-drc.txt
 pcb/*-erc.txt
+case/*Exploded.sc

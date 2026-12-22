@@ -5,7 +5,7 @@ import runpy
 p=Path("Macropad.3dshapes")
 p.mkdir(exist_ok=True)
 for kind in ("Alps-EC11E15244G1",):
-    model=runpy.run_path("make_enclosure.py")
+    model=runpy.run_path("../case/make_enclosure.py")
     model["commands"].clear()
     step,box=model["step"],model["box"]
     groups={}
