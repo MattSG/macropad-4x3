@@ -6,7 +6,7 @@ import tempfile
 src = Path(__file__).resolve().parents[1] / "macropad_4x3"
 with tempfile.TemporaryDirectory() as d:
     tmp = Path(d)
-    for header in ("usb_device_state.h", "ws2812.h"):
+    for header in ("usb_device_state.h", "ws2812.h", "analog.h"):
         (tmp / header).touch()
     (tmp / "mock.h").write_text(r"""
 #include <assert.h>
@@ -14,15 +14,22 @@ with tempfile.TemporaryDirectory() as d:
 #include <stdint.h>
 #include <string.h>
 #define RGB_MATRIX_LED_COUNT 30
-#define GP29 29
+#define GP0 0
+#define GP1 1
+#define GP2 2
+#define GP26 26
+#define GP27 27
+typedef int pin_t;
+static int adc[2], level[3], white=35;
+static int analogReadPin(pin_t pin) {return adc[pin-26];}
 enum { INIT, USB_DEVICE_STATE_CONFIGURED, SUSPEND };
 struct usb_device_state { int configure_state; };
 typedef struct { uint8_t g,r,b; } ws2812_led_t;
 static uint32_t now;
 static int state, sends, callbacks;
 static bool en;
-static void gpio_write_pin(int pin,bool value) { assert(pin==29); en=value; }
-static void gpio_set_pin_output(int pin) { assert(pin==29); }
+static void gpio_write_pin(int pin,bool value) { assert(pin<=2); level[pin]=value; if(pin==2) en=value; }
+static void gpio_set_pin_output(int pin) { assert(pin<=2); }
 static uint32_t timer_read32(void) { return now; }
 static uint32_t timer_elapsed32(uint32_t t) { return now-t; }
 static int usb_device_state_get_configure_state(void) { return state; }
@@ -37,7 +44,7 @@ ws2812_led_t ws2812_leds[30];
 void __real_ws2812_flush(void) {
     assert(en && state==USB_DEVICE_STATE_CONFIGURED);
     for (int i=0;i<30;i++) {
-        assert(ws2812_leds[i].r==35 && ws2812_leds[i].g==35 && ws2812_leds[i].b==35);
+        assert(ws2812_leds[i].r==white && ws2812_leds[i].g==white && ws2812_leds[i].b==white);
     }
     sends++;
 }
@@ -63,6 +70,16 @@ int main(void) {
     change(SUSPEND); change(USB_DEVICE_STATE_CONFIGURED);
     now+=39; check(2); now++; check(3);
     assert(callbacks==8);
+    adc[0]=1100; now+=5; led_power_task();
+    now+=149; led_power_task(); assert(tier==0);
+    now+=5; led_power_task(); assert(tier==1 && level[0] && !level[1]);
+    white=177; check(4);
+    adc[0]=0; adc[1]=2100; now+=5; led_power_task();
+    now+=150; led_power_task(); assert(tier==2 && level[0] && level[1]);
+    white=255; check(5);
+    adc[0]=1100; white=35; now+=5; led_power_task();
+    assert(!tier && !level[0] && !level[1] && sends==6);
+    change(SUSPEND); assert(!en);
 }
 """)
     exe = tmp / "test.exe"

@@ -1,4 +1,4 @@
-"""Run with KiCad 10 Python. Generate rev 4 fab and small-part PCBA files."""
+"""Run with KiCad 10 Python. Generate rev 5 fab and small-part PCBA files."""
 import csv
 from pathlib import Path
 import subprocess
@@ -43,7 +43,7 @@ def export(tmp):
         for fp in board.GetFootprints():
             ref = fp.GetReference()
             # Sockets and optional module pull-ups are hand-fitted.
-            fit = ref.startswith(("C","D","LED","R","F")) or ref in ("U2","U3")
+            fit = ref.startswith(("C","D","LED","R","F")) or ref.startswith(("U","Q","Y")) or ref in ("S1","S2","J2")
             fit &= ref not in ("R2","R3")
             if not edge:
                 fit &= ref not in {f"LED{i}" for i in range(13,31)} | {f"C{i}" for i in range(15,33)}
@@ -55,7 +55,7 @@ def export(tmp):
                     for layer in (p.F_Paste,p.B_Paste):
                         layerset.RemoveLayer(layer)
                     pad.SetLayerSet(layerset)
-        assert len(refs) == (83 if edge else 47),len(refs)
+        assert len(refs) == (127 if edge else 91),len(refs)
         cpl = [["Designator","Mid X","Mid Y","Layer","Rotation"]]
         groups = {}
         for ref in sorted(refs):
@@ -67,9 +67,14 @@ def export(tmp):
         for (val,package),names in groups.items():
             code = {
                 "SK6812MINI-012":"C2886570", "SK6812SIDE-A-S":"C5378737",
-                "330u 10V polymer":"C347552", "100n":"C14663", "47u 10V":"C96123", "1u 10V":"C15849",
-                "1N4148W":"C81598", "0.5A resettable fuse":"C315893",
-                "330R":"C23138", "100k 1%":"C25803", "47k":"C25819",
+                "330u 10V polymer":"C347552", "100n":"C1525" if "0402" in package else "C14663", "47u 10V":"C96123", "1u 10V":"C15849",
+                "1N4148W":"C81598", "1.5A PTC":"C70165",
+                "RP2040":"C2040", "W25Q16JVSSIQ":"C131025", "AP2112K-3.3":"C51118",
+                "TYPE-C-31-M-12":"C165948", "USBLC6-2SC6":"C7519", "2N7002":"C350313",
+                "PTS810":"C116501", "12MHz CL10pF":"C20625731",
+                "27R":"C25100", "1k":"C11702", "10k":"C25744", "5.1k 1%":"C25905",
+                "33k 1%":"C25779", "56k 1%":"C25796", "15p":"C88877", "1u":"C52923",
+                "330R":"C23138", "100k 1%":"C25803", "47k":"C25792" if "0402" in package else "C25819",
                 "SN74AHCT1G125DBVR":"C7484", "TPS2553DBVR":"C55266",
             }[val]
             bom.append([val,",".join(names),package,code])

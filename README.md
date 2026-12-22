@@ -16,9 +16,9 @@ A 12-key RGB macropad with a screen that tells you what every key does, and a bi
 - **Vial firmware**: remap keys, knob and macros from the browser, no compiling
 - **USB-C** on the back edge, RP2040 inside
 
-> **Use the Rev 4.1 PCB and firmware together.** The new build waits 40 ms for the LED reservoir to charge. Rev 4 cases still fit. [Power limits](docs/power.md) · [PCBA and stencils](docs/pcba.md)
+> **Rev 5 prototype. Use its matching PCB, case and firmware.** The bare RP2040 needs reflow. [Controller and sourcing checks](docs/rev5.md) · [Previous module build](https://github.com/MattSG/macropad-4x3/tree/5f18163) · [Power limits](docs/power.md) · [PCBA and stencils](docs/pcba.md)
 
-> **Status: not built yet.** Board rev 4.1 passes KiCad checks and both firmware builds compile, but nobody has assembled one. The pictures are renders, not photos, and the glow is a mock-up. Expect to
+> **Status: not built yet.** Board rev 5 passes KiCad checks and both firmware builds compile, but nobody has assembled one. The pictures are renders, not photos, and the glow is a mock-up. Expect to
 > adjust something on the first build, and order the minimum board quantity. Edition 3 is the most experimental.
 
 [Parts](#parts) · [Order and print](#order-and-print) · [Build it](#build-it) · [Use it](#use-it) · [Repo layout](#repo-layout)
@@ -32,7 +32,7 @@ Numbers are per macropad. Spreadsheet: [`Macropad-bom.csv`](production/board/Mac
 | Qty | Part | Notes |
 | --: | --- | --- |
 | 1 | PCB | 4 layers, 1.6 mm: [`Macropad-gerbers.zip`](production/board/Macropad-gerbers.zip) |
-| 1 | Waveshare RP2040-Zero | The version **without** pin headers |
+| 1 | RP2040 | Factory fitted with flash, USB-C, regulator and support parts |
 | 1 | Waveshare 1.54" OLED module (SSD1309, 128 x 64) | |
 | 1 | Alps EC11E15244G1 encoder | 20 mm D-shaft, with push switch |
 | 12 | Kailh MX hot-swap socket, CPG151101S11 (LCSC C2803348) | |
@@ -40,11 +40,12 @@ Numbers are per macropad. Spreadsheet: [`Macropad-bom.csv`](production/board/Mac
 | 12 | 1u keycaps | XDA modelled. Check switch housings and wide skirts before buying a full set. |
 | 1 | Knob, 24 mm, for a 6 mm D-shaft | 8.5 mm diameter × 5 mm deep recess, 3 mm skirt gap |
 | 4 | 8 mm stick-on rubber feet, at least 2 mm tall | |
-| 18 | Straight header pins or stiff wire | Mount controller with 1.2 mm spacer jig |
 | 5 | Thin stranded wires, about 60 mm (30 AWG) | OLED to PCB |
-| 2 | 32 × 3 × 2.4 mm extra-soft insulating foam strips | Captive OLED mount |
+| 3 | 25, 12 and 10 mm lengths of 3 × 2.4 mm extra-soft insulating foam strips | Captive OLED mount |
 
 ### Small parts on the board
+
+The table covers the lighting and matrix. Include the [controller parts](docs/rev5.md) and use the complete [placement lists](docs/pcba.md) for assembly.
 
 | Qty | Ref | Part | Package | Editions |
 | --: | --- | --- | --- | --- |
@@ -59,7 +60,7 @@ Numbers are per macropad. Spreadsheet: [`Macropad-bom.csv`](production/board/Mac
 | 1 | U3 | TPS2553DBVR, active high | SOT-23-6 | All |
 | 1 | R1 | 330 Ω | 0603 | All |
 | 2 | R2, R3 | 4.7 kΩ (leave out if your OLED module already has I²C pull-ups) | 0603 | All |
-| 1 | F1 | 0.5 A resettable fuse, 1206L050 | 1206 | All |
+| 1 | F1 | 1.5 A resettable fuse, SL1206150 | 1206 | All |
 | 1 | U2 | SN74AHCT1G125DBVR | SOT-23-5 | All |
 | 18 | LED13–LED30 | OPSCO SK6812SIDE-A-S, side-firing (LCSC C5378737) | 4.0 x 1.6 mm | 2 and 3 |
 | 18 | C15–C32 | 100 nF ceramic | 0603 | 2 and 3 |
@@ -76,12 +77,11 @@ Numbers are per macropad. Spreadsheet: [`Macropad-bom.csv`](production/board/Mac
 | – | Polyimide (Kapton) tape | Any metal base |
 
 **Tools:** soldering iron with a fine tip, solder, flux, tweezers, 1.3 mm hex key (M2 button and countersunk heads), flush cutters, wire
-strippers, multimeter. Use the matching stencil and controlled reflow for the LEDs, or order the small parts assembled.
+strippers, multimeter. Use the matching stencil and controlled reflow for the controller and LEDs, or order double-sided assembly.
 
 ## Order and print
 
-**PCB.** Upload [`Macropad-gerbers.zip`](production/board/Macropad-gerbers.zip) to JLCPCB or similar: 4 layers, 1.6 mm, any colour,
-everything else default.
+**PCB.** Upload [`Macropad-gerbers.zip`](production/board/Macropad-gerbers.zip) to JLCPCB or similar: 4 layers, 1.6 mm, with In1 for power and In2 for ground. Check the stack-up and [assembly instructions](docs/pcba.md) before ordering.
 
 **Case.** Print one folder. PLA or PETG, 0.2 mm layers. Files are saved in print orientation.
 
@@ -116,7 +116,7 @@ Order settings for JLCPCB's sheet metal service, countersinks, threads and fitti
 
 | | |
 | --- | --- |
-| ![Board, top side with assembly notes](docs/images/pcb-top-bare.jpg) | ![Board, underside with sockets and RP2040-Zero](docs/images/pcb-bottom.jpg) |
+| ![Board, top side with assembly notes](docs/images/pcb-top-bare.jpg) | ![Board, underside with sockets and RP2040](docs/images/pcb-bottom.jpg) |
 
 ## Use it
 

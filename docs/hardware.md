@@ -6,16 +6,18 @@
 
 | Function | GPIO |
 | --- | --- |
-| Columns 1–4 | GP0–GP3 |
-| Rows 1–3 | GP15, GP14, GP26 |
+| Columns 1–4 | GP21, GP20, GP19, GP18 |
+| Rows 1–3 | GP17, GP16, GP22 |
 | OLED SDA / SCL / RST | GP4 / GP5 / GP28 |
 | Encoder A / B / push | GP6 / GP7 / GP8 |
-| RGB data | GP27 |
-| Active-high LED rail enable | GP29 |
+| RGB data | GP24 |
+| Active-high LED rail enable | GP2 |
+| Current selection Q1 / Q2 | GP0 / GP1 |
+| CC1 / CC2 sense | GP26 / GP27 |
 
 ## Circuit
 
-- **RGB:** GP27 → SN74AHCT1G125 (3.3 V to 5 V) → 330 Ω → 12 key LEDs → 18 edge LEDs, one chain. 100 nF at each LED, 47 µF ceramic and two 330 µF polymer capacitors at U3 output. F1 and the TPS2553 protect the LED branch. [Power calculations and tests](power.md).
+- **RGB:** GP24 → SN74AHCT1G125 (3.3 V to 5 V) → 330 Ω → 12 key LEDs → 18 edge LEDs, one chain. 100 nF at each LED, 47 µF ceramic and two 330 µF polymer capacitors at U3 output. F1 and the TPS2553 protect the LED branch. [Power calculations and tests](power.md).
 - **OLED:** SSD1309 on I²C at address 0x3C, 400 kHz.
 - **Encoder:** the push switch is read as an ordinary key.
 - **Switches:** Kailh PG1511 sockets on the underside, land pattern from Kailh's KH-PS2110-07 datasheet. The pin holes are plated
@@ -23,17 +25,17 @@
 
 ## Layers
 
-Hand-placed routing. Clearances and drills follow JLCPCB's standard 4-layer rules ([`Macropad.kicad_dru`](../pcb/Macropad.kicad_dru)),
+Manual USB and power routing with grid-assisted signal routing. Clearances and drills follow JLCPCB's standard 4-layer rules ([`Macropad.kicad_dru`](../pcb/Macropad.kicad_dru)),
 with no vias in component pads. The edge LEDs' data lane is the copper nearest the board edge; it runs about
 0.4 mm in. JLCPCB needs 0.3 mm for a routed edge, and the design rules enforce that.
 
-| 1: signals + ground fill | 2: solid ground |
+| 1: signals + ground fill | 2: switched LED power |
 | --- | --- |
-| ![](images/layer-1-top.svg) | ![](images/layer-2-gnd.svg) |
-| **3: 5 V for the LEDs** | **4: signals + ground fill** |
-| ![](images/layer-3-5v.svg) | ![](images/layer-4-bottom.svg) |
+| ![](images/layer-1-top.svg) | ![](images/layer-2-5v.svg) |
+| **3: ground** | **4: signals + ground fill** |
+| ![](images/layer-3-gnd.svg) | ![](images/layer-4-bottom.svg) |
 
-In1 is the nearest ground reference for top traces. Bottom traces are closer to the LED supply plane on In2. Local bypass capacitors couple that plane to ground at high frequency. Vias stitch the ground pours. U1, J1 and the encoder ground pins have thermal relief for hand soldering.
+In2 is the ground reference for USB and the controller on the bottom. In1 carries switched LED power around a dedicated 1.1 V core pour under U1. Local bypass capacitors couple that plane to ground at high frequency. Vias stitch the ground pours. U1 and J1 have direct ground connections. Preheat the board when soldering the J1 ground wire.
 
 ## Cases
 
@@ -82,13 +84,13 @@ Print the top first and test an insert, a switch and the glass before printing t
 
 ## Display fit
 
-The plate traps the 37.5 × 43 mm OLED board against two 2.4 mm foam rails, compressed about 21%. Allow 1.6 mm for the module PCB and 1.5 mm for the glass. The 1.9 mm gap below the display has space for the harness with the connector removed.
+The plate traps the 37.5 × 43 mm OLED board against three 2.4 mm foam strips, compressed about 21%. Allow 1.6 mm for the module PCB and 1.5 mm for the glass. The 1.9 mm gap below the display has space for the harness with the connector removed.
 
 The travel fixture tests a 1.35 mm rear-component allowance over an 18.6 × 24 mm central region and a 5 × 11.8 × 1.15 mm wire channel near J1. These are clearance gauges. Measure the actual rear assembly, solder tails, leads and insulation, including features outside those regions. Never force the glass into place.
 
-The modelled MX housing has about 0.71 mm clearance to the LED. Test one switch from each intended family, both locating pegs and the full stroke. The controller edge is about 2.04 mm from the SW4 contact. Set the knob 3 mm above the face with an 8.5 mm diameter recess at least 5 mm deep. Travel checks use 0.8 mm of encoder motion and 0.5 mm of gasket travel.
+The modelled MX housing has about 0.71 mm clearance to the LED. Test one switch from each intended family, both locating pegs and the full stroke. Inspect the solder fillets at SW4 and S2. Set the knob 3 mm above the face with an 8.5 mm diameter recess at least 5 mm deep. Travel checks use 0.8 mm of encoder motion and 0.5 mm of gasket travel.
 
-## Tolerance checks for Rev 4.1
+## Tolerance checks for Rev 5
 
 The 12 modelled switch-to-LED minimum distances are all 0.706 mm. A combined 0.4 mm encroachment from placement and housing variation would leave 0.306 mm. This is a fit criterion for a sample, not a universal MX tolerance. At full gasket stroke the two 4.3 mm capacitor envelopes leave 1.115 mm to the steel before any extra allowance. The selected Panasonic bodies are 3.8 mm tall.
 
@@ -98,7 +100,7 @@ The OLED rear and harness gauges also clear with 0.30 mm extra intrusion toward 
 
 - KiCad: 0 ERC, 0 DRC, 0 unconnected, 0 schematic mismatches
 - Cases: all three editions and the metal panels checked for collisions against the board in CAD
-- Firmware: both builds compiled. Both UF2 driver tables point to the current limiter. Host tests exercise 100,000 frames.
+- Firmware: both builds compiled. Both UF2 driver tables point to the current limiter. Host tests exercise 130,000 frames.
 
 **Only a prototype can check:** print fit, OLED glass height, real USB current, brightness and evenness of the edge band.
 
@@ -119,7 +121,7 @@ cd .. && python docs/make_images.py             # images in docs/images (needs P
 
 ## Datasheets
 
-[RP2040-Zero](https://www.waveshare.com/wiki/RP2040-Zero) ·
+[RP2040 hardware guide](https://datasheets.raspberrypi.com/rp2040/hardware-design-with-rp2040.pdf) ·
 [SK6812MINI-012](https://jlcpcb.com/partdetail/SK6812mini-012/C2886570) ·
 [SK6812SIDE-A-S](https://www.lcsc.com/product-detail/C5378737.html) ·
 [SN74AHCT1G125](https://www.ti.com/lit/ds/symlink/sn74ahct1g125.pdf) ·

@@ -84,8 +84,7 @@ Print the matching `...-for-metal-plate.3mf` parts. The top frame needs supports
 **Base plate.** Do this at [step 8](assembly.md#8-close-the-case).
 
 1. Check that an M2 screw drops through all four holes. If the coating narrowed them, clear them with a 2.4 mm drill bit.
-2. Cover the inside of the plate under the RP2040-Zero with polyimide tape, leaving the two button holes open. The USB socket is only
-   0.4 mm above the plate, and coating alone can scratch through.
+2. Cover the inside of the plate under the RP2040 with polyimide tape, leaving the two button holes open. Coating alone can scratch through.
 3. Trim any solder joint or pin under the board that sticks out more than 3 mm.
 4. Lay the plate countersinks down and put the printed frame on it, posts up, USB gaps together.
 5. Add the band (edition 2) and the assembly, and fit the **M2 x 12 countersunk** screws in a cross pattern.

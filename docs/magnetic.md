@@ -18,7 +18,7 @@ This is the most experimental edition. Magnet pull and foam softness decide how 
 | 16 | Magnet, 10 x 3 x 2 mm, N52 | Magnetised through the 2 mm thickness |
 | 9 | Foam pad, 5 x 3 x 2 mm | **Soft** foam, such as Poron or EVA foam tape |
 | 2 | Offcut of 1.75 mm printer filament, 5 mm long | Line the ring up with the base |
-| 2 | OLED rail, 32 × 3 × 2.4 mm | Extra-soft insulating foam, no adhesive |
+| 3 | OLED strips, 25, 12 and 10 mm long, 3 × 2.4 mm | Extra-soft insulating foam, no adhesive |
 | 4 | Rubber feet | |
 
 ## Build
@@ -29,10 +29,10 @@ Solder and test the board first: [assembly guide](assembly.md), steps 1 to 4 and
    not matter, because they only ever meet steel. Keep loose magnets apart: they jump together and chip.
 2. **Foam.** Stick a pad on each of the nine lower posts, the ones without a magnet.
 3. **Base.** Push the two filament pins into the holes in the ring and set the base plate on them. Cover the inside of the plate under
-   the RP2040-Zero with polyimide tape, leaving the button holes open. Stick the feet underneath.
-4. **Top.** Seat the OLED and both foam rails in the face-down plate as in step 6. Feed J1 and lower the PCB onto the plate. Push in the switches, corners
+   the RP2040 with polyimide tape, leaving the button holes open. Stick the feet underneath.
+4. **Top.** Seat the OLED and three foam strips in the face-down plate as in step 6. Feed J1 and lower the PCB onto the plate. Push in the switches, corners
    first, supporting each socket from below. Solder the J1 wires.
-5. **Close.** Use the Rev 4 magnetic base with its 13 mm deep USB notch. Check cable clearance through the full stroke. Put the USB-C end in first, then let the plate down onto the foam. It should sit level with the ring, with an even gap all round.
+5. **Close.** Use the Rev 5 magnetic base with its 13 mm deep USB notch. Check cable clearance through the full stroke. Put the USB-C end in first, then let the plate down onto the foam. It should sit level with the ring, with an even gap all round.
 
 **Open it** with a fingernail in the notch inside the left edge. Unplug the cable first, because the USB socket moves with the plate.
 

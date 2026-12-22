@@ -59,11 +59,11 @@ def join(target, tool):
 INNER = WALL+LIP_GAP+LIP    # inside of the lips and of the walls that carry them
 
 # USB-C on the back edge. The socket sits 4.4 mm inside the wall, so the opening takes the cable's plastic grip
-# (12.35 x 6.5 at most by the USB-C spec), centred on the socket at z 4.45.
-USB_X, USB_Z, USB_W, USB_H = 82.4, 4.45, 13.0, 7.2
+# (12.35 x 6.5 at most by the USB-C spec), centred on the socket at z 6.35.
+USB_X, USB_Z, USB_W, USB_H = 82.4, 6.35, 13.0, 7.2
 back = outer[1][1]
-# Pin holes under the RP2040-Zero BOOT/RESET buttons (module buttons face the floor, U1 at PCB (112.4,41.75)).
-buttons = [("Button 1",(77.83,51.0)),("Button 2",(86.97,51.0))]
+# Pin holes under the S1 BOOT and S2 RESET buttons on B.Cu.
+buttons = [("Button 1",(74.0,64.0)),("Button 2",(74.3,49.45))]
 STEEL_CSK = 4.6         # ISO 10642 M2 heads are 3.7-4.1 across: they end up flush or just below
 STEEL_KEY = 14.1        # switch openings in the steel top plate: powder coat takes them back to about 14.0
 feet = [(-5.5,-2),(-5.5,67.5),(108.5,67.5),(96,-1)]
@@ -133,6 +133,7 @@ def top(name, framed=False):
     under = TOP-PLATE-(LEDGE if framed else 0)
     outline(f"{name} cavity", INNER, BAND_HIGH-LIP_HEIGHT-.1, under)
     cut(name, f"{name} cavity")
+    box(f"{name} USB lip relief", USB_X-USB_W/2, back-INNER-.5, 9, USB_W, INNER+1, 1.1, "cut", name)
     if framed:
         outline(f"{name} ledge opening", PLATE_IN+2.5, under-.1, TOP+1)
         cut(name, f"{name} ledge opening")

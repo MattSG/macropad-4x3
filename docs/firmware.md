@@ -5,7 +5,7 @@ QMK keyboard for the RP2040, in [`firmware/macropad_4x3`](../firmware/macropad_4
 - [`macropad_4x3_vial.uf2`](../production/firmware/macropad_4x3_vial.uf2): recommended, configurable with Vial
 - [`macropad_4x3_default.uf2`](../production/firmware/macropad_4x3_default.uf2): plain QMK
 
-Rev 4.1 needs the 40 ms startup delay in these builds. The same firmware works on Rev 4. The [frame limiter](power.md) covers every mode including Vial direct RGB writes.
+Use Rev 5 hardware only. The GPIO mapping changed. Both builds wait 40 ms after enabling the lighting rail. The [frame limiter](power.md) covers every mode including Vial direct RGB writes.
 
 ## Flash
 

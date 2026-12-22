@@ -3,7 +3,7 @@ from pathlib import Path
 import runpy
 
 # Assembled and exploded views. The PCB comes in as KiCad's STEP with every component model
-# (Cherry MX, EC11, RP2040-Zero, LEDs, passives); only off-board parts are modelled here.
+# (Cherry MX, EC11, RP2040, LEDs, passives); only off-board parts are modelled here.
 def oled_stl(cx, cy, z, pitch=(17.5/64, 35.05/128), h=.03):
     """oled_home.txt (64 x 128, '#' = lit) as an STL of one box per horizontal run of lit pixels."""
     px, py = pitch
@@ -67,9 +67,9 @@ for exploded in (False, True):
 
     # Captive, non-adhesive soft foam rails. Uncompressed stock is 2.4 mm.
     # Keep the centre open for the harness and the rear of the display.
-    for side, x in (("Left",77), ("Right",99)):
+    for side, x, y, length in (("Left",77,30,25), ("Right",99,30,12), ("Upper right",99,56,10)):
         rail = side + " OLED spring"
-        box(rail, x, 31, 9.6 + (49 if exploded else 0), 3, 32, 2.4 if exploded else 1.9)
+        box(rail, x, y, 9.6 + (49 if exploded else 0), 3, length, 2.4 if exploded else 1.9)
         color(rail, "#ba8150")
     # Waveshare 1.54" OLED: 43 x 37.5 module under the plate, glass flush in the plate aperture.
     box("OLED module PCB", gx-37.5/2, gy-43/2+.3, 11.5+plate_raise, 37.5, 43, 1.6)

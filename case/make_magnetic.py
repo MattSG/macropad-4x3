@@ -18,7 +18,7 @@ MAG_TOP = TOP-PLATE-.5            # 0.5 mm below the top plate; this is also the
 FOAM, FOAM_GAP = 2.0, 1.5         # soft foam, squashed from 2 to 1.5 mm
 FOAM_TOP = TOP-PLATE-FOAM_GAP
 USB_X, USB_W = m["USB_X"], m["USB_W"]
-USB_TOP = 8.5                     # taller than on the screwed case: the socket moves with the plate
+USB_TOP = 10.2                     # taller than on the screwed case: the socket moves with the plate
 
 # Posts stand between the edge LEDs. (side, position along that side)
 magnets = [("F", 3.5), ("F", 36.8), ("F", 69), ("B", 5), ("B", 54.7), ("B", 105), ("L", 33.2), ("R", 13.5)]

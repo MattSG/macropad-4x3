@@ -136,7 +136,7 @@ for f in board.GetFootprints():
     elif ref not in fitted and kind not in fitted: f.Models().clear()
 pcbnew.SaveBoard(sys.argv[1], board)
 """
-SMD = "C,R,D,LED,F,U2,U3,SOCKET"
+SMD = "C,R,D,LED,F,U,Q,Y,S,J2,SOCKET"
 for name, side, fitted in (("pcb-top-bare", "top", "-"), ("pcb-bottom-bare", "bottom", "-"), ("pcb-top-smd", "top", SMD), ("pcb-bottom-smd", "bottom", SMD), ("pcb-bottom", "bottom", SMD + ",U1")):
     if not wanted(name):
         continue
@@ -149,7 +149,7 @@ for name, side, fitted in (("pcb-top-bare", "top", "-"), ("pcb-bottom-bare", "bo
     for f in (ROOT / "pcb").glob("stage.*"):
         f.unlink()
 
-for name, layer in (("layer-1-top", "F.Cu"), ("layer-2-gnd", "In1.Cu"), ("layer-3-5v", "In2.Cu"), ("layer-4-bottom", "B.Cu")):
+for name, layer in (("layer-1-top", "F.Cu"), ("layer-2-5v", "In1.Cu"), ("layer-3-gnd", "In2.Cu"), ("layer-4-bottom", "B.Cu")):
     if wanted(name):
         run(KICAD + "kicad-cli.exe", "pcb", "export", "svg", "--layers", layer + ",Edge.Cuts", "--mode-single", "--page-size-mode", 2,
             "--exclude-drawing-sheet", "-o", OUT / f"{name}.svg", ROOT / "pcb/Macropad.kicad_pcb", stderr=subprocess.DEVNULL)

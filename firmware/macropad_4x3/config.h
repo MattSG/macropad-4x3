@@ -26,3 +26,5 @@
 #define ENCODER_MAP_KEY_DELAY 10 // hold each knob "key" long enough for Windows to see it
 
 #define USB_MAX_POWER_CONSUMPTION 500
+
+#define ADC_RESOLUTION 12

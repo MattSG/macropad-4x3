@@ -18,17 +18,17 @@
     },
     "matrix_pins": {
         "custom_lite": true,
-        "cols": ["GP0", "GP1", "GP2", "GP3"],
-        "rows": ["GP15", "GP14", "GP26", "GP8"]
+        "cols": ["GP21", "GP20", "GP19", "GP18"],
+        "rows": ["GP17", "GP16", "GP22", "GP8"]
     },
     "diode_direction": "COL2ROW",
     "encoder": {
         "rotary": [{"pin_a": "GP6", "pin_b": "GP7", "resolution": 2}]
     },
-    "ws2812": {"pin": "GP27", "driver": "vendor"},
+    "ws2812": {"pin": "GP24", "driver": "vendor"},
     "rgb_matrix": {
         "driver": "ws2812",
-        "max_brightness": 80,
+        "max_brightness": 255,
         "sleep": true,
         "timeout": 600000,
         "default": {"hue": 150, "sat": 220, "val": 64, "speed": 64},

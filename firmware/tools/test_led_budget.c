@@ -17,7 +17,7 @@ int main(void) {
         for (int j = 0; j < 90; j++) {
             limited += frame[j];
             assert(frame[j] <= before[j]);
-            if (total <= LED_PWM_SUM) assert(frame[j] == before[j]);
+            if (total <= LED_PWM_SUM) assert(frame[j] == (before[j] > 80 ? 80 : before[j]));
             if (n == 255) assert(frame[j] == 35);
         }
         assert(limited <= LED_PWM_SUM);
@@ -25,5 +25,29 @@ int main(void) {
         limit_led_frame(frame, sizeof frame);
         assert(!memcmp(before, frame, sizeof frame));
     }
-    puts("100000 frame budget checks passed");
+    for (unsigned mv = 0; mv <= 3300; ++mv) {
+        unsigned tier = mv >= 1350 && mv <= 2150 ? 2 : mv >= 720 && mv <= 1180;
+        assert(cc_tier(mv, 0) == tier && cc_tier(0, mv) == tier);
+        assert(cc_tier(mv, 151) == 0);
+    }
+    for (unsigned tier = 0; tier <= 2; ++tier) {
+        memset(frame, 0, sizeof frame);
+        frame[0] = 255;
+        limit_led_tier(frame, sizeof frame, tier);
+        assert(frame[0] == (tier ? 255 : 80));
+        for (unsigned n = 0; n < 10000; ++n) {
+            unsigned sum = 0;
+            for (int i = 0; i < 90; ++i) frame[i] = rand() % 256;
+            memcpy(before, frame, sizeof frame);
+            limit_led_tier(frame, sizeof frame, tier);
+            for (int i = 0; i < 90; ++i) {
+                assert(frame[i] <= before[i]);
+                if (!tier) assert(frame[i] <= 80);
+                if (tier == 2) assert(frame[i] == before[i]);
+                sum += frame[i];
+            }
+            assert(sum * 12 <= (tier == 2 ? 1080u : tier ? 750u : 150u) * 255u);
+        }
+    }
+    puts("130000 frames and both CC orientations passed");
 }

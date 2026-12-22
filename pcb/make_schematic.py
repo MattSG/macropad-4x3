@@ -20,7 +20,7 @@ def text(message,x,y):
 
 def symbol(fp, x, y):
     ref, value = fp.GetReference(), fp.GetValue()
-    in_bom = "no" if ref.startswith("H") else "yes"
+    in_bom = "no" if ref.startswith(("H","TP")) else "yes"
     pin_map = {}
     for pad in fp.Pads():
         if pad.GetNumber() and pad.GetNumber() != "MP":
@@ -78,7 +78,7 @@ for ref,x,y in [("U1",55.88,294.64),("J1",132.08,275.59),("ENC1",205.74,275.59),
                 ("U3",551.18,275.59),("C33",551.18,307.34),("R4",632.46,275.59),("R5",632.46,307.34),
                 ("C34",718.82,275.59),("C35",718.82,307.34)]:
     symbol(by_ref[ref],x,y)
-text("GP29 enables U3 after USB configuration. R4 sets the LED current limit. FAULT is open drain, unused.", 269.24, 364.49)
+text("GP2 enables U3 after USB configuration. GP0 and GP1 select parallel ILIM resistors. FAULT is open drain, unused.", 269.24, 364.49)
 for i in range(1,5):
     symbol(by_ref[f"H{i}"],50.8*i,355.6)
 text("Edge lights: side-firing LEDs on the underside, chained on from LED12",15.24,383.54)
@@ -87,7 +87,11 @@ for i in range(18):
     symbol(by_ref[f"LED{13+i}"],x,y)
     symbol(by_ref[f"C{15+i}"],x,y+22.86)
 
-top=f'(kicad_sch (version 20250114) (generator "eeschema") (uuid {root}) (paper "A1") (title_block (title "4x3 RGB USB-C Macropad"))'
+text("Direct controller support / USB-C / current selection",15.24,510.54)
+extra = ["J2","U4","U5","U6","U7","Y1","S1","S2","Q1","Q2","TP1","TP2","TP3"] + [f"R{i}" for i in range(6,20)] + [f"C{i}" for i in range(36,55)]
+for i, ref in enumerate(extra):
+    symbol(by_ref[ref],50.8+(i%10)*88.9,541.02+(i//10)*48.26)
+top=f'(kicad_sch (version 20250114) (generator "eeschema") (uuid {root}) (paper "A0") (title_block (title "4x3 RGB USB-C Macropad"))'
 Path("Macropad.kicad_sch").write_text(top+'\n(lib_symbols\n'+'\n'.join(definitions)+')\n'+'\n'.join(items)+'\n(sheet_instances (path "/" (page "1")))\n)\n',encoding="utf-8")
 library = [definition.replace('"Macropad:', '"', 1) for definition in definitions]
 Path("Macropad.kicad_sym").write_text(
@@ -102,7 +106,7 @@ for name, signal in list(board.GetNetsByName().items()):
     name = str(name)
     if name and not name.startswith(("/", "unconnected-")):
         signal.SetNetname("/" + name)
-for ref, pin in [("LED30","3"),("U3","4")]:
+for ref, pin in [(r,a.GetNumber()) for r,f in by_ref.items() for a in f.Pads() if a.GetNumber() and a.GetNumber()!="MP" and not a.GetNetname()]:
     name = f"unconnected-({ref}-Pad{pin})"
     signal = board.FindNet(name)
     if signal is None:
@@ -112,7 +116,3 @@ for ref, pin in [("LED30","3"),("U3","4")]:
         if pad.GetNumber() == pin:
             pad.SetNet(signal)
 p.SaveBoard("Macropad.kicad_pcb",board)
-
-
-
-
