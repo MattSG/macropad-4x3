@@ -248,6 +248,8 @@
 		(remove_unused_layers no)
 		(uuid "689f1213-5b4f-4bdd-9583-2c88616de210")
 	)
+	(pad "" np_thru_hole circle (at -7.62 5.08) (size 1.7 1.7) (drill 1.7) (layers "*.Cu" "*.Mask") (uuid "f22cde50-b5e3-4a4c-9e08-6cd23da6639b"))
+	(pad "" np_thru_hole circle (at 2.54 5.08) (size 1.7 1.7) (drill 1.7) (layers "*.Cu" "*.Mask") (uuid "0b0baf1f-09b3-4e48-83bc-86f679130a50"))
 	(embedded_fonts no)
 	(model "${KICAD9_3DMODEL_DIR}/Button_Switch_Keyboard.3dshapes/SW_Cherry_MX_1.00u_Plate.step"
 		(offset

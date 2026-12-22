@@ -254,6 +254,7 @@
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(uuid "66bf19b3-a80a-4bab-a190-339f0c8a7a55")
 	)
+	(fp_circle (center -2.5 -1.45) (end -2.3 -1.45) (stroke (width 0) (type solid)) (fill yes) (layer "F.SilkS") (uuid "aed83b0d-00ee-41ed-a622-ef5b51fe6a5f"))
 	(embedded_fonts no)
 	(model "${KIPRJMOD}/Macropad.3dshapes/SK6812MINI-012.step"
 		(offset

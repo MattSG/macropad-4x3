@@ -259,6 +259,7 @@
 		(roundrect_rratio 0.25)
 		(uuid "ee8c8694-312f-47c1-a48a-25ccf6c7eb35")
 	)
+	(fp_line (start -2.4 -0.8) (end -2.4 0.8) (stroke (width 0.25) (type solid)) (layer "F.SilkS") (uuid "609cd720-c8dc-41c9-9a5a-e2801a86a797"))
 	(embedded_fonts no)
 	(model "${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
 		(offset

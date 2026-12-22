@@ -78,8 +78,13 @@ for ref,x,y in [("U1",55.88,294.64),("J1",132.08,275.59),("ENC1",205.74,275.59),
     symbol(by_ref[ref],x,y)
 for i in range(1,5):
     symbol(by_ref[f"H{i}"],50.8*i,355.6)
+text("Edge lights: side-firing LEDs on the underside, chained on from LED12",15.24,383.54)
+for i in range(18):
+    x, y = 48.26+(i%9)*88.9, 408.94+(i//9)*50.8
+    symbol(by_ref[f"LED{13+i}"],x,y)
+    symbol(by_ref[f"C{15+i}"],x,y+22.86)
 
-top=f'(kicad_sch (version 20250114) (generator "eeschema") (uuid {root}) (paper "A2") (title_block (title "4x3 RGB USB-C Macropad"))'
+top=f'(kicad_sch (version 20250114) (generator "eeschema") (uuid {root}) (paper "A1") (title_block (title "4x3 RGB USB-C Macropad"))'
 Path("Macropad.kicad_sch").write_text(top+'\n(lib_symbols\n'+'\n'.join(definitions)+')\n'+'\n'.join(items)+'\n(sheet_instances (path "/" (page "1")))\n)\n',encoding="utf-8")
 library = [definition.replace('"Macropad:', '"', 1) for definition in definitions]
 Path("Macropad.kicad_sym").write_text(
@@ -94,7 +99,7 @@ for name, signal in list(board.GetNetsByName().items()):
     name = str(name)
     if name and not name.startswith(("/", "unconnected-")):
         signal.SetNetname("/" + name)
-for ref, pin in [("LED12","3"),("U1","L4")]:
+for ref, pin in [("LED30","3"),("U1","L4")]:
     name = f"unconnected-({ref}-Pad{pin})"
     signal = board.FindNet(name)
     if signal is None:
