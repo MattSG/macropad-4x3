@@ -13,7 +13,7 @@ Twelve hot-swap MX keys, an OLED key legend and a programmable dial. One four-la
 
 > **Rev 5 is an unbuilt prototype.** The images are CAD renders with simulated lighting. Use the matching PCB, case and firmware. The direct RP2040 needs controlled reflow. [Controller checks](docs/rev5.md)
 
-**Magnetic · home assembly** · [£61.30–£122.30 estimated plus eight rod magnets and $9.66 for both coated plates](docs/pricing.md), before delivery and additional taxes. Includes four spare bare PCBs.
+**Magnetic · home assembly** · [£61.30–£122.30 estimated plus eight N52 rods and two coated plates](docs/pricing.md), before delivery and additional taxes. Includes four spare bare PCBs.
 
 [PCB review](docs/hardware.md#ground-return-paths) · [Power limits and first test](docs/power.md) · [Source files](#repo-layout)
 
@@ -72,14 +72,14 @@ unlock, hold the top-left key and the knob. More in [docs/firmware.md](docs/firm
 | Printed · screw mount | Magnetic · gasket mount |
 | --- | --- |
 | ![Printed mount, exploded](docs/images/glow-exploded.jpg) | ![Magnetic mount, exploded](docs/images/magnetic-exploded.jpg) |
-| Four screws and heat-set inserts clamp the printed parts together. | **Eight upright Ø3 × 10 mm magnets** hold both plates. Nine orange foam pads support the top. |
+| Four screws and heat-set inserts clamp the printed parts together. | **Eight upright Ø4 × 10 mm N52 magnets** hold both plates. Nine charcoal PORON pads sit on the shorter posts. |
 
 <details>
 <summary>Magnetic mount · how the eight rods fit</summary>
 
 ![Eight cylindrical magnets aligned with the bores under the ring](docs/images/magnetic-rods.jpg)
 
-Insert one axially magnetised rod into each large bore from underneath. The two smaller holes take filament alignment pins. The orange foam pads go on the opposite face. [Assembly and retention test](docs/magnetic.md#build).
+Insert one axially magnetised rod into each large bore from underneath. The two smaller holes take filament alignment pins. The foam pads sit on the opposite face. [Assembly and retention test](docs/magnetic.md#build).
 
 </details>
 
@@ -156,8 +156,8 @@ The table covers the lighting and matrix. Include the [controller parts](docs/re
 | 4 | M2 x 3 mm brass heat-set insert, 3.5 mm outside diameter | Printed |
 | 4 | M2 x 10 mm button-head screw, ISO 7380. No longer, or it pushes through the top | Printed |
 | 2 | Alignment pins cut from 1.75 mm filament, 5 mm long | Magnetic |
-| 8 | Neodymium cylinder, Ø3 × 10 mm, axially magnetised (poles on the flat ends) | Magnetic |
-| – | Soft foam, 2 mm thick, cut to five 5 × 3 mm and four 5 × 1.4 mm pads | Magnetic |
+| 8 | N52 neodymium cylinder, Ø4 × 10 mm, axially magnetised (poles on the flat ends) | Magnetic |
+| 9 | PORON 4701-30-20 pads, 4 × 2 × 2 mm | Magnetic |
 | – | Polyimide (Kapton) tape | Any metal base |
 
 **Tools:** soldering iron with a fine tip, solder, flux, tweezers, 1.3 mm hex key (M2 button heads), flush cutters, wire
@@ -167,7 +167,7 @@ strippers, multimeter. Use the matching stencil and controlled reflow for the co
 
 **PCB.** Upload [`Macropad-gerbers.zip`](production/board/Macropad-gerbers.zip) to JLCPCB or similar: 4 layers, 1.6 mm, with 35 µm finished outer copper, power and local ground on In1, and ground on In2. Check the stack-up and [assembly instructions](docs/pcba.md) before ordering.
 
-**Choose one row.** Print in PLA or PETG, base down and printed top face down. The shared footprint is 124.5 × 79.6 mm.
+**Choose one row.** Print in PLA or PETG, base down and printed top face down. The printed case is 124.5 × 79.6 mm. Magnetic is 124.5 × 82.1 mm. Use the matching ring and both revised plates together.
 
 | Mount and lighting | Print | Steel |
 | --- | --- | --- |

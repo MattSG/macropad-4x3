@@ -59,12 +59,12 @@ Some nearby holes share a clearance opening, particularly under U1 and at the MX
 
 ## Cases
 
-Both mounts are 124.5 × 79.6 × 14.6 mm without feet. The same 1.6 mm board sits at z = 8–9.6 mm. The switch plate spans 13.1–14.6 mm. The edge LEDs sit at about 7 mm.
+Without feet the printed mount is 124.5 × 79.6 × 14.6 mm and Magnetic is 124.5 × 82.1 × 14.6 mm. The same 1.6 mm board sits at z = 8–9.6 mm. The switch plate spans 13.1–14.6 mm. The edge LEDs sit at about 7 mm.
 
 | Part | Printed mount | Magnetic mount |
 | --- | --- | --- |
 | Floor | 2 mm printed | 2 mm steel |
-| Sidewall | Integral with the floor or a separate 12.6 mm diffuser | 12.6 mm ring with eight blind rod bores |
+| Sidewall | Integral with the floor or a separate 12.6 mm diffuser | 12.6 mm ring with eight stepped bores |
 | Inset top | Printed, seated on ten supports | Steel on nine foam pads |
 
 ### Printed mount fasteners
@@ -84,7 +84,7 @@ Use four M2 × 10 mm ISO 7380 button heads with M2 × 0.4 inserts. A 4.4 mm diam
 | OLED window | 27.52 x 42.34 mm | Glass + 0.15 mm per side, glass about 1.5 mm thick |
 | USB-C opening | 13 mm wide, open from z = 2 to 9.95 mm (10.2 mm on Magnetic) | Fits a plug body up to 12.35 x 6.5 mm |
 | Metal top plate in its recess | 0.30 mm per side | |
-| Magnet bore | Ø3.3 × 10.2 mm | Ø3 × 10 mm axial rod, inserted from below |
+| Magnet bore | Ø4.3 × 10.4 mm with Ø3.4 mm pole opening | Ø4 × 10 mm N52 axial rod, inserted from below |
 | Top plate travel, Magnetic | 0.5 mm | Then it stops on the magnet posts |
 | BOOT and RESET holes | 2 mm (2.5 mm in steel) | Paperclip |
 

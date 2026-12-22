@@ -5,7 +5,7 @@ from pathlib import Path
 m = runpy.run_path("make_enclosure.py")
 mag = runpy.run_path("make_magnetic.py")
 (x0, y0), (x1, y1) = m["outer"]
-CSK = m["STEEL_CSK"]
+y1 += m["MAG_EXTRA"]
 ARROWS = 'marker-start="url(#a)" marker-end="url(#a)"'
 
 COMMON = ["EDGES: deburr and break all sharp edges, 0.2 to 0.4 mm.",
@@ -34,7 +34,7 @@ def sheet(name, title, t, inset, below, holes, windows, notes, notch=False):
     left, right = (K, R) if below else (R, K)                 # bottom corners as drawn
     cutout = ""
     if notch:
-        w, d = m["USB_W"], 13.0
+        w, d = m["USB_W"], 13.0 + m["MAG_EXTRA"]
         n = u(m["USB_X"])-w/2
         cutout = f"{to(n,H)} {to(n,H-d)} {to(n+w,H-d)} {to(n+w,H)} "
         hdim(0, n, py(H), OY-7, f"{n:.1f}"); hdim(n, n+w, py(H), OY-7, f"{w:.1f}")

@@ -11,9 +11,10 @@ m = runpy.run_path("make_enclosure.py")
 commands = m["commands"]
 step, box, cylinder, outline, cut, join, export, save, dxf = (m[k] for k in "step box cylinder outline cut join export save dxf".split())
 (X0, Y0), (X1, Y1) = m["outer"]
+Y1 += m["MAG_EXTRA"]
 TOP, PLATE, WALL, BASE = m["TOP"], 1.5, m["WALL"], 2.0
 FIT = m["PLATE_IN"]-WALL          # gap round the top plate, so it can move without rubbing
-ROD_D, ROD_H, BORE, ROOF = 3.0, 10.0, 3.3, .4
+ROD_D, ROD_H, BORE, ROOF = 4.0, 10.0, 4.3, .2
 MAG_TOP = TOP-PLATE-.5            # 0.5 mm below the top plate; this is also the travel stop
 FOAM, FOAM_GAP = 2.0, 1.5         # soft foam, squashed from 2 to 1.5 mm
 FOAM_TOP = TOP-PLATE-FOAM_GAP
@@ -36,29 +37,25 @@ def block(name, side, at, length, near, far, z0, z1, operation="new", target=Non
     box(name, x, y, z0, dx, dy, z1-z0, operation, target)
 
 # how far posts reach in from the outer face, and where the magnet starts (the back has the least room)
-REACH = {"F": 6.4, "B": 4.4, "L": 6.4, "R": 8.0}
-# Rear posts are shallower to clear the PCB. The blind bore opens at the base.
-def post_reach(side, at):
-    if side == "B":
-        return 4.35 if at == 105 else 5.3  # OLED edge at 4.63 mm
-    return REACH[side]
-
+REACH = {"F": 6.4, "B": 6.4, "L": 6.4, "R": 8.0}
+# Similar face overlap on every side, with at least 0.55 mm of inner wall.
 def rod_position(side, at):
-    inset = post_reach(side, at) - 2.2 if side == "B" else 4.1
+    inset = 4.2 if side == "R" else 3.7
     return side_box(side, at, 0, inset, inset)[:2]
 
 ROD_TOP = MAG_TOP - ROOF
-assert ROD_TOP - ROD_H >= BASE + .19
+assert ROD_TOP - ROD_H >= BASE + .39
 
 def parts():
-    outline("Ring", 0, BASE, TOP)
+    outline("Ring", 0, BASE, TOP, m["MAG_EXTRA"])
     step("solid.fillet", body="Ring", radius=.8, edges=[[40, Y0, TOP]])
-    outline("Ring inside", WALL, BASE-1, TOP+1)
+    outline("Ring inside", WALL, BASE-1, TOP+1, m["MAG_EXTRA"])
     cut("Ring", "Ring inside")
     for i, (side, at) in enumerate(magnets, 1):
-        reach = post_reach(side, at)
+        reach = REACH[side]
         block(f"Magnet post {i}", side, at, 5.6, WALL-.1, reach, BASE, MAG_TOP, "join", "Ring")
         x, y = rod_position(side, at)
+        cylinder(f"Pole opening {i}", x, y, BASE-.1, 3.4, MAG_TOP-BASE+.2, "cut", "Ring")
         cylinder(f"Rod bore {i}", x, y, BASE-.1, BORE, ROD_TOP-BASE+.1, "cut", "Ring")
     for i, (side, at) in enumerate(pads, 1):
         block(f"Foam post {i}", side, at, 5.4, WALL-.1, REACH[side], BASE, FOAM_TOP, "join", "Ring")
@@ -102,9 +99,9 @@ if __name__ == "__main__":
                  diameter=ROD_D, height=ROD_H)
             step("appearance.assign", bodies=[body], color="#aab3c0")
         for i, (side, at) in enumerate(pads, 1):
-            z = FOAM_TOP + (up and 33)
-            block(f"Foam {i}", side, at, 5.2, WALL+FIT+.1, REACH[side]-.1, z, z+FOAM_GAP)
-            step("appearance.assign", bodies=[f"Foam {i}"], color="#d0762c")
+            z = FOAM_TOP + (18 if up else 0)
+            block(f"Foam {i}", side, at, 4.0, 3.3, 5.3, z, z+(FOAM if up else FOAM_GAP))
+            step("appearance.assign", bodies=[f"Foam {i}"], color="#34383e")
         if up:
             step("solid.move", bodies=["Top plate"], translate=[0, 0, up])
             step("solid.move", bodies=["Ring"], translate=[0, 0, 18])

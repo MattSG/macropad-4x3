@@ -1,18 +1,10 @@
 # Magnetic edition · UK home assembly
 
-**One home-built Magnetic pad costs an estimated £61.30–£122.30 plus eight rod magnets and US$9.66 for the coated steel pair**, before shipping and taxes. This includes four spare bare PCBs.
+**One home-built Magnetic pad costs an estimated £61.30–£122.30 plus eight N52 rod magnets and the two coated steel plates**, before shipping and taxes. This includes four spare bare PCBs.
 
-## JLCCNC online quote · 22 December 2026
+## Steel plate pricing
 
-The [sheet metal calculator](https://jlccnc.com/sheet-metal-quote) priced one of each uploaded STEP in cold-rolled steel with matte black powder coating and a four-day standard build.
-
-| Part | Detected size (mm) | USD |
-| --- | --- | ---: |
-| [Top](../production/panels/Top-plate.step) | 118.9 × 74 × 1.5 | $4.99 |
-| [Magnetic base](../production/panels/Base-plate-magnetic.step) | 124.5 × 79.6 × 2 | $4.67 |
-| **Pair** | | **$9.66** |
-
-The calculator also showed $25.68 for UPS Express Saver DDP at 0.4 kg. The destination was unverified. Check UK delivery and taxes at checkout. This is a preliminary online quote. Confirm deburring, coating coverage and finished openings against the [drawings](sheet-metal.md) before ordering.
+The previous $9.66 JLCCNC estimate was for the shorter case. The 4 mm rod design extends both plates by 2.5 mm. Get a fresh [sheet metal quote](https://jlccnc.com/sheet-metal-quote) with one [top](../production/panels/Top-plate.step) and one [base](../production/panels/Base-plate-magnetic.step). Check the [dimensions and finish](sheet-metal.md) before ordering.
 
 ## Shopping list
 
@@ -29,7 +21,7 @@ Order five bare boards and populate one at home. The target column sets spending
 | Alps EC11E15244G1 and 24 mm knob | £5–£10 | £6 |
 | 12 Kailh sockets | £3–£6 | £4 |
 | 12 MX switches and 12 XDA keycaps | £10–£25 | £12 |
-| 8 axially magnetised Ø3 × 10 mm rods ([example supplier](https://www.web-magnets.co.uk/collections/discs-3mm/products/copy-of-magnets-3x10-mm-neodymium-discs-3mm-diameter-x-10mm-thick)) | Price separately | Price separately |
+| 8 axially magnetised [Ø4 × 10 mm N52 rods](https://www.buyneomagnets.com/p/4mm-dia-x-10mm-thick-neodymium-cylinder-magnets-n52-super-strong-long-rare-earth-rod-magnet-sale-4x10mm/) | Price separately | Price separately |
 | Gasket pads, display foam, feet, wire, insulation, glue and optional pull-ups | £5–£12 | £5 |
 | **Subtotal excluding plates and magnets** | **£61.30–£122.30** | **£77.30** |
 

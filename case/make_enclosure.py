@@ -39,10 +39,12 @@ knob = (92.0, 10.0)
 glass = (92.0, 25.0+42.34/2, 27.52, 42.34)   # 1.54" SSD1309 glass 27.22 x 42.04 + 0.15 per side
 mounts = [(2.5,64.5),(56,64),(3,3),(69.5,3)]
 
-def outline(name, inset, z, top):
+MAG_EXTRA = 2.5  # USB-side extension for 4 mm magnet posts
+
+def outline(name, inset, z, top, extra=0):
     """The case outline moved in by `inset`, from z to top."""
     (x, y), (right, back) = outer
-    rounded(name, (x+inset, y+inset), (right-inset, back-inset), z, top-z, max(R-inset, .4), KNOB_R-inset)
+    rounded(name, (x+inset, y+inset), (right-inset, back+extra-inset), z, top-z, max(R-inset, .4), KNOB_R-inset)
 
 def cut(target, tool):
     step("solid.combine", target=target, tools=[tool], operation="cut")
@@ -120,15 +122,15 @@ def bosses(name):
     plate_openings(name)
 
 def base_plate(name):
-    outline(name, 0, 0, FLOOR)
+    outline(name, 0, 0, FLOOR, MAG_EXTRA)
     # The USB shell can descend below the top of the steel at full gasket travel.
-    depth = 13.0
-    box(f"{name} USB-C notch", USB_X-USB_W/2, back-depth, -1, USB_W, depth+1, FLOOR+2, "cut", name)
+    depth = 13.0 + MAG_EXTRA
+    box(f"{name} USB-C notch", USB_X-USB_W/2, back+MAG_EXTRA-depth, -1, USB_W, depth+1, FLOOR+2, "cut", name)
     for label,(x,y) in buttons:
         cylinder(f"{name} {label} hole", x, y, -1, 2.5, FLOOR+2, "cut", name)
 
 def top_plate(name):
-    outline(name, PLATE_IN, TOP-PLATE, TOP)
+    outline(name, PLATE_IN, TOP-PLATE, TOP, MAG_EXTRA)
     plate_openings(name, STEEL_KEY)
 
 BLACK, FACE, MILKY, STEEL = "#202124", "#2b2c30", "#dff3ff", "#aeb4bb"

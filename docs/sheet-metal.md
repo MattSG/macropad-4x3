@@ -2,10 +2,10 @@
 
 Only the magnetic mount needs metal. Order one of each from [production/panels](../production/panels). Both are flat ferromagnetic steel, without threads, countersinks or bends.
 
-| Part | Thickness | Features |
+| Part | Size | Features |
 | --- | --- | --- |
-| Top-plate | 1.5 mm | Switches, lights, display and knob |
-| Base-plate-magnetic | 2 mm | Two button holes and two alignment holes |
+| Top-plate | 118.9 × 76.5 × 1.5 mm | Switches, lights, display and knob |
+| Base-plate-magnetic | 124.5 × 82.1 × 2 mm | Two button holes, two alignment holes and a 13 × 15.5 mm USB notch |
 
 ## Order from JLCPCB
 
