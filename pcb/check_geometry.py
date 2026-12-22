@@ -19,8 +19,8 @@ def margin(kind, shapes, minimum):
     assert value >= minimum - .002  # contour tessellation
 
 margin("pad", (g for _, _, g in pads), .60)
-margin("track", (g.buffer(w/2) for _, l, g, w in tracks if l != -1), .45)
-margin("via", (g.buffer(w/2) for _, l, g, w in tracks if l == -1), .42)
+margin("track", (g.buffer(w/2) for _, l, g, w in tracks if l != -1), .72)
+margin("via", (g.buffer(w/2) for _, l, g, w in tracks if l == -1), .80)
 
 gaps = [(g.distance(h), a, b) for a, l, g in pads for b, m, h in pads if a < b and l == m]
 hand = [r for r in gaps if any(s.startswith(("SW", "ENC", "J1")) for s in r[1:])]

@@ -34,3 +34,7 @@
  (condition "A.NetName == '/USB_P' || A.NetName == '/USB_N' || A.NetName == '/DP' || A.NetName == '/DM'")
  (constraint track_width (min 0.18mm) (max 0.18mm))
  (constraint disallow via))
+
+(rule "Tracks and vias to board edge"
+ (condition "A.Type == 'Track' || A.Type == 'Via'")
+ (constraint edge_clearance (min 0.70mm)))

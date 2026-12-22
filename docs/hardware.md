@@ -25,7 +25,7 @@
 
 ## Layers
 
-The [project rules](../pcb/Macropad.kicad_pro) enforce 0.40 mm copper-to-edge clearance and 0.15 mm minimum connection width. Default routing clearance is 0.20 mm with a 0.15 mm global floor for dense footprints. The [custom rules](../pcb/Macropad.kicad_dru) cover annular rings, drilled holes, the fused trunk, LED feeds and USB width and vias. KiCad does not apply pad-to-via rules within one net, so [`check_geometry.py`](../pcb/check_geometry.py) checks that no via drill enters a solder pad.
+The [project rules](../pcb/Macropad.kicad_pro) enforce 0.40 mm copper-to-edge clearance and 0.15 mm minimum connection width. Default routing clearance is 0.20 mm with a 0.15 mm global floor for dense footprints. The [custom rules](../pcb/Macropad.kicad_dru) keep tracks and vias 0.70 mm from the edge and cover annular rings, drilled holes, the fused trunk, LED feeds and USB width and vias. KiCad does not apply pad-to-via rules within one net, so [`check_geometry.py`](../pcb/check_geometry.py) checks that no via drill enters a solder pad.
 
 | 1: signals + ground fill | 2: LED power, 1.1 V and local ground |
 | --- | --- |
@@ -41,8 +41,8 @@ USB data stays on B.Cu at 0.18 mm width without vias. The geometry check follows
 
 | Measured minimum | Distance |
 | --- | ---: |
-| Track to routed edge | 0.451 mm |
-| Via copper to edge | 0.420 mm |
+| Track to routed edge, at the top-left mounting hole | 0.724 mm |
+| Via copper to edge | 0.800 mm |
 | Pad to edge | 0.600 mm |
 | Via drill to solder pad, excluding the U1 ground pad | 0.130 mm |
 | Different component pads on one side, C53 to J2 | 0.420 mm |

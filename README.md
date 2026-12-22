@@ -186,7 +186,7 @@ Use [keys only](production/board/pcba-keys) or [edge RGB](production/board/pcba-
 | **Inner 1 · LED power, core power and local ground** | **Inner 2 · ground reference** |
 | ![In1 copper](docs/images/layer-2-5v.svg) | ![In2 ground](docs/images/layer-3-gnd.svg) |
 
-The closest trace is 0.451 mm from the board edge. The USB data routes stay on the bottom over ground. See the [four copper layers and layout checks](docs/hardware.md#layers) before changing the stack-up.
+The closest trace is 0.72 mm from the board edge. The USB data routes stay on the bottom over ground. See the [four copper layers and layout checks](docs/hardware.md#layers) before changing the stack-up.
 
 ## Under the switches
 
