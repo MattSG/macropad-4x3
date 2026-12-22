@@ -34,8 +34,9 @@ U2,SN74AHCT1G125DBVR,SOT-23-5,1,all,3.3 V to 5 V data buffer,C7484
 -,Ring.3mf,3D print,1,Magnetic,translucent for RGB or opaque for keys only,
 -,"Top-plate, 1.5 mm cold rolled steel, black powder coat",sheet metal,1,Magnetic,must be magnetic; no threads or countersinks,
 -,"Base-plate-magnetic, 2 mm cold rolled steel, black powder coat",sheet metal,1,Magnetic,must be magnetic; no threads or countersinks,
--,"Magnet 10 x 3 x 2 mm N52, magnetised through 2 mm",hardware,16,Magnetic,glued,
--,Soft foam pad 5 x 3 x 2 mm,hardware,9,Magnetic,,
+-,"Neodymium rod diameter 3 mm x 10 mm, axially magnetised",hardware,8,Magnetic,epoxy into underside bores,
+-,Soft foam pad 5 x 3 x 2 mm,hardware,5,Magnetic,,
+-,Soft foam pad 5 x 1.4 x 2 mm,hardware,4,Magnetic,USB edge,
 -,Polyimide (Kapton) tape,hardware,1,Magnetic,under the controller,
 "C36,C37,C38,C39,C40,C41,C42,C43,C44,C47,C52,C53,C54",100n,C_0402_1005Metric,13,all,factory reflow,C1525
 "C45,C46,C50,C51",1u,C_0402_1005Metric,4,all,factory reflow,C52923

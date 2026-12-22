@@ -7,13 +7,13 @@ Twelve hot-swap MX keys, an OLED key legend and a programmable dial. One four-la
 | Printed · keys only | Printed · edge RGB | Magnetic · edge RGB |
 | --- | --- | --- |
 | ![Opaque body](docs/images/opaque.jpg) | ![Full-height diffuser](docs/images/glow.jpg) | ![Magnetic gasket mount](docs/images/magnetic.jpg) |
-| Print the top and one-piece body | Print the same top with a separate base and translucent ring | Print the magnet carrier and order two steel plates |
+| Print the top and one-piece body | Print the same top with a separate base and translucent ring | Print the ring and fit eight rods between two steel plates |
 
 **Skipping edge lighting?** Leave LED13–LED30 and C15–C32 empty. All twelve key LEDs still work. The opaque printed body includes the wall. The magnetic mount always needs its structural ring.
 
-> **Rev 5 is an unbuilt prototype.** The images are CAD renders with simulated lighting. Use the matching PCB, case and firmware. The direct RP2040 needs controlled reflow. [Controller checks](docs/rev5.md) · [Previous module build](https://github.com/MattSG/macropad-4x3/tree/5f18163)
+> **Rev 5 is an unbuilt prototype.** The images are CAD renders with simulated lighting. Use the matching PCB, case and firmware. The direct RP2040 needs controlled reflow. [Controller checks](docs/rev5.md)
 
-**Magnetic · home assembly** · [£70.79–£131.79 estimated plus $9.66 for both coated plates](docs/pricing.md), before delivery and additional taxes. Includes four spare bare PCBs.
+**Magnetic · home assembly** · [£61.30–£122.30 estimated plus eight rod magnets and $9.66 for both coated plates](docs/pricing.md), before delivery and additional taxes. Includes four spare bare PCBs.
 
 [PCB review](docs/hardware.md#ground-return-paths) · [Power limits and first test](docs/power.md) · [Source files](#repo-layout)
 
@@ -71,10 +71,17 @@ unlock, hold the top-left key and the knob. More in [docs/firmware.md](docs/firm
 
 | Printed · screw mount | Magnetic · gasket mount |
 | --- | --- |
-| ![Glow edition, exploded](docs/images/glow-exploded.jpg) | ![Magnetic edition, exploded](docs/images/magnetic-exploded.jpg) |
-| Four screws and heat-set inserts clamp the printed parts together. | The **16 silver bars** are magnets, eight per face. The **nine orange pads** support the top plate. |
+| ![Printed mount, exploded](docs/images/glow-exploded.jpg) | ![Magnetic mount, exploded](docs/images/magnetic-exploded.jpg) |
+| Four screws and heat-set inserts clamp the printed parts together. | **Eight upright Ø3 × 10 mm magnets** hold both plates. Nine orange foam pads support the top. |
 
-The exploded views separate the parts to show where they fit. In the magnetic case, the bars sit in pockets in the translucent ring and the pads sit on its shorter posts.
+<details>
+<summary>Magnetic mount · how the eight rods fit</summary>
+
+![Eight cylindrical magnets aligned with the bores under the ring](docs/images/magnetic-rods.jpg)
+
+Insert one axially magnetised rod into each large bore from underneath. The two smaller holes take filament alignment pins. The orange foam pads go on the opposite face. [Assembly and retention test](docs/magnetic.md#build).
+
+</details>
 
 1. Choose a mount above. Check the [parts list](#parts) and [order the matching files](#order-and-print).
 2. Follow the [assembly guide](docs/assembly.md) through board inspection, [first power](docs/power.md#first-board-test) and [flashing](docs/firmware.md#flash).
@@ -149,8 +156,8 @@ The table covers the lighting and matrix. Include the [controller parts](docs/re
 | 4 | M2 x 3 mm brass heat-set insert, 3.5 mm outside diameter | Printed |
 | 4 | M2 x 10 mm button-head screw, ISO 7380. No longer, or it pushes through the top | Printed |
 | 2 | Alignment pins cut from 1.75 mm filament, 5 mm long | Magnetic |
-| 16 | Neodymium bar magnet, 10 x 3 x 2 mm, N52, magnetised through the 2 mm side | Magnetic |
-| – | Soft foam strip, 2 mm thick, 3 mm wide, about 60 mm | Magnetic |
+| 8 | Neodymium cylinder, Ø3 × 10 mm, axially magnetised (poles on the flat ends) | Magnetic |
+| – | Soft foam, 2 mm thick, cut to five 5 × 3 mm and four 5 × 1.4 mm pads | Magnetic |
 | – | Polyimide (Kapton) tape | Any metal base |
 
 **Tools:** soldering iron with a fine tip, solder, flux, tweezers, 1.3 mm hex key (M2 button heads), flush cutters, wire
@@ -166,7 +173,7 @@ strippers, multimeter. Use the matching stencil and controlled reflow for the co
 | --- | --- | --- |
 | [Printed, keys only](production/printed) | `Top.3mf` + `Body.3mf` (wall included) | None |
 | [Printed, edge RGB](production/printed) | `Top.3mf` + `Base.3mf` + translucent `Band.3mf` | None |
-| [Magnetic](production/magnetic) | `Ring.3mf` with magnet pockets, translucent for RGB or opaque for keys only | [Top-plate and Base-plate-magnetic](docs/sheet-metal.md) |
+| [Magnetic](production/magnetic) | `Ring.3mf` with eight rod bores, translucent for RGB or opaque for keys only | [Top-plate and Base-plate-magnetic](docs/sheet-metal.md) |
 
 Use [keys only](production/board/pcba-keys) or [edge RGB](production/board/pcba-edge) for the BOM, placements and stencil. Both use the same Gerbers and firmware. [Assembly notes](docs/pcba.md).
 
@@ -196,7 +203,7 @@ Look under the display for the ring and targeting reticle. The angled **MSG** mo
 | &nbsp;&nbsp;`board/`, `firmware/` | Shared Gerbers, schematic and UF2 files, plus separate keys-only and edge-lighting assembly packs |
 | &nbsp;&nbsp;`printed/`, `magnetic/` | 3MF files to print |
 | &nbsp;&nbsp;`panels/` | Steel plates: STEP, DXF, order drawing |
-| [`docs/`](docs) | [Assembly](docs/assembly.md), [magnetic edition](docs/magnetic.md), [sheet metal](docs/sheet-metal.md), [firmware](docs/firmware.md), [hardware notes](docs/hardware.md) |
+| [`docs/`](docs) | [Assembly](docs/assembly.md), [magnetic mount](docs/magnetic.md), [sheet metal](docs/sheet-metal.md), [firmware](docs/firmware.md), [hardware notes](docs/hardware.md) |
 | [`pcb/`](pcb) | KiCad 10 project |
 | [`case/`](case) | SolidCraft models and the scripts that build them |
 | [`firmware/`](firmware) | QMK/Vial keyboard, OLED emulator, font and icon tools |

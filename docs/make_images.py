@@ -32,7 +32,7 @@ def path_trace(name, commands, target, yaw, pitch, distance, size=(1600, 1000), 
                  job=dict(method="gpu_path"), exposure_ev=exposure, background=list(background))
     last = (dict(command="render.stage.ground", params=dict(name="shot", margin_fraction=8, reflectance_linear=[.85]*3, set=setup))
             if ground else dict(command="render.settings.set", params=dict(name="shot", set=setup)))
-    script = ROOT / "case/shot.json"      # next to the files the assembly script inserts
+    script = ROOT / f"case/shot-{os.getpid()}.json"      # next to the files the assembly script inserts
     script.write_text(json.dumps(dict(commands=commands + [last])))
     run(CLI, "render", script, "--setup", "shot", "--out", TMP / "shot.png", "--width", size[0], "--height", size[1],
         "--overwrite", "--timeout", 300, cwd=ROOT / "case")
@@ -54,7 +54,7 @@ def snapshot(name, model, size, background, **camera):
 def exploded(name, commands, **camera):
     if not wanted(name):
         return
-    job, model = ROOT / "case/shot.json", TMP / "exploded.sc"      # the script sits next to the files it inserts
+    job, model = ROOT / f"case/shot-{os.getpid()}.json", TMP / "exploded.sc"      # the script sits next to the files it inserts
     job.write_text(json.dumps(dict(commands=commands)))
     run(CLI, "run", job, "--save", model, cwd=ROOT / "case")
     job.unlink()
@@ -113,6 +113,16 @@ path_trace("top-down", glow, [58, 35, 6], -1e-3, 1.5, 290)
 EXPLODED = dict(target=[54, 31, 41], yaw=-.5, pitch=.42, distance=425)
 exploded("glow-exploded", script("Exploded"), **EXPLODED)
 exploded("magnetic-exploded", script("MagneticExploded"), **EXPLODED)
+if wanted("magnetic-rods"):
+    # View from below. Keep the actual bore positions and show each rod before insertion.
+    ring = [dict(command="file.insert_mesh", params=dict(
+        path=str(ROOT / "production/magnetic/Ring.3mf"), name="Ring")), paint("Ring", "#89969e")]
+    rods = [c["params"] for c in magnetic if c["params"].get("body_name", "").startswith("Magnet ")]
+    assert len(rods) == 8
+    for rod in rods:
+        ring.append(dict(command="solid.cylinder", params=dict(rod, base=rod["base"][:2]+[-15])))
+        ring.append(paint(rod["body_name"], "#485364"))
+    exploded("magnetic-rods", ring, target=[52,33,0], yaw=-.28, pitch=-.85, distance=320)
 path_trace("top-print", [dict(command="file.insert_mesh", params=dict(path=str(ROOT / "production/printed/Top.3mf"), name="Top")),
                          paint("Top", "#6d7480")], [52, 33, 2], -.36, .8, 260)
 for name, model in (("bottom", "Assembled"),):

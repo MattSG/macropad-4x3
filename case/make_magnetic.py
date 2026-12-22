@@ -1,6 +1,6 @@
 """Magnetic gasket case: one tall translucent ring between two steel plates, no screws.
 
-Bar magnets in the ring's posts pull the base plate up and the top plate down. The top plate, with the switches and PCB
+Axial rod magnets in the ring's posts pull the base plate up and the top plate down. The top plate, with the switches and PCB
 hanging from it, does not touch the ring: it sits on foam pads and can move 0.5 mm. Same PCB, same heights as the
 screwed case. Writes Magnetic.json (parts and exports) and MagneticAssembled.json / MagneticExploded.json.
 """
@@ -13,7 +13,7 @@ step, box, cylinder, outline, cut, join, export, save, dxf = (m[k] for k in "ste
 (X0, Y0), (X1, Y1) = m["outer"]
 TOP, PLATE, WALL, BASE = m["TOP"], 1.5, m["WALL"], 2.0
 FIT = m["PLATE_IN"]-WALL          # gap round the top plate, so it can move without rubbing
-MAG = (10, 3, 2)                  # N52 bar magnets
+ROD_D, ROD_H, BORE, ROOF = 3.0, 10.0, 3.3, .4
 MAG_TOP = TOP-PLATE-.5            # 0.5 mm below the top plate; this is also the travel stop
 FOAM, FOAM_GAP = 2.0, 1.5         # soft foam, squashed from 2 to 1.5 mm
 FOAM_TOP = TOP-PLATE-FOAM_GAP
@@ -37,7 +37,18 @@ def block(name, side, at, length, near, far, z0, z1, operation="new", target=Non
 
 # how far posts reach in from the outer face, and where the magnet starts (the back has the least room)
 REACH = {"F": 6.4, "B": 4.4, "L": 6.4, "R": 8.0}
-MAG_IN = {"F": 3.0, "B": 1.2, "L": 3.0, "R": 3.1}
+# Rear posts are shallower to clear the PCB. The blind bore opens at the base.
+def post_reach(side, at):
+    if side == "B":
+        return 4.35 if at == 105 else 5.3  # OLED edge at 4.63 mm
+    return REACH[side]
+
+def rod_position(side, at):
+    inset = post_reach(side, at) - 2.2 if side == "B" else 4.1
+    return side_box(side, at, 0, inset, inset)[:2]
+
+ROD_TOP = MAG_TOP - ROOF
+assert ROD_TOP - ROD_H >= BASE + .19
 
 def parts():
     outline("Ring", 0, BASE, TOP)
@@ -45,9 +56,10 @@ def parts():
     outline("Ring inside", WALL, BASE-1, TOP+1)
     cut("Ring", "Ring inside")
     for i, (side, at) in enumerate(magnets, 1):
-        block(f"Magnet post {i}", side, at, 11.6, WALL-.1, REACH[side], BASE, MAG_TOP, "join", "Ring")
-        for end, z in (("top", MAG_TOP-MAG[2]-.1), ("base", BASE-.05)):
-            block(f"Magnet pocket {i} {end}", side, at, MAG[0]+.15, MAG_IN[side], MAG_IN[side]+MAG[1]+.15, z, z+MAG[2]+.15, "cut", "Ring")
+        reach = post_reach(side, at)
+        block(f"Magnet post {i}", side, at, 5.6, WALL-.1, reach, BASE, MAG_TOP, "join", "Ring")
+        x, y = rod_position(side, at)
+        cylinder(f"Rod bore {i}", x, y, BASE-.1, BORE, ROD_TOP-BASE+.1, "cut", "Ring")
     for i, (side, at) in enumerate(pads, 1):
         block(f"Foam post {i}", side, at, 5.4, WALL-.1, REACH[side], BASE, FOAM_TOP, "join", "Ring")
     box("Ring USB-C opening", USB_X-USB_W/2, Y1-WALL-.5, BASE-1, USB_W, WALL+1, USB_TOP-BASE+1, "cut", "Ring")
@@ -84,10 +96,11 @@ if __name__ == "__main__":
         parts()
         up, down = (57, -14) if name == "Exploded" else (0, 0)
         for i, (side, at) in enumerate(magnets, 1):
-            for end, z in (("top", MAG_TOP-MAG[2] + (up and 33)), ("base", BASE + (down and -8))):
-                body = f"Magnet {i} {end}"
-                block(body, side, at, MAG[0], MAG_IN[side]+.07, MAG_IN[side]+MAG[1]+.07, z, z+MAG[2])
-                step("appearance.assign", bodies=[body], color="#d9dce0")
+            x, y = rod_position(side, at)
+            body = f"Magnet {i} rod"
+            step("solid.cylinder", body_name=body, base=[x,y,4 if up else ROD_TOP-ROD_H],
+                 diameter=ROD_D, height=ROD_H)
+            step("appearance.assign", bodies=[body], color="#aab3c0")
         for i, (side, at) in enumerate(pads, 1):
             z = FOAM_TOP + (up and 33)
             block(f"Foam {i}", side, at, 5.2, WALL+FIT+.1, REACH[side]-.1, z, z+FOAM_GAP)

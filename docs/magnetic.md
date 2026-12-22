@@ -1,14 +1,14 @@
 # Magnetic gasket case
 
-![Exploded view: keycaps, steel top plate, switches and board, foam and magnets, ring, steel base plate](images/magnetic-exploded.jpg)
+![Exploded view: keycaps, steel top plate, switches and board, foam, ring, rod magnets, steel base plate](images/magnetic-exploded.jpg)
 
-The silver bars in the exploded view are magnets. The orange tabs are foam pads. Both are shown lifted out of their seats for clarity.
+The eight cylinders below the ring are magnets. The nine orange pads sit above it.
 
 One printed ring stands between two steel plates. Magnets in the ring's posts hold both plates, so there are no screws. The top plate
 carries the switches, screen and board. It does not touch the ring: it rests on nine foam pads and can move 0.5 mm, which softens the
 bottom of each key press and quietens it.
 
-This is the most experimental edition. Magnet pull and foam softness decide how it feels, and only a real build can tune them.
+**Prototype.** Test retention with the finished steel and foam before trusting the magnets to hold the case together.
 
 [UK pricing and order quantities](pricing.md)
 
@@ -19,8 +19,8 @@ This is the most experimental edition. Magnet pull and foam softness decide how 
 | 1 | [`Ring.3mf`](../production/magnetic/Ring.3mf) | Natural or clear for RGB, opaque for keys only. Print posts down. |
 | 1 | `Top-plate`, 1.5 mm steel | [How to order](sheet-metal.md). Must be cold rolled steel: 304 stainless is not magnetic |
 | 1 | `Base-plate-magnetic`, 2 mm steel | Same |
-| 16 | Magnet, 10 x 3 x 2 mm, N52 | Magnetised through the 2 mm thickness |
-| 9 | Foam pad, 5 x 3 x 2 mm | **Soft** foam, such as Poron or EVA foam tape |
+| 8 | Neodymium rod, Ø3 × 10 mm | Axially magnetised, poles on the flat ends |
+| 9 | Foam pads, 2 mm thick | **Soft** foam, such as Poron or EVA foam tape |
 | 2 | Offcut of 1.75 mm printer filament, 5 mm long | Line the ring up with the base |
 | 3 | OLED strips, 25, 12 and 10 mm long, 3 × 2.4 mm | Extra-soft insulating foam, no adhesive |
 | 4 | Rubber feet | |
@@ -29,9 +29,10 @@ This is the most experimental edition. Magnet pull and foam softness decide how 
 
 Solder and test the board first: [assembly guide](assembly.md), steps 1 to 4 and 6. Skip the heat-set inserts.
 
-1. **Magnets.** Glue one into every pocket, eight on top and eight underneath, with superglue or epoxy. They must sit flush or below. Polarity does
-   not matter, because they only ever meet steel. Keep loose magnets apart: they jump together and chip.
-2. **Foam.** Stick a pad on each of the nine lower posts, the ones without a magnet.
+![Ring from underneath with all eight rods aligned for insertion](images/magnetic-rods.jpg)
+
+1. **Magnets.** Print with the large holes facing the bed. Use 0.2 mm layers and check that the two layers closing each bore are intact. Remove first-layer flare. Test one Ø3 × 10 mm rod in a Ø3.3 mm bore. It should slide in without pressure and sit about 0.2 mm below the base. Use a thin film of epoxy on the bore wall, seat the rod against the closed end and wipe off any excess. Repeat for all eight and let the adhesive cure fully. Keep the two small pin holes clear.
+2. **Foam.** Place one pad on each of the nine shorter supports on the top face. Cut five 5 × 3 mm pads and four narrower 5 × 1.4 mm pads for the USB edge. Keep them clear of the board.
 3. **Base.** Push the two filament pins into the holes in the ring and set the base plate on them. Cover the inside of the plate under
    the RP2040 with polyimide tape, leaving the button holes open. Stick the feet underneath.
 4. **Top.** Seat the OLED and three foam strips in the face-down plate as in step 6. Feed J1 and lower the PCB onto the plate. Push in the switches, corners
@@ -42,13 +43,11 @@ Solder and test the board first: [assembly guide](assembly.md), steps 1 to 4 and
 
 **Swapping a switch:** lift the whole top out first. Pulling on a switch lifts the plate, and pushing one in needs a finger behind its socket.
 
-## Could one rod replace each pair of magnets?
+## Retention check
 
-Eight axially magnetised Ø3 × 10 mm rods would halve the part count. The current ring takes rectangular bars. A rod version needs new bores and a way to control insertion depth. A 10 mm rod in a 10.6 mm post leaves 0.6 mm to distribute between the ends. Any recess at the top adds to the 0.5 mm gap at rest.
+Each 10.6 mm post has a 10.2 mm blind bore and a 0.4 mm roof. At nominal dimensions the steel sits 0.9 mm above the magnet at rest and 0.4 mm above it at full stroke, before allowing for coating. The rear-right post is narrower to clear the OLED. Its rod overlaps less steel than the others.
 
-The rear posts are the limiting case. They extend 4.4 mm in from the outer edge, and the steel top starts 2.8 mm in. A centred 3 mm rod puts only about 1.8 mm² of its face under the steel, compared with about 14.7 mm² for the current bar. Those are overlap areas, not pull-force ratings. The [steel thickness and gap](https://www.kjmagnetics.com/magnet-vs-steel-thickness-calculator.asp) matter too.
-
-Before changing the ring, test a rear post with the coated plates and foam. Check whether it holds the base when lifted, keeps the top seated against the foam and still allows the full 0.5 mm stroke.
+Over a padded surface, check that the base stays attached, the top seats evenly against the foam and the plate returns after a 0.5 mm press. Check the display corner separately. A flush-contact magnet rating cannot predict this fit. Stop if a rod moves or either plate lifts. Keep loose magnets away from children and pets.
 
 ## Tuning
 
