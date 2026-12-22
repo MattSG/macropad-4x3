@@ -48,7 +48,7 @@ def script(name):
     for c in commands:      # the path tracer only takes opaque colours: show the band as milky plastic
         if c["command"] == "appearance.assign" and c["params"].pop("opacity", 1) < 1:
             c["params"]["color"] = "#e4eef4"
-    return [c for c in commands if not c["command"].startswith("file.export")]
+    return [c for c in commands if not c["command"].startswith(("file.export", "inspect."))]
 
 
 def paint(body, color):
@@ -72,6 +72,9 @@ for name, model in (("bottom", "Assembled"), ("steel-underside", "SteelBase")):
             "overlay", "-frames:v", 1, "-q:v", 3, OUT / f"{name}.jpg")
 path_trace("top-print", [dict(command="file.insert_mesh", params=dict(path=str(ROOT / "production/Top.3mf"), name="Top")), paint("Top", "#6d7480")],
            [52, 33, 2], -.36, .8, 260)
+
+path_trace("magnetic", script("MagneticAssembled"), [54, 32, 6], -.36, .8, 285)
+path_trace("magnetic-exploded", script("MagneticExploded"), [54, 31, 41], -.5, .42, 425, (1400, 1200), ground=False)
 
 # Lit edge band: the assembled case in a dark room, plus a mask of the band that is tinted and blurred over it.
 if wanted("glow"):
