@@ -2,6 +2,8 @@
 
 ![Exploded view: keycaps, steel top plate, switches and board, foam and magnets, ring, steel base plate](images/magnetic-exploded.jpg)
 
+The silver bars in the exploded view are magnets. The orange tabs are foam pads. Both are shown lifted out of their seats for clarity.
+
 One translucent ring stands between two steel plates. Magnets in the ring's posts hold both plates, so there are no screws. The top plate
 carries the switches, screen and board. It does not touch the ring: it rests on nine foam pads and can move 0.5 mm, which softens the
 bottom of each key press and quietens it.

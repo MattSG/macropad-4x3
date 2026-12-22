@@ -9,6 +9,10 @@ A 12-key RGB macropad with a screen that tells you what every key does, and a bi
 | Easiest and cheapest | 5.5 mm light band | 12.6 mm of light, soft typing feel |
 | Metal base and top optional | Metal base and top optional | Metal base and top included |
 
+> **Rev 5 is an unbuilt prototype.** The images are CAD renders with simulated lighting. Use the matching PCB, case and firmware. The direct RP2040 needs controlled reflow. [Controller checks](docs/rev5.md) · [Previous module build](https://github.com/MattSG/macropad-4x3/tree/5f18163)
+
+[Controls](#use-it) · [Build guide](#build-it) · [Parts](#parts) · [Order and print](#order-and-print) · [Source files](#repo-layout)
+
 - **12 hot-swap keys** (Kailh sockets, 3-pin or 5-pin MX switches) with per-key RGB
 - **1.54" OLED** with a live key legend for the active layer, plus a settings menu
 - **24 mm knob**: turn, tap and hold are all configurable
@@ -16,12 +20,54 @@ A 12-key RGB macropad with a screen that tells you what every key does, and a bi
 - **Vial firmware**: remap keys, knob and macros from the browser, no compiling
 - **USB-C** on the back edge, RP2040 inside
 
-> **Rev 5 prototype. Use its matching PCB, case and firmware.** The bare RP2040 needs reflow. [Controller and sourcing checks](docs/rev5.md) · [Previous module build](https://github.com/MattSG/macropad-4x3/tree/5f18163) · [Power limits](docs/power.md) · [PCBA and stencils](docs/pcba.md)
+## Use it
 
-> **Status: not built yet.** Board rev 5 passes KiCad checks and both firmware builds compile, but nobody has assembled one. The pictures are renders, not photos, and the glow is a mock-up. Expect to
-> adjust something on the first build, and order the minimum board quantity. Edition 3 is the most experimental.
+Out of the box (Windows shortcuts):
 
-[Parts](#parts) · [Order and print](#order-and-print) · [Build it](#build-it) · [Use it](#use-it) · [Repo layout](#repo-layout)
+| | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- |
+| **Row 1** | Undo | Redo | Copy | Paste |
+| **Row 2** | Snip | Task view | Desktop | Lock |
+| **Row 3** | Previous | Play/pause | Next | Mic mute |
+
+**Knob:** turn for volume, tap to mute, hold for the FN layer, hold about 0.7 s and release for the settings menu.
+
+<img src="docs/images/oled-demo.gif" align="right" height="360" alt="The OLED in the emulator">
+
+While the knob is held (FN):
+
+| | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- |
+| **Row 1** | Files | Calculator | Task manager | MACRO layer on/off |
+| **Row 2** | Record 1 | Play 1 | Record 2 | Play 2 |
+| **Row 3** | Menu | Lights on/off | Clipboard | Bootloader |
+
+The screen always lists the keys of the layer you are on, so there is nothing to memorise.
+The MACRO layer sends F13–F24, for binding in OBS, Discord, AutoHotkey and so on.
+
+**Edge lights** have their own cards in the settings menu: off, match the keys, solid, breathe or spin, plus hue and level.
+
+**Change anything:** open [vial.rocks](https://vial.rocks) in Chrome or Edge with the pad plugged in. If it asks to
+unlock, hold the top-left key and the knob. More in [docs/firmware.md](docs/firmware.md).
+
+<br clear="right">
+
+## Build it
+
+| Glow · screw mount | Magnetic · gasket mount |
+| --- | --- |
+| ![Glow edition, exploded](docs/images/glow-exploded.jpg) | ![Magnetic edition, exploded](docs/images/magnetic-exploded.jpg) |
+| Four screws and heat-set inserts clamp the printed parts together. | The **16 silver bars** are magnets, eight per face. The **nine orange pads** support the top plate. |
+
+The exploded views separate the parts to show where they fit. In the magnetic case, the bars sit in pockets in the translucent ring and the pads sit on its shorter posts.
+
+1. Choose an edition above. Check the [parts list](#parts) and [order the matching files](#order-and-print).
+2. Follow the [assembly guide](docs/assembly.md) through board inspection, [first power](docs/power.md#first-board-test) and [flashing](docs/firmware.md#flash).
+3. Fit the display and encoder. Continue with the [screw-mounted case](docs/assembly.md#7-join-the-board-and-the-top) or the [magnetic case](docs/magnetic.md).
+
+| Switch side | Controller side |
+| --- | --- |
+| ![Populated board with MX switches and encoder](docs/images/pcb-top.jpg) | ![Board, underside with sockets and RP2040](docs/images/pcb-bottom.jpg) |
 
 ## Parts
 
@@ -91,6 +137,11 @@ strippers, multimeter. Use the matching stencil and controlled reflow for the co
 | [2. Glow](production/edition-2-glow) | `Base.3mf`, `Top.3mf`, and `Band.3mf` in **natural or clear** PETG or PLA | – |
 | [3. Magnetic](production/edition-3-magnetic) | `Ring.3mf` in **natural or clear** PETG or PLA | [`Top-plate`](production/panels) and [`Base-plate-magnetic`](production/panels) |
 
+Use the [Standard assembly pack](production/board/pcba-standard) for edition 1 and the [edge lighting pack](production/board/pcba-edge) for editions 2 and 3. Check [placement and stencil instructions](docs/pcba.md) before uploading.
+
+<details>
+<summary>Optional steel and FR4 panels for Standard and Glow</summary>
+
 ### Metal panels for editions 1 and 2
 
 Swap the printed floor, the printed face, or both. Print the `...-for-metal-plate.3mf` file in place of the normal part.
@@ -105,57 +156,14 @@ Swap the printed floor, the printed face, or both. Print the `...-for-metal-plat
 
 Order settings for JLCPCB's sheet metal service, countersinks, threads and fitting: **[docs/sheet-metal.md](docs/sheet-metal.md)**.
 
-## Build it
-
-| | |
-| --- | --- |
-| ![Glow edition, exploded](docs/images/glow-exploded.jpg) | ![Magnetic edition, exploded](docs/images/magnetic-exploded.jpg) |
-
-1. Solder and test the board, then close the case: **[docs/assembly.md](docs/assembly.md)**. This covers editions 1 and 2 from start to end.
-2. For edition 3, follow the same guide up to the case, then **[docs/magnetic.md](docs/magnetic.md)**.
-
-| | |
-| --- | --- |
-| ![Populated board with MX switches and encoder](docs/images/pcb-top.jpg) | ![Board, underside with sockets and RP2040](docs/images/pcb-bottom.jpg) |
-
-## Use it
-
-Out of the box (Windows shortcuts):
-
-| | 1 | 2 | 3 | 4 |
-| --- | --- | --- | --- | --- |
-| **Row 1** | Undo | Redo | Copy | Paste |
-| **Row 2** | Snip | Task view | Desktop | Lock |
-| **Row 3** | Previous | Play/pause | Next | Mic mute |
-
-**Knob:** turn for volume, tap to mute, hold for the FN layer, hold about 0.7 s and release for the settings menu.
-
-<img src="docs/images/oled-demo.gif" align="right" height="360" alt="The OLED in the emulator">
-
-While the knob is held (FN):
-
-| | 1 | 2 | 3 | 4 |
-| --- | --- | --- | --- | --- |
-| **Row 1** | Files | Calculator | Task manager | MACRO layer on/off |
-| **Row 2** | Record 1 | Play 1 | Record 2 | Play 2 |
-| **Row 3** | Menu | Lights on/off | Clipboard | Bootloader |
-
-The screen always lists the keys of the layer you are on, so there is nothing to memorise.
-The MACRO layer sends F13–F24, for binding in OBS, Discord, AutoHotkey and so on.
-
-**Edge lights** have their own cards in the settings menu: off, match the keys, solid, breathe or spin, plus hue and level.
-
-**Change anything:** open [vial.rocks](https://vial.rocks) in Chrome or Edge with the pad plugged in. If it asks to
-unlock, hold the top-left key and the knob. More in [docs/firmware.md](docs/firmware.md).
-
-<br clear="right">
+</details>
 
 ## Repo layout
 
 | Folder | Contents |
 | --- | --- |
 | [`production/`](production) | Everything to order, print and flash |
-| &nbsp;&nbsp;`board/`, `firmware/` | Gerbers, BOM, schematic PDF; UF2 files. Same for every edition |
+| &nbsp;&nbsp;`board/`, `firmware/` | Shared Gerbers, schematic and UF2 files, plus separate Standard and edge-lighting assembly packs |
 | &nbsp;&nbsp;`edition-1-standard/`, `edition-2-glow/`, `edition-3-magnetic/` | 3MF files to print |
 | &nbsp;&nbsp;`panels/` | Metal and circuit-board plates: STEP, DXF, order drawing |
 | [`docs/`](docs) | [Assembly](docs/assembly.md), [magnetic edition](docs/magnetic.md), [sheet metal](docs/sheet-metal.md), [firmware](docs/firmware.md), [hardware notes](docs/hardware.md) |
