@@ -25,7 +25,7 @@
 
 ## Layers
 
-The [project rules](../pcb/Macropad.kicad_pro) enforce 0.40 mm copper-to-edge clearance and 0.15 mm minimum connection width. Default routing clearance is 0.20 mm with a 0.15 mm global floor for dense footprints. The [custom rules](../pcb/Macropad.kicad_dru) cover annular rings, drilled holes, the fused trunk, LED feeds and USB width and vias.
+The [project rules](../pcb/Macropad.kicad_pro) enforce 0.40 mm copper-to-edge clearance and 0.15 mm minimum connection width. Default routing clearance is 0.20 mm with a 0.15 mm global floor for dense footprints. The [custom rules](../pcb/Macropad.kicad_dru) cover annular rings, drilled holes, the fused trunk, LED feeds and USB width and vias. KiCad does not apply pad-to-via rules within one net, so [`check_geometry.py`](../pcb/check_geometry.py) checks that no via drill enters a solder pad.
 
 | 1: signals + ground fill | 2: LED power, 1.1 V and local ground |
 | --- | --- |
@@ -44,14 +44,15 @@ USB data stays on B.Cu at 0.18 mm width without vias. The geometry check follows
 | Track to routed edge | 0.451 mm |
 | Via copper to edge | 0.420 mm |
 | Pad to edge | 0.600 mm |
+| Via drill to solder pad, excluding the U1 ground pad | 0.130 mm |
 | Different component pads on one side, C53 to J2 | 0.420 mm |
 | Including a hand-fitted socket, encoder or harness pad, J1 to Y1 | 0.760 mm |
 
-Reflow C53 with USB-C and inspect the gap before fitting the harness. J1 ground now has thermal relief. U1 retains its direct ground connection. Pad spacing excludes component overhangs and iron-tip access.
+Reflow C53 with USB-C and inspect the gap before fitting the harness. J1 ground now has thermal relief. U1 retains its direct ground connection. Seven 0.30 mm vias tie its centre pad to the ground plane. They sit in the channels between the four paste windows and are open on the pad side. The 1.1 V plane they pass through keeps its 0.55 mm minimum width. Pad spacing excludes component overhangs and iron-tip access.
 
 ### Current paths
 
-Specify 35 µm finished outer copper. The two USB-C VBUS escapes are 0.34 mm wide. After they join, the path to F1 is 0.60 mm on top and 0.56 mm below. F1 to U3 is 0.52 mm. U3 feeds the switched plane through 0.60 mm copper. The 0.15 mm VBUS traces serve the regulator and protection taps. They do not carry the LED load.
+Specify 35 µm finished outer copper. The two USB-C VBUS escapes are 0.34 mm wide. After they join, the path to F1 is 0.60 mm on top and 0.56 mm below. F1 to U3 is 0.52 mm. U3 feeds the switched plane through 0.60 mm copper and three vias. The 0.15 mm VBUS traces serve the regulator and protection taps. They do not carry the LED load.
 
 At 1.5 A the 0.52 mm trunk gives about 10 °C rise using the external-trace [IPC-2221 approximation in TI’s layout guide](https://www.ti.com/lit/an/snva766/snva766.pdf). At 0.8 A per contact the 0.34 mm escapes give about 5 °C. Unequal sharing matters. One escape carrying 1.5 A gives about 21 °C under the same model. A 1.6 mm through via with 0.30 mm bore and assumed 20 µm barrel plating gives about 1.46 mΩ or 2.2 mV at 1.5 A. Verify plating, actual sharing, fuse and switch temperature and far-end voltage under load. These estimates exclude connector resistance, thermal coupling and enclosure heating. [Bench procedure](power.md#first-board-test).
 

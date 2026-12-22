@@ -6,7 +6,7 @@ Use the [assembly BOMs](pcba.md) and [full parts list](../production/board/Macro
 
 | Parts | What to verify before ordering |
 | --- | --- |
-| [U1 RP2040](https://jlcpcb.com/partdetail/C2040) | QFN-56, 7 mm, 0.4 mm pitch. Exposed pad 57 and TESTEN 19 go to ground. IOVDD, ADC_AVDD, USB_VDD and VREG_VIN use 3.3 V. VREG_VOUT 45 supplies DVDD 23 and 50. C36–44 are 100 nF, C45–46 are 1 µF. Inspect the centre pad by X-ray. |
+| [U1 RP2040](https://jlcpcb.com/partdetail/C2040) | QFN-56, 7 mm, 0.4 mm pitch. Exposed pad 57 and TESTEN 19 go to ground. IOVDD, ADC_AVDD, USB_VDD and VREG_VIN use 3.3 V. VREG_VOUT 45 supplies DVDD 23 and 50. C36–44 are 100 nF, C45–46 are 1 µF. Seven vias connect the centre pad to ground. Inspect the pad by X-ray. |
 | [U4 W25Q16JVSSIQ](https://jlcpcb.com/partdetail/C131025) | 2 MiB, 3.3 V, 208 mil SOIC-8. CS, IO1, IO2, ground, IO0, CLK, IO3, VCC in pin order. C47 bypass, R10 pull-up, S1 through R9 for BOOTSEL. S2 resets RUN with R11 and C54. TP1/2/3 are SWCLK, SWDIO and ground. |
 | [Y1 Abracon ABM8-272-T3](https://abracon.com/datasheets/ABM8-272-T3.pdf) | 12 MHz, 10 pF load, 3225. R8 is 1 kΩ. C48/C49 are 15 pF each, assuming 2.5 pF stray. Check frequency and oscillator startup across voltage and temperature. |
 | [U5 AP2112K-3.3](https://www.diodes.com/datasheet/download/AP2112.pdf) | SOT-23-5. IN and EN on VBUS, 2 ground, 4 open, 5 output. C50 and C51 1 µF. Check effective capacitance under bias and regulator temperature with OLED lit. |

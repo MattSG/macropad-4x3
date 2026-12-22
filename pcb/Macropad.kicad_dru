@@ -22,10 +22,6 @@
  (condition "A.Pad_Type == 'Through-hole'")
  (constraint annular_width (min 0.15mm) (opt 0.20mm)))
 
-(rule "No drilled vias in component pads"
- (condition "A.Type == 'Via' && B.Type == 'Pad'")
- (constraint physical_hole_clearance (min 0.10mm)))
-
 (rule "Fused lighting trunk"
  (condition "A.NetName == '/FUSED'")
  (constraint track_width (min 0.52mm)))
