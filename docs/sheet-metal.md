@@ -4,8 +4,8 @@ Only the magnetic mount needs metal. Order one of each from [production/panels](
 
 | Part | Size | Features |
 | --- | --- | --- |
-| Top-plate | 118.9 × 76.5 × 1.5 mm | Switches, lights, display, knob and six O-ring tabs |
-| Base-plate-magnetic | 124.5 × 82.1 × 2 mm | Two button holes, two alignment holes and a 13 × 15.5 mm USB notch |
+| Top-plate | 121.90 × 85.86 × 1.5 mm | Switches, lights, display, knob and six O-ring tabs |
+| Base-plate-magnetic | 127.50 × 91.46 × 2 mm | Two button holes, two alignment holes and a 13 × 18 mm USB notch |
 
 Use the slotted top with the matching six-seat ring. Each 8.4 mm tab has two 2.6 × 3.6 mm edge slots with R0.5 roots. Request smooth deburred edges before coating. Check for sharp corners and coating build-up before fitting silicone.
 

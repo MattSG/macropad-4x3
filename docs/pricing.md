@@ -4,7 +4,7 @@
 
 ## Steel plate pricing
 
-The previous $9.66 JLCCNC estimate was for the shorter case without O-ring slots. The 4 mm rod design extends both plates by 2.5 mm. Get a fresh [sheet metal quote](https://jlccnc.com/sheet-metal-quote) with one [top](../production/panels/Top-plate.step) and one [base](../production/panels/Base-plate-magnetic.step). Check the [dimensions and finish](sheet-metal.md) before ordering.
+The previous $9.66 JLCCNC estimate was for the shorter case without O-ring slots. The current plates share the revised dial-centred outline. Get a fresh [sheet metal quote](https://jlccnc.com/sheet-metal-quote) with one [top](../production/panels/Top-plate.step) and one [base](../production/panels/Base-plate-magnetic.step). Check the [dimensions and finish](sheet-metal.md) before ordering.
 
 ## Shopping list
 

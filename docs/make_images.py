@@ -28,7 +28,10 @@ def wanted(name):
 def path_trace(name, commands, target, yaw, pitch, distance, size=(1600, 1000), ground=True, background=(255, 255, 255), exposure=.45, png=None):
     if not png and not wanted(name):
         return
-    setup = dict(camera=dict(target=target, yaw=yaw, pitch=pitch, distance=distance, fov=.42),
+    # A long lens keeps raised keycaps and dial registered to their plate openings.
+    overhead = name == "top-down"
+    setup = dict(camera=dict(target=target, yaw=yaw, pitch=pitch,
+                             distance=distance*4 if overhead else distance, fov=.1065 if overhead else .42),
                  job=dict(method="gpu_path"), exposure_ev=exposure, background=list(background))
     last = (dict(command="render.stage.ground", params=dict(name="shot", margin_fraction=8, reflectance_linear=[.85]*3, set=setup))
             if ground else dict(command="render.settings.set", params=dict(name="shot", set=setup)))
@@ -100,7 +103,7 @@ def move(body, z):
     return dict(command="solid.move", params=dict(bodies=[body], translate=[0, 0, z]))
 
 
-HERO = ([54, 32, 6], -.36, .75, 275)
+HERO = ([54, 32, 6], -.36, .75, 296)
 glow, magnetic = script("Assembled"), script("MagneticAssembled")
 opaque = [c for c in script("Opaque") if c["command"] != "file.export"]
 opaque += glow[next(i for i,c in enumerate(glow) if c["command"] == "file.insert_step"):]
@@ -109,7 +112,7 @@ lit("glow", glow, "Band", HERO)
 lit("magnetic", magnetic, "Ring", HERO)
 path_trace("glow-off", glow, *HERO)
 path_trace("magnetic-off", magnetic, *HERO)
-path_trace("top-down", glow, [58, 35, 6], -1e-3, 1.5, 290)
+path_trace("top-down", glow, [52.10, 31.87, 6], -1e-3, 1.5707, 318)
 EXPLODED = dict(target=[54, 31, 41], yaw=-.5, pitch=.42, distance=425)
 exploded("glow-exploded", script("Exploded"), **EXPLODED)
 exploded("magnetic-exploded", script("MagneticExploded"), **EXPLODED)
@@ -120,13 +123,13 @@ if wanted("plate-foam") or wanted("plate-rings"):
     stop = next(i for i,c in enumerate(magnetic) if c["command"] == "file.insert_step")
     plate += magnetic[start:stop]
     plate.append(paint("Top plate", "#626b76"))
-    exploded("plate-rings",plate,target=[52,34,14],yaw=-.14,pitch=1.14,distance=318)
+    exploded("plate-rings",plate,target=[52,34,14],yaw=-.14,pitch=1.14,distance=348)
     for i in range(3):
         strip = f"Optional strip {i+1}"
         plate += [dict(command="solid.box", params=dict(body_name=strip,
                   corner=[16.985+19.05*i-1.25,7,10.1], length=2.5,width=50,height=3)),
                   paint(strip, "#3faaa0")]
-    exploded("plate-foam",plate,target=[52,34,13],yaw=-.14,pitch=-1.05,distance=318)
+    exploded("plate-foam",plate,target=[52,34,13],yaw=-.14,pitch=-1.05,distance=348)
 if wanted("magnetic-rods"):
     # View from below. Keep the actual bore positions and show each rod before insertion.
     ring = [dict(command="file.insert_mesh", params=dict(
@@ -138,10 +141,10 @@ if wanted("magnetic-rods"):
         ring.append(paint(rod["body_name"], "#485364"))
     exploded("magnetic-rods", ring, target=[52,33,0], yaw=-.28, pitch=-.85, distance=320)
 path_trace("top-print", [dict(command="file.insert_mesh", params=dict(path=str(ROOT / "production/printed/Top.3mf"), name="Top")),
-                         paint("Top", "#6d7480")], [52, 33, 2], -.36, .8, 260)
+                         paint("Top", "#6d7480")], [52, 33, 2], -.36, .8, 295)
 for name, model in (("bottom", "Assembled"),):
     if wanted(name):
-        snapshot(name, ROOT / f"case/{model}.sc", (1600, 1000), "0xdddddd", target=[52, 33, 6], yaw=-.36, pitch=-.95, distance=285)
+        snapshot(name, ROOT / f"case/{model}.sc", (1600, 1000), "0xdddddd", target=[52, 33, 6], yaw=-.36, pitch=-.95, distance=310)
 
 # Board renders at each assembly stage: hide the 3D models that are not fitted yet.
 STAGE = r"""

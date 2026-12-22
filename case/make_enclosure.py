@@ -33,26 +33,28 @@ TOP = 14.6          # overall height
 PLATE = 1.5         # MX plate thickness
 FLOOR = 2.0
 WALL = 2.5
-outer = ((-10.5,-7.0), (114.0,72.6))
-R, KNOB_R = 4.0, 17.0   # knob corner concentric-ish with the 24 mm knob at (92, 10)
+R = 4.0
 knob = (92.0, 10.0)
 glass = (92.0, 25.0+42.34/2, 27.52, 42.34)   # 1.54" SSD1309 glass 27.22 x 42.04 + 0.15 per side
 # The right pair bypasses the PCB and bears directly on the insert bosses.
-PRINT_EXTRA = 6.5
-OUTBOARD = [(114.5,20),(114.5,56)]
+# The rear edge clears the 6 mm boss behind the OLED. Mirror it about
+# the key field and centre the corner arc on the encoder shaft.
+KEY_X, KEY_Y, PITCH = 7.46, 50.92, 19.05
+rear = 77.6
+front = round(2*(KEY_Y-PITCH)-rear, 2)
+KNOB_R = round(knob[1]-front, 2)
+right = knob[0]+KNOB_R
+side_gap = right-(glass[0]+glass[2]/2)
+outer = ((round(KEY_X-9-side_gap,2),front),(right,rear))
+assert glass[0] == knob[0]
+PINS = [(-7.36,56),(94,front+4.3)]
+OUTBOARD = [(85,-6.7),(101,71.5)]
 mounts = [(2.5,64.5),(56,64),(3,3),(69.5,3)] + OUTBOARD
 
-MAG_EXTRA = 2.5  # USB-side extension for 4 mm magnet posts
-
-def outline(name, inset, z, top, extra=0):
+def outline(name, inset, z, top):
     """The case outline moved in by `inset`, from z to top."""
     (x, y), (right, back) = outer
-    rounded(name, (x+inset, y+inset), (right-inset, back+extra-inset), z, top-z, max(R-inset, .4), KNOB_R-inset)
-
-def printed_outline(name, inset, z, top):
-    (x,y),(right,back) = outer
-    rounded(name,(x+inset,y+inset),(right+PRINT_EXTRA-inset,back-inset),
-            z,top-z,max(R-inset,.4),KNOB_R-inset)
+    rounded(name, (x+inset, y+inset), (right-inset, back-inset), z, top-z, max(R-inset, .4), KNOB_R-inset)
 
 def cut(target, tool):
     step("solid.combine", target=target, tools=[tool], operation="cut")
@@ -60,17 +62,17 @@ def cut(target, tool):
 def join(target, tool):
     step("solid.combine", target=target, tools=[tool], operation="join")
 
-# USB-C on the back edge. The socket sits 4.4 mm inside the wall, so the opening takes the cable's plastic grip
+# USB-C on the back edge. The socket sits 9.4 mm inside the wall, so the opening takes the cable's plastic grip
 # (12.35 x 6.5 at most by the USB-C spec), centred on the socket at z 6.35.
 USB_X, USB_Z, USB_W, USB_H = 82.4, 6.35, 13.0, 7.2
 back = outer[1][1]
 # Pin holes under the S1 BOOT and S2 RESET buttons on B.Cu.
 buttons = [("Button 1",(74.0,64.0)),("Button 2",(74.3,49.45))]
 STEEL_KEY = 14.1        # switch openings in the steel top plate: powder coat takes them back to about 14.0
-feet = [(-5.5,-2),(-5.5,67.5),(108.5,67.5),(96,-1)]
+feet = [(-6,-8),(-6,72),(110,72),(96,-7)]
 
 def base(name):
-    printed_outline(name, 0, 0, FLOOR)
+    outline(name, 0, 0, FLOOR)
     step("solid.chamfer", body=name, distance=1.2, edges=[[40,outer[0][1],0]])
     for i,(x,y) in enumerate(mounts,1):
         height = PCB_TOP+.05 if (x,y) in OUTBOARD else 8
@@ -86,19 +88,19 @@ def base(name):
 
 def band(split=True):
     # Rigid perimeter seats between edge LEDs.
-    printed_outline("Band", 0, FLOOR, TOP)
+    outline("Band", 0, FLOOR, TOP)
     step("solid.fillet", body="Band", radius=.8, edges=[[40,outer[0][1],TOP]])
-    printed_outline("Band inside", WALL, FLOOR-1, TOP+1)
+    outline("Band inside", WALL, FLOOR-1, TOP+1)
     cut("Band", "Band inside")
     x0,y0 = outer[0]
     x1,y1 = outer[1]
     seats = [(x-2.7,y0+WALL-.1,5.4,4) for x in (20.2,53.2,94)]
     seats += [(x-2.7,y1-4.4,5.4,2) for x in (22.5,38.5,69,94)]
     seats += [(x0+WALL-.1,y-2.7,4,5.4) for y in (16.3,56)]
-    seats.append((x1+PRINT_EXTRA-8,10.8,5.6,5.4))
+    seats.append((x1-8,10.8,5.6,5.4))
     for i,(x,y,w,d) in enumerate(seats,1):
         box(f"Plate seat {i}",x,y,FLOOR,w,d,TOP-PLATE-FLOOR,"join","Band")
-    for i,(x,y) in enumerate([(-6,56),(94,-2.7)] if split else [],1):
+    for i,(x,y) in enumerate(PINS if split else [],1):
         cylinder(f"Locator {i}",x,y,FLOOR-.1,2,1.8,"join","Base")
         cylinder(f"Locator socket {i}",x,y,FLOOR-.1,2.5,2.2,"cut","Band")
     box("USB-C opening", USB_X-USB_W/2, back-WALL-.5, FLOOR-1, USB_W, WALL+1, USB_Z+USB_H/2-FLOOR+1, "cut", "Band")
@@ -111,7 +113,7 @@ def plate_openings(target, key=14.0):
     z, h = TOP-PLATE-.1, PLATE+.2
     for row in range(3):
         for col in range(4):
-            x, y = 7.46+col*19.05, 50.92-row*19.05
+            x, y = KEY_X+col*PITCH, KEY_Y-row*PITCH
             i = row*4+col+1
             box(f"{target} MX opening {i}", x-key/2, y-key/2, z, key, key, h, "cut", target)
             box(f"{target} RGB aperture {i}", x-1.75, y+8.23, z, 3.5, 1.5, h, "cut", target)
@@ -125,16 +127,16 @@ PCB_TOP, INSERT_HOLE, HOLE_TOP = 9.6, 3.2, 13.2
 def bosses(name):
     for i,(x,y) in enumerate(mounts,1):
         cylinder(f"{name} insert boss {i}", x, y, PCB_TOP+.05, 6, TOP-PLATE-PCB_TOP-.05+.1, "join", name)
-        if y < 10:
+        if 0 < y < 10:
             box(f"{name} boss flat {i}", x-3.1, 5.35, PCB_TOP, 6.2, 1, TOP-PLATE-PCB_TOP, "cut", name)
         cylinder(f"{name} insert hole {i}", x, y, PCB_TOP, INSERT_HOLE, HOLE_TOP-PCB_TOP, "cut", name)
     plate_openings(name)
 
 def base_plate(name):
-    outline(name, 0, 0, FLOOR, MAG_EXTRA)
+    outline(name, 0, 0, FLOOR)
     # The USB shell can descend below the top of the steel at full gasket travel.
-    depth = 13.0 + MAG_EXTRA
-    box(f"{name} USB-C notch", USB_X-USB_W/2, back+MAG_EXTRA-depth, -1, USB_W, depth+1, FLOOR+2, "cut", name)
+    depth = back - 59.6
+    box(f"{name} USB-C notch", USB_X-USB_W/2, back-depth, -1, USB_W, depth+1, FLOOR+2, "cut", name)
     for label,(x,y) in buttons:
         cylinder(f"{name} {label} hole", x, y, -1, 2.5, FLOOR+2, "cut", name)
 
@@ -143,10 +145,10 @@ TABS = [("F",20.2),("F",53.2),("F",85),("B",22.5),("B",69),("B",94)]
 TAB, SLOT, DEPTH, ROOT_R = 8.4, 2.6, 3.6, .5
 
 def top_plate(name):
-    outline(name, PLATE_IN, TOP-PLATE, TOP, MAG_EXTRA)
+    outline(name, PLATE_IN, TOP-PLATE, TOP)
     plate_openings(name, STEEL_KEY)
     for i,(side,at) in enumerate(TABS,1):
-        edge = outer[0][1]+PLATE_IN if side=="F" else back+MAG_EXTRA-PLATE_IN
+        edge = outer[0][1]+PLATE_IN if side=="F" else back-PLATE_IN
         root = edge + (DEPTH if side=="F" else -DEPTH)
         for sign in (-1,1):
             x = at + sign*(TAB+SLOT)/2
@@ -181,7 +183,7 @@ def printed(split):
     band(split)
     if not split:
         join("Base", "Band")
-    printed_outline("Top", PLATE_IN, TOP-PLATE, TOP)
+    outline("Top", PLATE_IN, TOP-PLATE, TOP)
     bosses("Top")
     colour("Base", BLACK)
     if split:

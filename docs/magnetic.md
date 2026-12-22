@@ -12,7 +12,7 @@ This uses the switch-plate ring size from [RGBKB R-Mount](https://www.rgbkb.net/
 
 [UK pricing and order quantities](pricing.md)
 
-**Plate compatibility.** The USB edge extends 2.5 mm farther back to clear the display and place the rear magnets under more steel. Use the slotted 118.9 × 76.5 mm top and 124.5 × 82.1 mm base with this ring. Pair the slotted top with the six-seat frame. The previous nine-pad frame is incompatible.
+**Plate compatibility.** Use the slotted 121.90 × 85.86 mm top and 127.50 × 91.46 mm base with this ring. Pair the slotted top with the six-seat frame. The previous nine-pad frame is incompatible.
 
 ## Parts
 
@@ -39,7 +39,7 @@ Solder and test the board first: [assembly guide](assembly.md), steps 1 to 4 and
    the RP2040 with polyimide tape, leaving the button holes open. Stick the feet underneath.
 4. **Top.** Seat the OLED and three foam strips in the face-down plate as in step 6. Fit the [optional plate foam](assembly.md#optional-plate-foam) now if desired. Feed J1 and lower the PCB onto the plate. Push in the switches, corners
    first, supporting each socket from below. Solder the J1 wires.
-5. **Close.** Use the Rev 5 magnetic base with its 13 mm wide, 15.5 mm deep USB notch. Check cable clearance through the full stroke. Put the USB-C end in first, then lower each loop into its channel between the guide lips. It should sit level with the ring, with an even gap all round.
+5. **Close.** Use the Rev 5 magnetic base with its 13 mm wide, 18 mm deep USB notch. Check cable clearance through the full stroke. Put the USB-C end in first, then lower each loop into its channel between the guide lips. It should sit level with the ring, with an even gap all round.
 
 **Open it** with a fingernail in the notch inside the left edge. Unplug the cable first, because the USB socket moves with the plate.
 
@@ -47,7 +47,7 @@ Solder and test the board first: [assembly guide](assembly.md), steps 1 to 4 and
 
 ## Retention check
 
-The rod sits 0.7 mm below the top plate at rest and 0.2 mm below it at full stroke. The base gap is 0.4 mm. Add coating thickness to each magnetic gap. Moving the rear edge puts about 78% of each rear rod face under the top plate, up from about 23% at the display corner. These are projected areas, not pull ratings.
+The rod sits 0.7 mm below the top plate at rest and 0.2 mm below it at full stroke. The base gap is 0.4 mm. Add coating thickness to each magnetic gap. About 78% of each rear rod face projects under the top plate. These are projected areas, not pull ratings.
 
 The nominal space beneath each tab is 1.7 mm at rest and 1.2 mm at the hard stop. The CAD model checks clearance with the rings at rest, the keycaps down 4 mm and the knob down 0.8 mm. A separate check moves the frame and base 0.5 mm relative to the electronics. Neither check predicts silicone compression, magnet force or usable travel.
 

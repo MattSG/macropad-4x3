@@ -5,7 +5,7 @@ from pathlib import Path
 m = runpy.run_path("make_enclosure.py")
 mag = runpy.run_path("make_magnetic.py")
 (x0, y0), (x1, y1) = m["outer"]
-y1 += m["MAG_EXTRA"]
+
 ARROWS = 'marker-start="url(#a)" marker-end="url(#a)"'
 
 COMMON = ["EDGES: deburr and break all sharp edges, 0.2 to 0.4 mm.",
@@ -19,7 +19,7 @@ def sheet(name, title, t, inset, below, holes, windows, notes, notch=False):
     W, H, R, K = X1-X0, Y1-Y0, max(m["R"]-inset, .4), m["KNOB_R"]-inset
     u = (lambda x: X1-x) if below else (lambda x: x-X0)      # sheet X, from the left edge as drawn
     v = lambda y: y-Y0
-    S, OX, OY = 1.25, 34, 36
+    S, OX, OY = 1.25, 34, 33
     px = lambda x: OX + x*S
     py = lambda y: OY + (H-y)*S
     out = []
@@ -34,10 +34,10 @@ def sheet(name, title, t, inset, below, holes, windows, notes, notch=False):
     left, right = (K, R) if below else (R, K)                 # bottom corners as drawn
     cutout = ""
     if notch:
-        w, d = m["USB_W"], 13.0 + m["MAG_EXTRA"]
+        w, d = m["USB_W"], y1 - 59.6
         n = u(m["USB_X"])-w/2
         cutout = f"{to(n,H)} {to(n,H-d)} {to(n+w,H-d)} {to(n+w,H)} "
-        hdim(0, n, py(H), OY-7, f"{n:.1f}"); hdim(n, n+w, py(H), OY-7, f"{w:.1f}")
+        hdim(0, n, py(H), OY-7, f"{n:.2f}"); hdim(n, n+w, py(H), OY-7, f"{w:.1f}")
         x = px(n+w)+9
         line(px(n+w), py(H-d), x+1.5, py(H-d), .1); line(x, py(H-d), x, py(H), .13, ARROWS); text(x+2, py(H-d)+.5, f"{d:.2f}")
     front = ""
@@ -64,8 +64,8 @@ def sheet(name, title, t, inset, below, holes, windows, notes, notch=False):
     hdim(0, W, py(H), OY-15 if notch else OY-7, f"{W:.1f}")
     for y in (0, H): line(px(0), py(y), OX-11.5, py(y), .1)
     line(OX-10, py(0), OX-10, py(H), .13, ARROWS)
-    text(OX-11, py(H/2), f"{H:.1f}", anchor="middle", extra=f'transform="rotate(-90 {OX-11} {py(H/2):.2f})"')
-    text(px(K*.3)-2 if below else px(W-K*.3)+2, py(K*.3)+3, f"R{K:.1f}", anchor="end" if below else "start")
+    text(OX-11, py(H/2), f"{H:.2f}", anchor="middle", extra=f'transform="rotate(-90 {OX-11} {py(H/2):.2f})"')
+    text(px(K*.3)-2 if below else px(W-K*.3)+2, py(K*.3)+3, f"R{K:.2f}", anchor="end" if below else "start")
     text(px(W)+1.5, py(H)-.5, f"3 x R{R:.1f}")
     line(px(0), py(0)+3, px(0), py(0)+9, .1); text(px(0)+1.5, py(0)+8, "0,0")
     rows = []
@@ -110,9 +110,9 @@ sheet("Base-plate-magnetic", "base plate, magnetic", m["FLOOR"], 0, True,
 gx, gy, gw, gh = m["glass"]
 kx, ky = m["knob"]
 KEY = m["STEEL_KEY"]
-keys = [(f"K{r*4+c+1}", 7.46+c*19.05-KEY/2, 50.92-r*19.05-KEY/2, KEY, KEY, None) for r in range(3) for c in range(4)]
+keys = [(f"K{r*4+c+1}", m["KEY_X"]+c*m["PITCH"]-KEY/2, m["KEY_Y"]-r*m["PITCH"]-KEY/2, KEY, KEY, None) for r in range(3) for c in range(4)]
 keys[8] = keys[8][:5] + (f"{KEY} x {KEY}, 12 x at 19.05",)
-slots = [("", 7.46+c*19.05-1.75, 50.92-r*19.05+8.23, 3.5, 1.5, None) for r in range(3) for c in range(4)]
+slots = [("", m["KEY_X"]+c*m["PITCH"]-1.75, m["KEY_Y"]-r*m["PITCH"]+8.23, 3.5, 1.5, None) for r in range(3) for c in range(4)]
 slots[8] = ("",) + slots[8][1:5] + ("3.5 x 1.5, 12 x at 19.05",)
 sheet("Top-plate", "top plate", m["PLATE"], m["PLATE_IN"], False, [],
       keys + slots + [("G", gx-gw/2, gy-gh/2, gw, gh, f"{gw:.2f} x {gh:.2f}"), ("E", kx-6.15, ky-6.15, 12.3, 12.3, "12.3 x 12.3")],

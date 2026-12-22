@@ -60,7 +60,7 @@ Some nearby holes share a clearance opening, particularly under U1 and at the MX
 
 ## Cases
 
-Without feet the printed mount is 131 × 79.6 × 14.6 mm and Magnetic is 124.5 × 82.1 × 14.6 mm. The same 1.6 mm board sits at z = 8–9.6 mm. The switch plate spans 13.1–14.6 mm. The edge LEDs sit at about 7 mm.
+Without feet both mounts measure 127.50 × 91.46 × 14.6 mm. The same 1.6 mm board sits at z = 8–9.6 mm. The switch plate spans 13.1–14.6 mm. The edge LEDs sit at about 7 mm.
 
 | Part | Printed mount | Magnetic mount |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ Without feet the printed mount is 131 × 79.6 × 14.6 mm and Magnetic is 124.5 �
 
 ### Printed mount fasteners
 
-Use six M2 × 10 mm ISO 7380 button heads with M2 × 0.4 inserts. A 4.4 mm diameter counterbore seats each head 2.5 mm deep. Nominal engagement is 2.85 mm (seven turns), leaving 0.7 mm beyond the screw tip. A longer screw can damage the face. Tighten by hand. Four posts rise to 8 mm under the PCB. Two more rise to 9.65 mm outside the board and meet the bosses directly. The right bosses have 0.75 mm nominal clearance to the OLED module in X.
+Use six M2 × 10 mm ISO 7380 button heads with M2 × 0.4 inserts. A 4.4 mm diameter counterbore seats each head 2.5 mm deep. Nominal engagement is 2.85 mm (seven turns), leaving 0.7 mm beyond the screw tip. A longer screw can damage the face. Tighten by hand. Four posts rise to 8 mm under the PCB. Two more rise to 9.65 mm outside the board and meet the bosses directly. The rear boss clears the OLED board by 0.53 mm in Y. Check the display fits before installing it.
 
 ### Fits and tolerances
 
@@ -90,6 +90,10 @@ Use six M2 × 10 mm ISO 7380 button heads with M2 × 0.4 inserts. A 4.4 mm diame
 | BOOT and RESET holes | 2 mm (2.5 mm in steel) | Paperclip |
 
 Print the top first and test an insert, a switch and the glass before printing the rest.
+
+### Face alignment
+
+The OLED aperture and dial share X = 92 mm in case coordinates. The R23.86 corner and inset R21.06 plate arc share the shaft centre (92, 10). With 18 mm caps, the key field has 17.68 mm clear front and rear. The left key edge and right OLED window edge each have 10.10 mm to the outside wall. The USB socket is recessed, so check the cable grip fits the 13 mm opening before closing the case.
 
 ## Display fit
 

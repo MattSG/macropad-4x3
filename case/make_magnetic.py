@@ -11,7 +11,6 @@ m = runpy.run_path("make_enclosure.py")
 commands = m["commands"]
 step, box, cylinder, outline, cut, join, export, save, dxf = (m[k] for k in "step box cylinder outline cut join export save dxf".split())
 (X0, Y0), (X1, Y1) = m["outer"]
-Y1 += m["MAG_EXTRA"]
 TOP, PLATE, WALL, BASE = m["TOP"], 1.5, m["WALL"], 2.0
 FIT = m["PLATE_IN"]-WALL          # gap round the top plate, so it can move without rubbing
 ROD_D, ROD_H, BORE, ROOF = 4.0, 10.0, 4.3, .2
@@ -23,7 +22,7 @@ USB_TOP = 10.2                     # taller than on the screwed case: the socket
 
 # Posts stand between the edge LEDs. (side, position along that side)
 magnets = [("F", 3.5), ("F", 36.8), ("F", 69), ("B", 5), ("B", 54.7), ("B", 105), ("L", 33.2), ("R", 13.5)]
-pins = [(-6, 56), (94, -2.7)]   # 1.75 mm filament pins line the ring up with the base
+pins = m["PINS"]   # 1.75 mm filament pins line the ring up with the base
 
 def side_box(side, at, length, near, far):
     """x, y, dx, dy of a block of `length` centred at `at`, from `near` to `far` mm inside the outer face."""
@@ -46,9 +45,9 @@ ROD_TOP = MAG_TOP - ROOF
 assert ROD_TOP - ROD_H >= BASE + .39
 
 def parts():
-    outline("Ring", 0, BASE, TOP, m["MAG_EXTRA"])
+    outline("Ring", 0, BASE, TOP)
     step("solid.fillet", body="Ring", radius=.8, edges=[[40, Y0, TOP]])
-    outline("Ring inside", WALL, BASE-1, TOP+1, m["MAG_EXTRA"])
+    outline("Ring inside", WALL, BASE-1, TOP+1)
     cut("Ring", "Ring inside")
     for i, (side, at) in enumerate(magnets, 1):
         reach = REACH[side]

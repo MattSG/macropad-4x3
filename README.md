@@ -67,7 +67,7 @@ strippers, multimeter. Use the matching stencil and controlled reflow for the co
 
 Use [keys only](production/board/pcba-keys) or [edge RGB](production/board/pcba-edge) for the BOM, placements and stencil. Both use the same Gerbers and firmware. [Assembly notes](docs/pcba.md).
 
-**Choose one row.** Print in PLA or PETG, base down and printed top face down. The printed case is 131 × 79.6 mm. Use a matching six-screw set. The earlier four-screw parts are narrower. Magnetic is 124.5 × 82.1 mm. Use the matching ring and both revised plates together.
+**Choose one row.** Print in PLA or PETG, base down and printed top face down. Both mounts share a 127.50 × 91.46 mm outline. Use a complete set of the new parts. Earlier plates, frames and bases have different screw or pin locations.
 
 | Mount and lighting | Print | Steel |
 | --- | --- | --- |

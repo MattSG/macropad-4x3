@@ -50,7 +50,7 @@ for exploded in (False, True):
     for row in range(3):
         for col in range(4):
             i = 4*row+col+1
-            x, y = 7.46+col*19.05, 50.92-row*19.05
+            x, y = model["KEY_X"]+col*model["PITCH"], model["KEY_Y"]-row*model["PITCH"]
             diffuser = f"RGB window {i}"
             box(diffuser, x-1.63, y+8.31, 14.42+plate_raise, 3.26, 1.34, .17)
             color(diffuser, "#f1ece2")

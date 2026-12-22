@@ -119,7 +119,7 @@ To swap a switch later, squeeze its clips with a switch puller and pull straight
 
 1. Print `Top.3mf` face down. For keys only, print `Body.3mf` posts up. Its wall is integral. For edge lighting, print `Base.3mf` posts up and `Band.3mf` locator holes down. Fit the diffuser over the two pins with the USB opening at the back.
 2. Lower the board and inset top together onto the ten seats. Check that the plate sits flush around the rim and the USB plug fits freely.
-3. Start all six M2 × 10 mm screws from below. Four pass through the PCB mounting holes. The two beside the screen and dial go straight through the taller posts outside the PCB. Tighten by hand in a cross pattern until snug.
+3. Start all six M2 × 10 mm screws from below. Four pass through the PCB mounting holes. The two above the screen and below the dial go straight through the taller posts outside the PCB. Tighten by hand in a cross pattern until snug.
    The parts should close without a gap. If not, look for a trapped wire before tightening.
 4. Stick the feet in their recesses, push on the keycaps, then the knob. Leave 3 mm between its skirt and the top surface. Check the click and return.
 
