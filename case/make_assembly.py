@@ -32,14 +32,15 @@ for exploded in (False, True):
     step, box = model["step"], model["box"]
     knob_x, knob_y = model["knob"]
     gx, gy = model["glass"][:2]
-    pcb_z = 26 if exploded else 8
-    plate_raise = 41 if exploded else 0
-    caps_z = 73 if exploded else 19.8   # MX stem top 24.8; skirt 5.2 above plate clears 4 mm travel
-    knob_z = 73 if exploded else 16.5   # EC11 H20 shaft tops out at 29.6
+    pcb_z = 42 if exploded else 8
+    plate_raise = 57 if exploded else 0
+    caps_z = 89 if exploded else 19.8   # MX stem top 24.8; skirt 5.2 above plate clears 4 mm travel
+    knob_z = 89 if exploded else 16.5   # EC11 H20 shaft tops out at 29.6
     screw_drop = -14 if exploded else 0
 
     if exploded:
-        step("solid.move", bodies=["Plate"], translate=[0,0,plate_raise])
+        step("solid.move", bodies=["Top"], translate=[0,0,plate_raise])
+        step("solid.move", bodies=["Band"], translate=[0,0,18])
     step("file.insert_step", path=str(Path("Macropad-assembly.step").resolve()), name="PCB assembly",
          matrix=[[1,0,0,0],[0,1,0,0],[0,0,1,pcb_z]])
 
@@ -88,16 +89,29 @@ for exploded in (False, True):
          targets=["Volume knob"])
     color("Volume knob", "#3b3d42")
 
-    # Underside fasteners: M2x10 button heads recessed in the tray, heat-set inserts in the plate bosses.
+    # Hardware. Screws: ISO 7380 M2x10 with a modelled thread. Inserts: M2x3 brass, 3.5 mm knurled bands on a 3.1 mm core,
+    # tapped M2. An insert overlaps the 3.2 mm hole on purpose: it is melted in.
     for i,(x,y) in enumerate(model["mounts"],1):
-        head = f"M2 screw {i}"
-        step("solid.cylinder", body_name=head, base=[x,y,1.2+screw_drop], diameter=3.5, height=1.3)
-        step("solid.cylinder", base=[x,y,2.5+screw_drop], diameter=2.0, height=10, operation="join", targets=[head])
-        color(head, "#5a5d62")
+        seat = 2.5 + screw_drop
+        screw = f"M2 screw {i}"
+        step("parts.fastener", family="button_head_cap_screw", size="M2", length=10, point=[x,y,seat], direction=[0,0,-1], name=screw)
+        if exploded:     # threads only show here, and the assembled scene stays light
+            step("solid.thread", face=[x+1,y,seat+5], designation="M2", modeled=True)
         insert = f"M2 insert {i}"
-        base = 9.65 + (plate_raise-8 if exploded else 0)
-        step("solid.cylinder", body_name=insert, base=[x,y,base], diameter=3.2, height=3)
+        base = 9.65 + (plate_raise-10 if exploded else 0)
+        step("solid.cylinder", body_name=insert, base=[x,y,base], diameter=3.1, height=3)
+        for band, (low, height) in enumerate(((.4,.9),(1.7,.9))):
+            ring = f"{insert} knurl {band+1}"
+            step("solid.cylinder", body_name=ring, base=[x,y,base+low], diameter=3.5, height=height)
+            if exploded:
+                step("solid.cylinder", name=f"{ring} groove", base=[x+1.8,y,base+low-.1], diameter=.32, height=height+.2, operation="cut", targets=[ring])
+                step("solid.pattern.circular", features=[f"{ring} groove"], axis={"origin":[x,y,0],"dir":[0,0,1]}, count=20)
+            step("solid.combine", target=insert, tools=[ring], operation="join")
         step("solid.cylinder", base=[x,y,base-.1], diameter=2.0, height=3.2, operation="cut", targets=[insert])
         color(insert, "#c79a3b")
+    for i,(x,y) in enumerate(model["feet"],1):
+        foot = f"Rubber foot {i}"
+        step("solid.cylinder", body_name=foot, base=[x,y,-1.4+(screw_drop-6 if exploded else 0)], diameter=7.8, height=2.2)
+        color(foot, "#2a2a2a")
 
     Path("Exploded.json" if exploded else "Assembled.json").write_text(json.dumps(dict(commands=commands), indent=2))
