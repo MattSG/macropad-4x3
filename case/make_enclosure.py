@@ -39,17 +39,17 @@ glass = (92.0, 25.0+42.34/2, 27.52, 42.34)   # 1.54" SSD1309 glass 27.22 x 42.04
 # The right pair bypasses the PCB and bears directly on the insert bosses.
 # The rear edge clears the 6 mm boss behind the OLED. Mirror it about
 # the key field and centre the corner arc on the encoder shaft.
-KEY_X, KEY_Y, PITCH = 7.46, 50.92, 19.05
-rear = 77.6
-front = round(2*(KEY_Y-PITCH)-rear, 2)
+KEY_X, KEY_Y, PITCH = 7.46, 60.445, 19.05
+rear = 81.6
+front = round(2*(KEY_Y-1.5*PITCH)-rear, 2)
 KNOB_R = round(knob[1]-front, 2)
 right = knob[0]+KNOB_R
 side_gap = right-(glass[0]+glass[2]/2)
 outer = ((round(KEY_X-9-side_gap,2),front),(right,rear))
 assert glass[0] == knob[0]
 PINS = [(-7.36,56),(94,front+4.3)]
-OUTBOARD = [(85,-6.7),(101,71.5)]
-mounts = [(2.5,64.5),(56,64),(3,3),(69.5,3)] + OUTBOARD
+OUTBOARD = [(108.5,19.8),(108.5,72)]
+mounts = [(2.5,74.025),(56,73.525),(3,-6.525),(69.5,-6.525)] + OUTBOARD
 
 def outline(name, inset, z, top):
     """The case outline moved in by `inset`, from z to top."""
@@ -62,14 +62,14 @@ def cut(target, tool):
 def join(target, tool):
     step("solid.combine", target=target, tools=[tool], operation="join")
 
-# USB-C on the back edge. The socket sits 9.4 mm inside the wall, so the opening takes the cable's plastic grip
+# USB-C on the back edge. The socket sits roughly 2 mm inside the wall, so the opening takes the cable's plastic grip
 # (12.35 x 6.5 at most by the USB-C spec), centred on the socket at z 6.35.
 USB_X, USB_Z, USB_W, USB_H = 82.4, 6.35, 13.0, 7.2
 back = outer[1][1]
 # Pin holes under the S1 BOOT and S2 RESET buttons on B.Cu.
-buttons = [("Button 1",(74.0,64.0)),("Button 2",(74.3,49.45))]
+buttons = [("Button 1",(74.0,73.525)),("Button 2",(74.3,58.975))]
 STEEL_KEY = 14.1        # switch openings in the steel top plate: powder coat takes them back to about 14.0
-feet = [(-6,-8),(-6,72),(110,72),(96,-7)]
+feet = [(-6,-8),(-6,72),(99,74),(96,-7)]
 
 def base(name):
     outline(name, 0, 0, FLOOR)
@@ -111,7 +111,7 @@ PLATE_IN = WALL+.3          # the steel top plate is this far inside the outer f
 def plate_openings(target, key=14.0):
     """Switches, RGB windows, OLED glass and encoder, through the top 1.5 mm."""
     z, h = TOP-PLATE-.1, PLATE+.2
-    for row in range(3):
+    for row in range(4):
         for col in range(4):
             x, y = KEY_X+col*PITCH, KEY_Y-row*PITCH
             i = row*4+col+1
@@ -121,14 +121,14 @@ def plate_openings(target, key=14.0):
     box(f"{target} encoder clearance", knob[0]-6.15, knob[1]-6.15, z, 12.3, 12.3, h, "cut", target)
 
 # Insert bosses: from the plate down to the PCB top (9.6), 3.2 mm hole for an M2x3 insert (OD 3.5-3.6),
-# 1.4 mm of plate left above. The bottom pair is cut flat next to the bottom-row switch housings (y 5.82).
+# 1.4 mm of plate left above. The bottom pair is cut flat next to the bottom-row switch housings (bottom row).
 PCB_TOP, INSERT_HOLE, HOLE_TOP = 9.6, 3.2, 13.2
 
 def bosses(name):
     for i,(x,y) in enumerate(mounts,1):
         cylinder(f"{name} insert boss {i}", x, y, PCB_TOP+.05, 6, TOP-PLATE-PCB_TOP-.05+.1, "join", name)
-        if 0 < y < 10:
-            box(f"{name} boss flat {i}", x-3.1, 5.35, PCB_TOP, 6.2, 1, TOP-PLATE-PCB_TOP, "cut", name)
+        if y < 0:
+            box(f"{name} boss flat {i}", x-3.1, y+2.35, PCB_TOP, 6.2, 1, TOP-PLATE-PCB_TOP, "cut", name)
         cylinder(f"{name} insert hole {i}", x, y, PCB_TOP, INSERT_HOLE, HOLE_TOP-PCB_TOP, "cut", name)
     plate_openings(name)
 

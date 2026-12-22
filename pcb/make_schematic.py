@@ -3,7 +3,7 @@ from uuid import uuid4
 import json
 import pcbnew as p
 
-board = p.LoadBoard("Macropad.kicad_pcb")
+board = p.LoadBoard("Macropad-4x4.kicad_pcb")
 q = json.dumps
 root = str(uuid4())
 definitions = []
@@ -59,16 +59,17 @@ def symbol(fp, x, y):
     properties = prop("Reference",reference,0,extent+2.54)+prop("Value",value,0,-extent-2.54)+prop("Footprint",footprint,0,0,"(hide yes)")
     definitions.append(f'(symbol {q(name)} (pin_names (offset 0.5) hide) (in_bom {in_bom}) (on_board yes) {properties} (symbol "{ref}_0_1" {shape}) (symbol "{ref}_1_1" {" ".join(local_pins)}))')
     placement = prop("Reference",ref,x,y-extent-2.54)+prop("Value",value,x,y+extent+2.54)+prop("Footprint",footprint,x,y,"(hide yes)")
-    items.append(f'(symbol (lib_id {q(name)}) (at {x} {y} 0) (unit 1) (in_bom {in_bom}) (on_board yes) (dnp no) (uuid {uid}) {placement} {" ".join(instances)} (instances (project "Macropad" (path "/{root}" (reference "{ref}") (unit 1)))))')
+    items.append(f'(symbol (lib_id {q(name)}) (at {x} {y} 0) (unit 1) (in_bom {in_bom}) (on_board yes) (dnp no) (uuid {uid}) {placement} {" ".join(instances)} (instances (project "Macropad-4x4" (path "/{root}" (reference "{ref}") (unit 1)))))')
 
 by_ref = {fp.GetReference():fp for fp in board.GetFootprints()}
-for row in range(3):
+for row in range(4):
     for column in range(4):
         i=row*4+column+1
         bx, by=15.24+column*142.24,17.78+row*76.2
+        if row==3: bx,by=599.44+column*142.24,17.78
         text(f"Key {i:02}   /   row {row+1} column {column+1}",bx,by)
         for ref, dx, dy in [(f"SW{i}",33.02,16.51),(f"D{i}",99.06,16.51),
-                            (f"LED{i}",33.02,45.72),(f"C{i}",99.06,45.72)]:
+                            (f"LED{i if i<=12 else i+18}",33.02,45.72),(f"C{i if i<=12 else i+42}",99.06,45.72)]:
             symbol(by_ref[ref],bx+dx,by+dy)
 text("USB-C controller / OLED / volume",15.24,251.46)
 text("RGB level shift and supply protection",269.24,251.46)
@@ -81,7 +82,7 @@ for ref,x,y in [("U1",55.88,294.64),("J1",132.08,275.59),("ENC1",205.74,275.59),
 text("GP2 enables U3 after USB configuration. GP0 and GP1 select parallel ILIM resistors. FAULT is open drain, unused.", 269.24, 364.49)
 for i in range(1,5):
     symbol(by_ref[f"H{i}"],50.8*i,355.6)
-text("Edge lights: side-firing LEDs on the underside, chained on from LED12",15.24,383.54)
+text("Edge lights: side-firing LEDs on the underside, chained on from LED34",15.24,383.54)
 for i in range(18):
     x, y = 48.26+(i%9)*88.9, 408.94+(i//9)*50.8
     symbol(by_ref[f"LED{13+i}"],x,y)
@@ -91,8 +92,8 @@ text("Direct controller support / USB-C / current selection",15.24,510.54)
 extra = ["J2","U4","U5","U6","U7","Y1","S1","S2","Q1","Q2","TP1","TP2","TP3"] + [f"R{i}" for i in range(6,20)] + [f"C{i}" for i in range(36,55)]
 for i, ref in enumerate(extra):
     symbol(by_ref[ref],50.8+(i%10)*88.9,541.02+(i//10)*48.26)
-top=f'(kicad_sch (version 20250114) (generator "eeschema") (uuid {root}) (paper "A0") (title_block (title "4x3 RGB USB-C Macropad"))'
-Path("Macropad.kicad_sch").write_text(top+'\n(lib_symbols\n'+'\n'.join(definitions)+')\n'+'\n'.join(items)+'\n(sheet_instances (path "/" (page "1")))\n)\n',encoding="utf-8")
+top=f'(kicad_sch (version 20250114) (generator "eeschema") (uuid {root}) (paper "A0") (title_block (title "4x4 RGB USB-C Macropad"))'
+Path("Macropad-4x4.kicad_sch").write_text(top+'\n(lib_symbols\n'+'\n'.join(definitions)+')\n'+'\n'.join(items)+'\n(sheet_instances (path "/" (page "1")))\n)\n',encoding="utf-8")
 library = [definition.replace('"Macropad:', '"', 1) for definition in definitions]
 Path("Macropad.kicad_sym").write_text(
     '(kicad_symbol_lib (version 20231120) (generator "kicad_symbol_editor")\n'
@@ -115,4 +116,4 @@ for ref, pin in [(r,a.GetNumber()) for r,f in by_ref.items() for a in f.Pads() i
     for pad in by_ref[ref].Pads():
         if pad.GetNumber() == pin:
             pad.SetNet(signal)
-p.SaveBoard("Macropad.kicad_pcb",board)
+p.SaveBoard("Macropad-4x4.kicad_pcb",board)

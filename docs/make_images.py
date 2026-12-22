@@ -29,7 +29,7 @@ def path_trace(name, commands, target, yaw, pitch, distance, size=(1600, 1000), 
     if not png and not wanted(name):
         return
     # A long lens keeps raised keycaps and dial registered to their plate openings.
-    overhead = name == "top-down"
+    overhead = name in ("top-down","rev6-face")
     setup = dict(camera=dict(target=target, yaw=yaw, pitch=pitch,
                              distance=distance*4 if overhead else distance, fov=.1065 if overhead else .42),
                  job=dict(method="gpu_path"), exposure_ev=exposure, background=list(background))
@@ -104,7 +104,13 @@ def move(body, z):
 
 
 HERO = ([54, 32, 6], -.36, .75, 296)
-glow, magnetic = script("Assembled"), script("MagneticAssembled")
+glow = script("Assembled")
+if "rev6-face" in want:
+    want.add("rev6-angle")
+    path_trace("rev6-face",glow,[52.11,31.87,6],-.001,1.5707,333)
+    path_trace("rev6-angle",glow,[52.11,31.87,6],-.36,.77,315)
+    sys.exit()
+magnetic = script("MagneticAssembled")
 opaque = [c for c in script("Opaque") if c["command"] != "file.export"]
 opaque += glow[next(i for i,c in enumerate(glow) if c["command"] == "file.insert_step"):]
 path_trace("opaque", opaque, *HERO)

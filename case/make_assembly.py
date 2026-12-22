@@ -41,13 +41,13 @@ for exploded in (False, True):
     if exploded:
         step("solid.move", bodies=["Top"], translate=[0,0,plate_raise])
         step("solid.move", bodies=["Band"], translate=[0,0,18])
-    step("file.insert_step", path=str(Path("Macropad-assembly.step").resolve()), name="PCB assembly",
+    step("file.insert_step", path=str(Path("Rev6.step").resolve()), name="PCB assembly",
          matrix=[[1,0,0,0],[0,1,0,0],[0,0,1,pcb_z]])
 
     def color(body, value):
         step("appearance.assign", bodies=[body], color=value)
 
-    for row in range(3):
+    for row in range(4):
         for col in range(4):
             i = 4*row+col+1
             x, y = model["KEY_X"]+col*model["PITCH"], model["KEY_Y"]-row*model["PITCH"]
@@ -67,7 +67,7 @@ for exploded in (False, True):
 
     # Captive, non-adhesive soft foam rails. Uncompressed stock is 2.4 mm.
     # Keep the centre open for the harness and the rear of the display.
-    for side, x, y, length in (("Left",77,30,25), ("Right",99,30,12), ("Upper right",99,56,10)):
+    for side, x, y, length in (("Left",77,30,25), ("Right",99,30,12), ("Upper right",94.5,56,10)):
         rail = side + " OLED spring"
         box(rail, x, y, 9.6 + (49 if exploded else 0), 3, length, 2.4 if exploded else 1.9)
         color(rail, "#ba8150")
@@ -77,11 +77,7 @@ for exploded in (False, True):
     box("OLED glass", gx-27.22/2, gy-42.04/2, 13.1+plate_raise, 27.22, 42.04, 1.48)
     color("OLED glass", "#101418")
     # The firmware's home screen (a frame from the OLED emulator) as raised pixels in the active area.
-    stl = Path("Exploded-oled.stl" if exploded else "Assembled-oled.stl").resolve()
-    stl.write_text(oled_stl(gx, gy, 14.6+plate_raise))
-    step("file.insert_mesh", path=str(stl), name="OLED pixels", units="mm")
-    color(stl.stem, "#e9f1ff")
-
+    # No 4x3 emulator artwork on the 4x4 display.
     step("solid.cylinder", body_name="Volume knob", base=[knob_x,knob_y,knob_z], diameter=24, height=13.5)
     step("solid.fillet", body="Volume knob", radius=1.2, edges=[[knob_x+12,knob_y,knob_z+13.5]])
     # Straight knurl: 60 grooves on the lower 10 mm, smooth band at the top.

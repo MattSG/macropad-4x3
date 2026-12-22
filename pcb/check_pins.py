@@ -4,7 +4,7 @@ import json
 import pcbnew as p
 
 root = Path(__file__).resolve().parent
-board = p.LoadBoard(str(root / 'Macropad.kicad_pcb'))
+board = p.LoadBoard(str(root / 'Macropad-4x4.kicad_pcb'))
 parts = {f.GetReference(): f for f in board.GetFootprints()}
 checked = set()
 
@@ -28,7 +28,7 @@ def check(ref, pins):
 
 # GPIO numbering and power pins from the Raspberry Pi minimal design.
 cfg = json.loads((root.parent / 'firmware/macropad_4x3/keyboard.json').read_text())
-gpio = {0:'LIMIT1', 1:'LIMIT2', 2:'LED_EN', 4:'SDA', 5:'SCL', 26:'ADC_CC1',
+gpio = {15:'ROW3', 0:'LIMIT1', 1:'LIMIT2', 2:'LED_EN', 4:'SDA', 5:'SCL', 26:'ADC_CC1',
         27:'ADC_CC2', 28:'OLED_RST', int(cfg['ws2812']['pin'][2:]):'RGB_GPIO'}
 for key, nets in [('rows',['ROW0','ROW1','ROW2','ENC_SW']), ('cols',['COL0','COL1','COL2','COL3'])]:
     for pin, signal in zip(cfg['matrix_pins'][key], nets, strict=True):
@@ -66,12 +66,17 @@ for i, nets in enumerate(['RGB_SHIFT RGB0','+3V3 SDA','+3V3 SCL','GND ILIM','LED
         'USB_N DM','USB_P DP','XOUT XTAL','BOOT CS','CS +3V3','RUN +3V3','CC1 GND',
         'CC2 GND','CC1 ADC_CC1','CC2 ADC_CC2','ILIM LIM1','ILIM LIM2','LIMIT1 GND','LIMIT2 GND'],1):
     check(f'R{i}',nets)
-for i in range(1,13):
+for i in range(1,17):
     check(f'SW{i}',f'COL{(i-1)%4} KEY{i}')
     check(f'D{i}',f'ROW{(i-1)//4} KEY{i}')
-for i in range(1,31):
+chain = [*range(1,13), *range(31,35), *range(13,31)]
+previous = 'RGB0'
+for i in chain:
     out = 'NC' if i==30 else f'RGB{i}'
-    check(f'LED{i}',f'RGB{i-1} +5V_LED {out} GND')
+    check(f'LED{i}',f'{previous} +5V_LED {out} GND')
+    previous = out
+for i in range(55,59):
+    check(f'C{i}', '+5V_LED GND')
 for i in range(1,55):
     rail = {33:'FUSED',39:'+1V1',44:'+1V1',46:'+1V1',48:'XIN',49:'XTAL',50:'VBUS',
             52:'VBUS',53:'VBUS',54:'RUN'}.get(i,'+5V_LED' if i<=35 else '+3V3')
