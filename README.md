@@ -1,21 +1,21 @@
 # Macropad 4x3
 
-A 12-key RGB macropad with a screen that tells you what every key does, and a big knob. One four-layer PCB fits both mounts. Edge lighting is optional.
+Twelve hot-swap MX keys, an OLED key legend and a programmable dial. One four-layer USB-C board fits both mounts.
 
-| Printed case | Magnetic gasket case |
-| --- | --- |
-| ![Printed case with edge lighting](docs/images/glow.jpg) | ![Steel plates and magnetic ring](docs/images/magnetic.jpg) |
-| Print the top and base. Four screws hold the case together. | Two steel plates clamp to a printed ring with magnets and foam. |
+[Print files](#order-and-print) · [Parts](#parts) · [Assembly](#build-it) · [Controls](#use-it) · [PCB layers and checks](docs/hardware.md#layers)
 
-![Printed case with the wall integrated into the opaque base](docs/images/opaque.jpg)
+| Printed · keys only | Printed · edge RGB | Magnetic · edge RGB |
+| --- | --- | --- |
+| ![Opaque body](docs/images/opaque.jpg) | ![Full-height diffuser](docs/images/glow.jpg) | ![Magnetic gasket mount](docs/images/magnetic.jpg) |
+| Print the top and one-piece body | Print the same top, base and translucent ring | Print the magnet carrier and order two steel plates |
 
-**Prefer key lighting only?** Print the same top with the one-piece opaque body above. Skip the separate diffuser, LED13–LED30 and C15–C32. All twelve key LEDs still work. [Choose print files](#order-and-print).
+**Skipping edge lighting?** Leave LED13–LED30 and C15–C32 empty. All twelve key LEDs still work. The opaque printed body includes the wall. The magnetic mount always needs its structural ring.
 
 > **Rev 5 is an unbuilt prototype.** The images are CAD renders with simulated lighting. Use the matching PCB, case and firmware. The direct RP2040 needs controlled reflow. [Controller checks](docs/rev5.md) · [Previous module build](https://github.com/MattSG/macropad-4x3/tree/5f18163)
 
 **Magnetic · home assembly** · [£70.79–£131.79 estimated plus $9.66 for both coated plates](docs/pricing.md), before delivery and additional taxes. Includes four spare bare PCBs.
 
-[Controls](#use-it) · [Build guide](#build-it) · [Parts](#parts) · [Order and print](#order-and-print) · [Source files](#repo-layout)
+[PCB review](docs/hardware.md#ground-return-paths) · [Power limits and first test](docs/power.md) · [Source files](#repo-layout)
 
 - **12 hot-swap keys** (Kailh sockets, 3-pin or 5-pin MX switches) with per-key RGB
 - **1.54" OLED** with a live key legend for the active layer, plus a settings menu
@@ -131,7 +131,7 @@ strippers, multimeter. Use the matching stencil and controlled reflow for the co
 
 ## Order and print
 
-**PCB.** Upload [`Macropad-gerbers.zip`](production/board/Macropad-gerbers.zip) to JLCPCB or similar: 4 layers, 1.6 mm, with In1 for power and In2 for ground. Check the stack-up and [assembly instructions](docs/pcba.md) before ordering.
+**PCB.** Upload [`Macropad-gerbers.zip`](production/board/Macropad-gerbers.zip) to JLCPCB or similar: 4 layers, 1.6 mm, with 35 µm finished outer copper, power and local ground on In1, and ground on In2. Check the stack-up and [assembly instructions](docs/pcba.md) before ordering.
 
 **Choose one row.** Print in PLA or PETG, base down and printed top face down. The shared footprint is 124.5 × 79.6 mm.
 
@@ -142,6 +142,14 @@ strippers, multimeter. Use the matching stencil and controlled reflow for the co
 | [Magnetic](production/magnetic) | `Ring.3mf` with magnet pockets, translucent for RGB or opaque for keys only | [Top-plate and Base-plate-magnetic](docs/sheet-metal.md) |
 
 Use [keys only](production/board/pcba-keys) or [edge RGB](production/board/pcba-edge) for the BOM, placements and stencil. Both use the same Gerbers and firmware. [Assembly notes](docs/pcba.md).
+
+## PCB layout
+
+| Inner 1 · LED power, core power and local ground | Inner 2 · continuous ground reference |
+| --- | --- |
+| ![In1 copper](docs/images/layer-2-5v.svg) | ![In2 ground](docs/images/layer-3-gnd.svg) |
+
+The closest trace is 0.451 mm from the board edge. The USB data routes stay on the bottom over ground. See the [four copper layers and layout checks](docs/hardware.md#layers) before changing the stack-up.
 
 ## Under the switches
 

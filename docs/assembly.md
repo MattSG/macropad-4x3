@@ -18,6 +18,8 @@ or chip, and a **bar marks the cathode** (striped end) of a diode. Look around u
 
 ![Bottom of the PCB with diodes and the buffer chip](images/pcb-bottom-smd.jpg)
 
+Inspect the 0.42 mm gap between C53 and J2 under magnification after reflow. Check USB-C contacts and shell joints before soldering the sockets.
+
 Use the entire bottom CPL, including U1, U4, U6, J2, S1, S2, Y1 and their passives.
 
 1. D1–D12, stripe towards the printed bar.
@@ -97,7 +99,7 @@ Check the [display clearance limits](hardware.md#display-fit) before closing.
 2. Push in the four corner switches. Keep the pins straight, and **support the socket from below with a finger** as you press. Each
    switch must click into the top part and go fully into its socket.
 3. Check that the board and top are parallel, then add the other eight.
-4. Solder the J1 wires from the bottom and trim them.
+4. Solder the J1 wires from the bottom and trim them. Approach from the side away from crystal Y1. Pad 2 has thermal relief.
 5. Plug in. The screen should show the key legend. If it is upside down, use **Flip** in the settings menu; if the knob
    runs backwards, use **Knob dir**.
 

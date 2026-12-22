@@ -25,21 +25,35 @@
 
 ## Layers
 
-Manual USB and power routing with grid-assisted signal routing. Clearances and drills follow JLCPCB's standard 4-layer rules ([`Macropad.kicad_dru`](../pcb/Macropad.kicad_dru)),
-with no vias in component pads. The edge LEDs' data lane is the copper nearest the board edge; it runs about
-0.4 mm in. JLCPCB needs 0.3 mm for a routed edge, and the design rules enforce that.
+The [project rules](../pcb/Macropad.kicad_pro) enforce 0.40 mm copper-to-edge clearance and 0.15 mm minimum connection width. Default routing clearance is 0.20 mm with a 0.15 mm global floor for dense footprints. The [custom rules](../pcb/Macropad.kicad_dru) cover annular rings, drilled holes, the fused trunk, LED feeds and USB width and vias.
 
-| 1: signals + ground fill | 2: switched LED power |
+| 1: signals + ground fill | 2: LED power, 1.1 V and local ground |
 | --- | --- |
 | ![](images/layer-1-top.svg) | ![](images/layer-2-5v.svg) |
 | **3: ground** | **4: signals + ground fill** |
 | ![](images/layer-3-gnd.svg) | ![](images/layer-4-bottom.svg) |
 
-In2 is the ground reference for USB and the controller on the bottom. In1 carries switched LED power around a dedicated 1.1 V core pour under U1. Local bypass capacitors couple that plane to ground at high frequency. Vias stitch the ground pours. U1 and J1 have direct ground connections. Preheat the board when soldering the J1 ground wire.
-
 ### Ground return paths
 
-The Rev 5 routing update adds 23 ground stitches to the outer pours. In2 uses 0.20 mm clearance and 0.15 mm minimum copper width. Seven vias near U1 moved to separate overlapping clearances. After refilling, In2 has one connected polygon. The outer ground fills gained about 217 mm² combined against the first Rev 5 layout. These are KiCad fill areas before subtracting drills.
+In2 is one ground polygon. It stays connected after a geometric 0.10 mm inward offset. The outer ground pours are divided by routing and connected through ground vias. In1 has three separate connected pours. A 92.4 mm² ground area beneath the front-side flash and oscillator traces keeps them clear of the split between the LED and 1.1 V supplies.
+
+USB data stays on B.Cu at 0.18 mm width without vias. The geometry check follows the centrelines of USB, QSPI and crystal traces against the adjacent ground layer, excluding their own via clearances. It does not establish differential impedance, eye margin or EMI. Confirm the stack-up with the fabricator. Test enumeration in both orientations and flash reads during LED switching.
+
+| Measured minimum | Distance |
+| --- | ---: |
+| Track to routed edge | 0.451 mm |
+| Via copper to edge | 0.420 mm |
+| Pad to edge | 0.600 mm |
+| Different component pads on one side, C53 to J2 | 0.420 mm |
+| Including a hand-fitted socket, encoder or harness pad, J1 to Y1 | 0.760 mm |
+
+Reflow C53 with USB-C and inspect the gap before fitting the harness. J1 ground now has thermal relief. U1 retains its direct ground connection. Pad spacing excludes component overhangs and iron-tip access.
+
+### Current paths
+
+Specify 35 µm finished outer copper. The two USB-C VBUS escapes are 0.34 mm wide. After they join, the path to F1 is 0.60 mm on top and 0.56 mm below. F1 to U3 is 0.52 mm. U3 feeds the switched plane through 0.60 mm copper. The 0.15 mm VBUS traces serve the regulator and protection taps. They do not carry the LED load.
+
+At 1.5 A the 0.52 mm trunk gives about 10 °C rise using the external-trace [IPC-2221 approximation in TI’s layout guide](https://www.ti.com/lit/an/snva766/snva766.pdf). At 0.8 A per contact the 0.34 mm escapes give about 5 °C. Unequal sharing matters. One escape carrying 1.5 A gives about 21 °C under the same model. A 1.6 mm through via with 0.30 mm bore and assumed 20 µm barrel plating gives about 1.46 mΩ or 2.2 mV at 1.5 A. Verify plating, actual sharing, fuse and switch temperature and far-end voltage under load. These estimates exclude connector resistance, thermal coupling and enclosure heating. [Bench procedure](power.md#first-board-test).
 
 Some nearby holes share a clearance opening, particularly under U1 and at the MX socket holes. Keep the isolation around signal vias and the mechanical holes. Recheck return paths when moving these parts.
 
@@ -101,6 +115,10 @@ The OLED rear and harness gauges also clear with 0.30 mm extra intrusion toward 
 ## Regenerate
 
 ```sh
+kicad-cli pcb drc pcb/Macropad.kicad_pcb --refill-zones --save-board --schematic-parity --all-track-errors -o drc.rpt
+"C:/Program Files/KiCad/10.0/bin/python.exe" pcb/check_pins.py
+"C:/Program Files/KiCad/10.0/bin/python.exe" pcb/check_routes.py geometry.json
+python pcb/check_geometry.py geometry.json       # Python with Shapely 2
 kicad-cli pcb export step --force --user-origin 30x97mm -o case/Macropad-assembly.step pcb/Macropad.kicad_pcb
 "C:/Program Files/KiCad/10.0/bin/python.exe" pcb/export_board.py
 cd case
