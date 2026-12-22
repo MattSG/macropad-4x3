@@ -35,7 +35,7 @@ U2,SN74AHCT1G125DBVR,SOT-23-5,1,all,3.3 V to 5 V data buffer,C7484
 -,"Top-plate, 1.5 mm cold rolled steel, black powder coat",sheet metal,1,Magnetic,must be magnetic; no threads or countersinks,
 -,"Base-plate-magnetic, 2 mm cold rolled steel, black powder coat",sheet metal,1,Magnetic,must be magnetic; no threads or countersinks,
 -,"N52 neodymium rod diameter 4 mm x 10 mm, axially magnetised",hardware,8,Magnetic,epoxy into underside bores,
--,PORON 4701-30-20 pad 4 x 2 x 2 mm,hardware,9,Magnetic,short posts only,
+-,PORON keyboard strip 20 x 4 x 2 mm,hardware,1,Magnetic,Computer Orbit GKF-PORON-2MM cut across width every 2 mm for nine pads and one spare,
 -,Polyimide (Kapton) tape,hardware,1,Magnetic,under the controller,
 "C36,C37,C38,C39,C40,C41,C42,C43,C44,C47,C52,C53,C54",100n,C_0402_1005Metric,13,all,factory reflow,C1525
 "C45,C46,C50,C51",1u,C_0402_1005Metric,4,all,factory reflow,C52923

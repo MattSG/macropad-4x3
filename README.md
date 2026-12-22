@@ -157,7 +157,7 @@ The table covers the lighting and matrix. Include the [controller parts](docs/re
 | 4 | M2 x 10 mm button-head screw, ISO 7380. No longer, or it pushes through the top | Printed |
 | 2 | Alignment pins cut from 1.75 mm filament, 5 mm long | Magnetic |
 | 8 | N52 neodymium cylinder, Ø4 × 10 mm, axially magnetised (poles on the flat ends) | Magnetic |
-| 9 | PORON 4701-30-20 pads, 4 × 2 × 2 mm | Magnetic |
+| 1 strip | [PORON keyboard strip, 20 × 4 × 2 mm](https://computerorbit.com/products/gmmk-pro-poron-gasket-foam) · cut nine 2 mm slices across the width | Magnetic |
 | – | Polyimide (Kapton) tape | Any metal base |
 
 **Tools:** soldering iron with a fine tip, solder, flux, tweezers, 1.3 mm hex key (M2 button heads), flush cutters, wire

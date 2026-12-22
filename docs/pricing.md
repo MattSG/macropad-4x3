@@ -25,7 +25,7 @@ Order five bare boards and populate one at home. The target column sets spending
 | Gasket pads, display foam, feet, wire, insulation, glue and optional pull-ups | £5–£12 | £5 |
 | **Subtotal excluding plates and magnets** | **£61.30–£122.30** | **£77.30** |
 
-The OLED price is a UK retail listing. Confirm magnet grade, pack count and retention before buying a batch. The other sterling figures are allowances. Buying full packs or a spool can cost more.
+The small supplies allowance includes a [£3 pack of 20 × 4 mm PORON strips](https://computerorbit.com/products/gmmk-pro-poron-gasket-foam). Choose GKF-PORON-2MM. One strip covers all nine posts. The OLED price is a UK retail listing. Confirm magnet grade, pack count and retention before buying a batch. The other sterling figures are allowances. Buying full packs or a spool can cost more.
 
 ## Where to save
 
