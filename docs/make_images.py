@@ -43,6 +43,24 @@ def path_trace(name, commands, target, yaw, pitch, distance, size=(1600, 1000), 
         run("ffmpeg", "-loglevel", "error", "-y", "-i", TMP / "shot.png", "-q:v", 3, OUT / f"{name}.jpg")
 
 
+def snapshot(name, model, size, background, **camera):
+    """Viewport renderer: no cast shadows, which turn to camouflage in exploded views and point the wrong way from below."""
+    run(CLI, "snapshot", model, "--out", TMP / "view.png", "--width", size[0], "--height", size[1], "--no-grid", "--no-axes",
+        "--quality", "fine", "--transparent", "--camera", json.dumps(dict(camera, fov=.42)))
+    run("ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"color={background}:s={size[0]}x{size[1]}", "-i", TMP / "view.png",
+        "-filter_complex", "overlay", "-frames:v", 1, "-q:v", 3, OUT / f"{name}.jpg")
+
+
+def exploded(name, commands, **camera):
+    if not wanted(name):
+        return
+    job, model = ROOT / "case/shot.json", TMP / "exploded.sc"      # the script sits next to the files it inserts
+    job.write_text(json.dumps(dict(commands=commands)))
+    run(CLI, "run", job, "--save", model, cwd=ROOT / "case")
+    job.unlink()
+    snapshot(name, model, (1400, 1200), "white", **camera)
+
+
 def script(name):
     commands = json.loads((ROOT / f"case/{name}.json").read_text())["commands"]
     for c in commands:      # the path tracer only takes opaque colours: show the band as milky plastic
@@ -91,21 +109,18 @@ lit("magnetic", magnetic, "Ring", HERO)
 path_trace("glow-off", glow, *HERO)
 path_trace("magnetic-off", magnetic, *HERO)
 path_trace("top-down", glow, [58, 35, 6], -1e-3, 1.5, 290)
-path_trace("glow-exploded", script("Exploded"), [54, 31, 41], -.5, .42, 425, (1400, 1200), ground=False)
-path_trace("magnetic-exploded", script("MagneticExploded"), [54, 31, 41], -.5, .42, 425, (1400, 1200), ground=False)
+EXPLODED = dict(target=[54, 31, 41], yaw=-.5, pitch=.42, distance=425)
+exploded("glow-exploded", script("Exploded"), **EXPLODED)
+exploded("magnetic-exploded", script("MagneticExploded"), **EXPLODED)
 path_trace("top-print", [dict(command="file.insert_mesh", params=dict(path=str(ROOT / "production/edition-2-glow/Top.3mf"), name="Top")),
                          paint("Top", "#6d7480")], [52, 33, 2], -.36, .8, 260)
 mounts = [(2.5, 64.5), (56, 64), (3, 3), (69.5, 3)]
 panels = script("Panels") + [move(b, z) for b, z in (("Base frame", 18), ("Band", 32), ("Top frame", 48), ("Top plate", 66))]
 panels += [fastener(f"Screw {i}", "countersunk_socket_screw", 12, x, y, -16) for i, (x, y) in enumerate(mounts)]
-path_trace("panels-exploded", panels, [52, 32, 32], -.45, .5, 375, (1400, 1200), ground=False)
-# From below the path tracer's lights are all on the wrong side, so use the viewport renderer.
+exploded("panels-exploded", panels, target=[52, 32, 32], yaw=-.45, pitch=.5, distance=375)
 for name, model in (("bottom", "Assembled"), ("base-plate-underside", "Panels")):
     if wanted(name):
-        run(CLI, "snapshot", ROOT / f"case/{model}.sc", "--out", TMP / "below.png", "--width", 1600, "--height", 1000, "--no-grid", "--no-axes",
-            "--quality", "fine", "--transparent", "--camera", json.dumps(dict(target=[52, 33, 6], yaw=-.36, pitch=-.95, distance=285, fov=.42)))
-        run("ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "color=0xdddddd:s=1600x1000", "-i", TMP / "below.png", "-filter_complex",
-            "overlay", "-frames:v", 1, "-q:v", 3, OUT / f"{name}.jpg")
+        snapshot(name, ROOT / f"case/{model}.sc", (1600, 1000), "0xdddddd", target=[52, 33, 6], yaw=-.36, pitch=-.95, distance=285)
 
 # Board renders at each assembly stage: hide the 3D models that are not fitted yet.
 STAGE = r"""
