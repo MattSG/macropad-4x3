@@ -26,7 +26,7 @@ U2,SN74AHCT1G125DBVR,SOT-23-5,1,all,3.3 V to 5 V data buffer,C7484
 -,"Rubber feet, 8 mm stick-on, at least 2 mm tall",-,4,all,,
 -,Body.3mf,3D print,1,1,opaque,
 -,Base.3mf,3D print,1,2,opaque,
--,Band.3mf,3D print,1,2,translucent,
+-,Band.3mf,3D print,1,2,12.6 mm translucent ring,
 -,Top.3mf,3D print,1,1 2,opaque,
 -,"M2 x 3 mm brass heat-set insert, 3.5 mm OD",hardware,4,1 2,3.2 mm holes,
 -,M2 x 10 button head screw (ISO 7380),hardware,4,1 2,printed base; not longer,
@@ -36,11 +36,11 @@ U2,SN74AHCT1G125DBVR,SOT-23-5,1,all,3.3 V to 5 V data buffer,C7484
 -,"Magnet 10 x 3 x 2 mm N52, magnetised through 2 mm",hardware,16,3,glued,
 -,Soft foam pad 5 x 3 x 2 mm,hardware,9,3,,
 -,Polyimide (Kapton) tape,hardware,1,"3, any metal base",under the controller,
--,"OPTION metal base: Base-plate, 2 mm steel, black powder coat",sheet metal,1,1 2,"4 countersinks 4.6 x 90 deg, no threads",
--,OPTION metal base: Body-for-metal-plate.3mf or Base-for-metal-plate.3mf,3D print,1,1 2,replaces Body.3mf or Base.3mf,
--,OPTION metal base: M2 x 12 countersunk screw (ISO 10642),hardware,4,1 2,replaces the M2 x 10,
--,OPTION metal top: Top-plate (steel) or Top-plate-fr4 (PCB),sheet metal or PCB,1,1 2,bonded with epoxy,
--,OPTION metal top: Top-for-metal-plate.3mf,3D print,1,1 2,replaces Top.3mf,
+-,"OPTION metal base: Base-plate, 2 mm steel, black powder coat",sheet metal,1,1,"4 countersinks 4.6 x 90 deg, no threads",
+-,OPTION metal base: Body-for-metal-plate.3mf,3D print,1,1,replaces Body.3mf,
+-,OPTION metal base: M2 x 12 countersunk screw (ISO 10642),hardware,4,1,replaces the M2 x 10,
+-,OPTION metal top: Top-plate (steel) or Top-plate-fr4 (PCB),sheet metal or PCB,1,1,bonded with epoxy,
+-,OPTION metal top: Top-for-metal-plate.3mf,3D print,1,1,replaces Top.3mf,
 "C36,C37,C38,C39,C40,C41,C42,C43,C44,C47,C52,C53,C54",100n,C_0402_1005Metric,13,all,factory reflow,C1525
 "C45,C46,C50,C51",1u,C_0402_1005Metric,4,all,factory reflow,C52923
 "C48,C49",15p,C_0402_1005Metric,2,all,factory reflow,C88877

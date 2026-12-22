@@ -1,6 +1,18 @@
 # Magnetic edition · UK home assembly
 
-**Budget £116–£232 for one complete Magnetic pad** with powder-coated plates, one set of electronics and four spare bare boards. The lower-cost shopping target below is **£115.79** with locally cut steel and a DIY finish, or **£96.79** if you already have switches, caps, paste and finishing supplies. These are estimates before delivery and any additional taxes, not supplier quotes.
+**One home-built Magnetic pad costs an estimated £70.79–£131.79 plus US$9.66 for the coated steel pair**, before shipping and taxes. This includes four spare bare PCBs.
+
+## JLCCNC online quote · 22 December 2026
+
+The [sheet metal calculator](https://jlccnc.com/sheet-metal-quote) priced one of each uploaded STEP in cold-rolled steel with matte black powder coating and a four-day standard build.
+
+| Part | Detected size (mm) | USD |
+| --- | --- | ---: |
+| [Top](../production/panels/Top-plate.step) | 118.9 × 74 × 1.5 | $4.99 |
+| [Magnetic base](../production/panels/Base-plate-magnetic.step) | 124.5 × 79.6 × 2 | $4.67 |
+| **Pair** | | **$9.66** |
+
+The calculator also showed $25.68 for UPS Express Saver DDP at 0.4 kg. The destination was unverified. Check UK delivery and taxes at checkout. This is a preliminary online quote. Confirm deburring, coating coverage and finished openings against the [drawings](sheet-metal.md) before ordering.
 
 ## Shopping list
 
@@ -12,8 +24,6 @@ Order five bare boards and populate one at home. The target column sets spending
 | One [edge electronics BOM](../production/board/pcba-edge/BOM.csv), 127 placements including all 30 LEDs | £8–£15 | £12 |
 | Frameless stencil covering both faces | £6–£12 | £8 |
 | Paste and flux consumed | £2–£5 | £3 |
-| 1.5 mm steel top and 2 mm steel base | £45–£100 coated | £25 bare |
-| Home finish | Included above | £4 |
 | Translucent PETG ring and two alignment pins | £1 | £1 |
 | [Waveshare OLED at The Pi Hut](https://thepihut.com/products/1-54-oled-display-module-128-x-64) | £11.30 | £11.30 |
 | Alps EC11E15244G1 and 24 mm knob | £5–£10 | £6 |
@@ -21,18 +31,18 @@ Order five bare boards and populate one at home. The target column sets spending
 | 12 MX switches and 12 XDA keycaps | £10–£25 | £12 |
 | [20 N52 bars, 10 × 3 × 2 mm](https://magnetstore.co.uk/block-magnets/10mm-x-3mm-x-2mm-neodymium-block-magnet-n52-0-77kg-pull-2/), 16 used | £9.49 | £9.49 |
 | Gasket pads, display foam, feet, wire, insulation, glue and optional pull-ups | £5–£12 | £5 |
-| **Total** | **£115.79–£231.79** | **£115.79** |
+| **Subtotal excluding plates** | **£70.79–£131.79** | **£86.79** |
 
-The OLED and magnet pack are UK retail listings. The remaining figures are allowances. The low end of the coated range happens to equal the DIY target because the latter budgets more for several other items. Buying whole reels, packs, paste or a spool from scratch can cost more. The board and stencil, steel cutting, BOM availability, minimum quantities and freight need checkout prices.
+The OLED and magnet pack are UK retail listings. The other sterling figures are allowances. Buying full packs or a spool can cost more.
 
 ## Where to save
 
 1. **Order fabrication only.** Use the [Gerbers](../production/board/Macropad-gerbers.zip) and leave JLCPCB assembly off. That removes the previous £94–£106 assembly allowance and the second component set. Use the [placement file](../production/board/pcba-edge/CPL.csv) as a reference for home assembly.
 2. **Keep the stencil.** Use the [edge stencil ZIP](../production/board/pcba-edge/stencil.zip) with both paste layers. Ask for both patterns separately on one [frameless sheet](https://jlcpcb.com/help/article/how-to-order-a-stencil) and check orientation and spacing in the preview. The board exceeds the [100 mm promotional size](https://jlcpcb.com/resources/small-stencil). Follow the [two-sided reflow guide](pcba.md).
-3. **Quote both plates before buying anything else.** Ask a local laser cutter for the two DXFs in cold-rolled mild steel, deburred and uncoated. Keep the specified thicknesses. Protect bare steel against corrosion and test one switch opening after finishing. The top cutouts allow for coating. At the target prices the rest of the build costs £86.79, leaving £13.21 for finished plates to hit £100 without reusing parts.
+3. **Compare delivered costs.** Freight can exceed the steel price. The target leaves £13.21 for both finished plates and all delivery charges to stay under £100 before tax.
 4. **Reuse switches and caps first.** If the steel quotes are high and the magnetic mount is optional, [Glow](../production/edition-2-glow) uses the same lit board. It replaces the steel and magnets with printed parts, inserts and screws.
 
-For an exact panel price, use [JLCCNC's sheet metal service](https://jlccnc.com/help/article/how-to-place-a-sheet-metal-order) with one each of [Top-plate.step](../production/panels/Top-plate.step) and [Base-plate-magnetic.step](../production/panels/Base-plate-magnetic.step). Check [finish and dimensions](sheet-metal.md). The above allowances are independent estimates. UK retail prices are as displayed. Add actual carriage, any VAT still due and courier charges at checkout. Tools, labour, cable and failed prints are excluded.
+Tools, labour, cable and failed prints are excluded.
 
 ### Alternative under consideration
 

@@ -51,15 +51,14 @@ from 13.1 to 14.6 mm.
 | Height from the underside | Edition 1 | Edition 2 | Edition 3 |
 | --- | --- | --- | --- |
 | 0–2 mm | Floor | Floor | Steel base plate |
-| 2–4.5 mm | Body | Base wall | Ring |
-| 4.5–10 mm | Body | Light band | Ring |
-| 10–14.6 mm | Top | Top | Ring, with the steel top plate inside it |
+| 2–10 mm | Body | Ring | Ring |
+| 10–14.6 mm | Top | Ring with inset printed plate | Ring, with the steel top plate inside it |
 
 The edge LEDs are centred at about 7 mm.
 
 ### Fasteners (editions 1 and 2)
 
-| | Printed base | Metal base |
+| | Printed base | Metal base (Standard only) |
 | --- | --- | --- |
 | Screw | M2 x 10 button head, ISO 7380 | M2 x 12 countersunk, ISO 10642 |
 | Thread | M2 x 0.4 | M2 x 0.4 |
@@ -77,7 +76,9 @@ Tighten by hand only.
 | Insert hole | 3.2 mm +0.1/0, 3.55 mm deep | For a 3.5 mm insert. Boss is 6 mm: 1.4 mm wall |
 | Plastic above the insert hole | 1.4 mm | Do not push the insert deeper than flush |
 | Screw clearance hole | 2.4 mm | In base, posts and metal base |
-| Lip to band | 0.15 mm per side | If the band is tight, sand its inside |
+| Standard lip | 0.15 mm per side | Sand the mating edge if tight |
+| Glow plate to ring | 0.30 mm per side | Dry fit before assembly |
+| Glow locating pins | Ø2 × 1.7 mm into Ø2.5 × 2.1 mm | Remove first-layer flare at the holes |
 | Switch opening | 14.0 x 14.0 mm (14.1 in steel, before coating) | Cherry's size. If your printer makes small holes, scale compensation matters here |
 | OLED window | 27.52 x 42.34 mm | Glass + 0.15 mm per side, glass about 1.5 mm thick |
 | USB-C opening | 13 x 7.2 mm (13 x 6.5 above the base plate in edition 3) | Fits a plug body up to 12.35 x 6.5 mm |
@@ -117,7 +118,7 @@ kicad-cli pcb export step --force --user-origin 30x97mm -o case/Macropad-assembl
 "C:/Program Files/KiCad/10.0/bin/python.exe" pcb/export_board.py
 cd case
 python make_assembly.py && python make_magnetic.py && python make_enclosure.py   # writes the SolidCraft scripts (.json)
-solidcraft-cli run Glow.json --save Glow.sc     # likewise GlowPrints, Standard, BasePlate, TopPlate, Panels, PanelPrints,
+solidcraft-cli run Glow.json --save Glow.sc     # likewise GlowPrints, Standard, StandardPrints, BasePlate, TopPlate, Panels, PanelPrints,
                                                 # Magnetic, MagneticBase, Assembled, MagneticAssembled; exports go to production/
 python check_fit.py  # run CheckStandard, CheckGlow, CheckPanels, CheckTravel and CheckTolerance JSON with --results
 python make_panel_drawings.py                   # order drawings

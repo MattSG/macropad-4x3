@@ -16,7 +16,7 @@ assembly = read("Assembled")
 start = next(i for i,c in enumerate(assembly) if c["command"] == "file.insert_step")
 stop = next(i for i,c in enumerate(assembly) if c["command"] == "parts.fastener")
 for name,parts in [("Standard",["Body","Top"]),("Glow",["Base","Band","Top"]),
-                   ("Panels",["Base plate","Base frame","Band","Top frame","Top plate"])]:
+                   ("Panels",["Base plate","Base frame","Top frame","Top plate"])]:
     case = read(name)
     case = case[:next((i for i,c in enumerate(case) if c["command"] == "file.export"),len(case))]
     case += assembly[start:stop if name=="Panels" else None]

@@ -102,8 +102,9 @@ def move(body, z):
 
 HERO = ([54, 32, 6], -.36, .75, 275)
 glow, magnetic = script("Assembled"), script("MagneticAssembled")
-black = [paint("Band", "#202124")]
-path_trace("standard", glow + black, *HERO)
+standard = [c for c in script("Standard") if c["command"] != "file.export"]
+standard += glow[next(i for i,c in enumerate(glow) if c["command"] == "file.insert_step"):]
+path_trace("standard", standard, *HERO)
 lit("glow", glow, "Band", HERO)
 lit("magnetic", magnetic, "Ring", HERO)
 path_trace("glow-off", glow, *HERO)
@@ -115,7 +116,7 @@ exploded("magnetic-exploded", script("MagneticExploded"), **EXPLODED)
 path_trace("top-print", [dict(command="file.insert_mesh", params=dict(path=str(ROOT / "production/edition-2-glow/Top.3mf"), name="Top")),
                          paint("Top", "#6d7480")], [52, 33, 2], -.36, .8, 260)
 mounts = [(2.5, 64.5), (56, 64), (3, 3), (69.5, 3)]
-panels = script("Panels") + [move(b, z) for b, z in (("Base frame", 18), ("Band", 32), ("Top frame", 48), ("Top plate", 66))]
+panels = script("Panels") + [move(b, z) for b, z in (("Base frame", 18), ("Top frame", 48), ("Top plate", 66))]
 panels += [fastener(f"Screw {i}", "countersunk_socket_screw", 12, x, y, -16) for i, (x, y) in enumerate(mounts)]
 exploded("panels-exploded", panels, target=[52, 32, 32], yaw=-.45, pitch=.5, distance=375)
 for name, model in (("bottom", "Assembled"), ("base-plate-underside", "Panels")):

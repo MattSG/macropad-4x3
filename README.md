@@ -5,13 +5,13 @@ A 12-key RGB macropad with a screen that tells you what every key does, and a bi
 | 1. Standard | 2. Glow | 3. Magnetic |
 | --- | --- | --- |
 | ![Standard edition](docs/images/standard.jpg) | ![Glow edition, lit](docs/images/glow.jpg) | ![Magnetic edition, lit](docs/images/magnetic.jpg) |
-| 3D printed, two parts | 3D printed, with a glowing band round the edge | Steel plates on a tall glowing ring, gasket mounted, no screws |
-| Easiest and cheapest | 5.5 mm light band | 12.6 mm of light, soft typing feel |
-| Metal base and top optional | Metal base and top optional | Metal base and top included |
+| 3D printed, two parts | Printed base and inset top, full-height glowing ring | Steel plates on a tall glowing ring, gasket mounted, no screws |
+| Easiest and cheapest | 12.6 mm of light, screw mount | 12.6 mm of light, soft typing feel |
+| Metal base and top optional | Four screws and heat-set inserts | Metal base and top included |
 
 > **Rev 5 is an unbuilt prototype.** The images are CAD renders with simulated lighting. Use the matching PCB, case and firmware. The direct RP2040 needs controlled reflow. [Controller checks](docs/rev5.md) · [Previous module build](https://github.com/MattSG/macropad-4x3/tree/5f18163)
 
-**Magnetic · home assembly** · [£116–£232 estimated with coated steel plates](docs/pricing.md), before delivery and additional taxes. Includes four spare bare PCBs.
+**Magnetic · home assembly** · [£70.79–£131.79 estimated plus $9.66 for both coated plates](docs/pricing.md), before delivery and additional taxes. Includes four spare bare PCBs.
 
 [Controls](#use-it) · [Build guide](#build-it) · [Parts](#parts) · [Order and print](#order-and-print) · [Source files](#repo-layout)
 
@@ -119,7 +119,7 @@ The table covers the lighting and matrix. Include the [controller parts](docs/re
 | --: | --- | --- |
 | 4 | M2 x 3 mm brass heat-set insert, 3.5 mm outside diameter | 1 and 2 |
 | 4 | M2 x 10 mm button-head screw, ISO 7380. No longer, or it pushes through the top | 1 and 2, printed base |
-| 4 | M2 x 12 mm countersunk socket screw, ISO 10642 | 1 and 2, metal base |
+| 4 | M2 x 12 mm countersunk socket screw, ISO 10642 | 1, metal base |
 | 16 | Neodymium bar magnet, 10 x 3 x 2 mm, N52, magnetised through the 2 mm side | 3 |
 | – | Soft foam strip, 2 mm thick, 3 mm wide, about 60 mm | 3 |
 | – | Polyimide (Kapton) tape | Any metal base |
@@ -136,21 +136,21 @@ strippers, multimeter. Use the matching stencil and controlled reflow for the co
 | Edition | Print | Metal |
 | --- | --- | --- |
 | [1. Standard](production/edition-1-standard) | `Body.3mf`, `Top.3mf` | – |
-| [2. Glow](production/edition-2-glow) | `Base.3mf`, `Top.3mf`, and `Band.3mf` in **natural or clear** PETG or PLA | – |
+| [2. Glow](production/edition-2-glow) | Opaque `Base.3mf` and `Top.3mf`, full-height `Band.3mf` in **natural or clear** PETG or PLA | – |
 | [3. Magnetic](production/edition-3-magnetic) | `Ring.3mf` in **natural or clear** PETG or PLA | [`Top-plate`](production/panels) and [`Base-plate-magnetic`](production/panels) |
 
 Use the [Standard assembly pack](production/board/pcba-standard) for edition 1 and the [edge lighting pack](production/board/pcba-edge) for editions 2 and 3. Check [placement and stencil instructions](docs/pcba.md) before uploading.
 
 <details>
-<summary>Optional steel and FR4 panels for Standard and Glow</summary>
+<summary>Optional steel and FR4 panels for Standard</summary>
 
-### Metal panels for editions 1 and 2
+### Metal panels for Standard
 
 Swap the printed floor, the printed face, or both. Print the `...-for-metal-plate.3mf` file in place of the normal part.
 
 | Panel | Order | Print instead of | Adds |
 | --- | --- | --- | --- |
-| Base | [`Base-plate`](production/panels), 2 mm steel | `Body.3mf` or `Base.3mf` | About 130 g, so it stays put |
+| Base | [`Base-plate`](production/panels), 2 mm steel | `Body.3mf` | About 130 g, so it stays put |
 | Top | [`Top-plate`](production/panels), 1.5 mm steel | `Top.3mf` | Metal face, about 60 g |
 | Top, budget | [`Top-plate-fr4-gerbers.zip`](production/panels/Top-plate-fr4-gerbers.zip), a bare circuit board | `Top.3mf` | Any PCB colour, very cheap |
 

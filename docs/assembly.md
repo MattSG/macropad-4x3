@@ -107,13 +107,13 @@ To swap a switch later, squeeze its clips with a switch puller and pull straight
 
 ![Underside with four screws and two button holes](images/bottom.jpg)
 
-1. **Edition 2:** put the translucent band on the base, USB-C notch at the back. In edition 1 the band is part of the body.
-2. Lower the assembly onto it. The lips slide just inside the wall.
+1. **Glow** uses the same outer profile as Magnetic. Print the base with posts up, the top face down and the 12.6 mm translucent ring with its locator holes down. Fit the ring over both printed pins with the USB-C notch at the back.
+2. Lower the board and top together. On Glow the inset plate rests on ten seats. Check that it lies flush all around before tightening. On Standard the top lip fits inside the body.
 3. Fit the four M2 x 10 screws from below, a few turns each in a cross pattern. Finger-tight plus a little: the inserts are in plastic.
    The parts should close without a gap. If not, look for a trapped wire before tightening.
 4. Stick the feet in their recesses, push on the keycaps, then the knob. Leave 3 mm between its skirt and the top surface. Check the click and return.
 
-Building with a metal base or top? See [sheet-metal.md](sheet-metal.md#fit-them-editions-1-and-2).
+Building Standard with a metal base or top? See [sheet-metal.md](sheet-metal.md#fit-them-standard).
 
 The two small holes underneath reach the controller's BOOT and RESET buttons with a paperclip, for reflashing without
 opening the case.

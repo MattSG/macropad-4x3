@@ -4,8 +4,8 @@ from pathlib import Path
 # Editions 1 (standard) and 2 (glow): printed case held by four M2x10 screws from underneath, which go through the
 # base posts and the PCB into M2x3 heat-set inserts in bosses under the top. Edition 3 is in make_magnetic.py.
 #   Glow:     black base, translucent band, black top. The edge LEDs under the PCB shine into the band.
-#   Standard: base and band are one black part, "Body", and the edge LEDs are left off the board.
-# Either can swap the printed floor or face for a sheet metal panel.
+#   Standard: floor and wall are one black part, "Body", and the edge LEDs are left off the board.
+# Standard can swap the printed floor or face for a sheet metal panel.
 # Case coordinates: x = PCB x - 30, y = 97 - PCB y, z up from the underside of the base.
 
 commands = []
@@ -37,7 +37,7 @@ TOP = 14.6          # overall height
 PLATE = 1.5         # MX plate thickness
 FLOOR = 2.0
 WALL = 2.5
-BAND_LOW, BAND_HIGH = 4.5, 10.0     # translucent band; the LEDs are centred at z 7
+ARM_TOP, BAND_HIGH = 4.5, 10.0
 LIP, LIP_GAP, LIP_HEIGHT = .8, .15, .8  # locating lips inside the band
 outer = ((-10.5,-7.0), (114.0,72.6))
 R, KNOB_R = 4.0, 17.0   # knob corner concentric-ish with the 24 mm knob at (92, 10)
@@ -68,24 +68,21 @@ STEEL_CSK = 4.6         # ISO 10642 M2 heads are 3.7-4.1 across: they end up flu
 STEEL_KEY = 14.1        # switch openings in the steel top plate: powder coat takes them back to about 14.0
 feet = [(-5.5,-2),(-5.5,67.5),(108.5,67.5),(96,-1)]
 
-def base(name, high=BAND_LOW, framed=False):
+def base(name, high=FLOOR, framed=False):
     """Floor, wall and posts. high=BAND_HIGH takes the band in as well; framed leaves out the floor for a steel panel."""
     outline(name, 0, 0, high)
     step("solid.chamfer", body=name, distance=1.2, edges=[[40,outer[0][1],0]])
-    if high == BAND_LOW:
-        outline(f"{name} lip", WALL+LIP_GAP, FLOOR, BAND_LOW+LIP_HEIGHT)
-        join(name, f"{name} lip")
-    outline(f"{name} cavity", INNER, FLOOR, TOP)
-    cut(name, f"{name} cavity")
     if high == BAND_HIGH:                               # room for the lip on the top
+        outline(f"{name} cavity", INNER, FLOOR, TOP)
+        cut(name, f"{name} cavity")
         outline(f"{name} rebate", WALL, BAND_HIGH-LIP_HEIGHT-.1, TOP)
         cut(name, f"{name} rebate")
-    box(f"{name} USB-C opening", USB_X-USB_W/2, back-INNER-.5, USB_Z-USB_H/2, USB_W, INNER+1, USB_H, "cut", name)
+        box(f"{name} USB-C opening", USB_X-USB_W/2, back-INNER-.5, USB_Z-USB_H/2, USB_W, INNER+1, USB_H, "cut", name)
     for i,(x,y) in enumerate(mounts,1):
         cylinder(f"{name} post {i}", x, y, FLOOR-.1, 5.6, 8-FLOOR+.1, "join", name)
         if framed:                                      # tie each post to the nearest wall, below the edge lights
             wall, far = (y, back-1) if y > 30 else (outer[0][1]+1, y)
-            box(f"{name} post arm {i}", x-2.8, wall, FLOOR, 5.6, far-wall, BAND_LOW-FLOOR, "join", name)
+            box(f"{name} post arm {i}", x-2.8, wall, FLOOR, 5.6, far-wall, ARM_TOP-FLOOR, "join", name)
         cylinder(f"{name} M2 clearance {i}", x, y, -.1, 2.4, 8.2, "cut", name)
     if framed:
         box(f"{name} floor cut", -20, -20, -1, 150, 110, FLOOR+1, "cut", name)
@@ -99,10 +96,23 @@ def base(name, high=BAND_LOW, framed=False):
         cylinder(f"{name} foot recess {i}", x, y, -.1, 8, .9, "cut", name)
 
 def band():
-    outline("Band", 0, BAND_LOW, BAND_HIGH)
-    outline("Band inside", WALL, BAND_LOW-1, BAND_HIGH+1)
+    # Rigid seats between edge LEDs, at the magnetic case's gasket locations.
+    outline("Band", 0, FLOOR, TOP)
+    step("solid.fillet", body="Band", radius=.8, edges=[[40,outer[0][1],TOP]])
+    outline("Band inside", WALL, FLOOR-1, TOP+1)
     cut("Band", "Band inside")
-    box("USB-C notch", USB_X-USB_W/2, back-WALL-.5, BAND_LOW-1, USB_W, WALL+1, USB_Z+USB_H/2-BAND_LOW+1, "cut", "Band")
+    x0,y0 = outer[0]
+    x1,y1 = outer[1]
+    seats = [(x-2.7,y0+WALL-.1,5.4,4) for x in (20.2,53.2,94)]
+    seats += [(x-2.7,y1-4.4,5.4,2) for x in (22.5,38.5,69,94)]
+    seats += [(x0+WALL-.1,y-2.7,4,5.4) for y in (16.3,56)]
+    seats.append((x1-8,10.8,5.6,5.4))
+    for i,(x,y,w,d) in enumerate(seats,1):
+        box(f"Plate seat {i}",x,y,FLOOR,w,d,TOP-PLATE-FLOOR,"join","Band")
+    for i,(x,y) in enumerate([(-6,56),(94,-2.7)],1):
+        cylinder(f"Locator {i}",x,y,FLOOR-.1,2,1.8,"join","Base")
+        cylinder(f"Locator socket {i}",x,y,FLOOR-.1,2.5,2.2,"cut","Band")
+    box("USB-C opening", USB_X-USB_W/2, back-WALL-.5, FLOOR-1, USB_W, WALL+1, USB_Z+USB_H/2-FLOOR+1, "cut", "Band")
 
 gx, gy, gw, gh = glass
 PLATE_IN = WALL+.3          # the steel top plate is this far inside the outer face, all round
@@ -142,6 +152,9 @@ def top(name, framed=False):
         box(f"{name} OLED module clearance", 73, gy-22.2, BAND_HIGH-LIP_HEIGHT-.1, 37.4, 44.5, TOP-PLATE-BAND_HIGH+LIP_HEIGHT+.1, "cut", name)
     # Room for the OLED module (37.5 x 43) where it comes close to the right wall.
     box(f"{name} OLED module pocket", 110, gy-22, BAND_HIGH-LIP_HEIGHT-.1, 1.1, 44.5, TOP-PLATE-BAND_HIGH+LIP_HEIGHT+.1, "cut", name)
+    bosses(name, framed)
+
+def bosses(name, framed=False):
     for i,(x,y) in enumerate(mounts,1):
         cylinder(f"{name} insert boss {i}", x, y, PCB_TOP+.05, 6, TOP-PLATE-PCB_TOP-.05+(0 if framed else .1), "join", name)
         if framed:
@@ -196,15 +209,16 @@ def flip(body):
     step("solid.move", bodies=[body], axis=[1,0,0], angle=180, origin=[0,(outer[0][1]+outer[1][1])/2,TOP/2])
 
 # The glow edition is what other scripts get when they run this one.
-base("Base"); band(); top("Top")
+base("Base"); band()
+outline("Top", PLATE_IN, TOP-PLATE, TOP)
+bosses("Top")
 colour("Base", BLACK); colour("Band", MILKY, .55); colour("Top", FACE)
 
 if __name__ == "__main__":
     save("Glow")
-    step("solid.move", bodies=["Band"], translate=[0,0,-BAND_LOW])
+    step("solid.move", bodies=["Band"], translate=[0,0,-FLOOR])
     flip("Top")
-    for folder in ("edition-1-standard", "edition-2-glow"):
-        export("Top", f"{folder}/Top.3mf")
+    export("Top", "edition-2-glow/Top.3mf")
     export("Base", "edition-2-glow/Base.3mf")
     export("Band", "edition-2-glow/Band.3mf")
     save("GlowPrints")
@@ -214,6 +228,9 @@ if __name__ == "__main__":
     colour("Body", BLACK); colour("Top", FACE)
     export("Body", "edition-1-standard/Body.3mf")
     save("Standard")
+    flip("Top")
+    export("Top", "edition-1-standard/Top.3mf")
+    save("StandardPrints")
 
     commands.clear()
     base_plate("Base plate", True)
@@ -228,17 +245,14 @@ if __name__ == "__main__":
     export("Top plate", "panels/Top-plate.step")
     save("TopPlate")
 
-    # Both panels fitted to the glow edition, and the printed frames that carry them.
+    # Both panels fitted to the standard edition, and the printed frames that carry them.
     commands.clear()
-    base_plate("Base plate", True); countersinks("Base plate"); base("Base frame", framed=True); band()
+    base_plate("Base plate", True); countersinks("Base plate"); base("Base frame", BAND_HIGH, framed=True)
     top("Top frame", framed=True); top_plate("Top plate")
-    for body, value, opacity in (("Base plate",STEEL,1), ("Base frame",BLACK,1), ("Band",MILKY,.55), ("Top frame",BLACK,1), ("Top plate",FACE,1)):
+    for body, value, opacity in (("Base plate",STEEL,1), ("Base frame",BLACK,1), ("Top frame",BLACK,1), ("Top plate",FACE,1)):
         colour(body, value, opacity)
     save("Panels")
-    export("Base frame", "edition-2-glow/Base-for-metal-plate.3mf")
-    base("Body frame", BAND_HIGH, framed=True)
-    export("Body frame", "edition-1-standard/Body-for-metal-plate.3mf")
+    export("Base frame", "edition-1-standard/Body-for-metal-plate.3mf")
     flip("Top frame")
-    for folder in ("edition-1-standard", "edition-2-glow"):
-        export("Top frame", f"{folder}/Top-for-metal-plate.3mf")
+    export("Top frame", "edition-1-standard/Top-for-metal-plate.3mf")
     save("PanelPrints")

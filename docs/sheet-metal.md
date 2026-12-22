@@ -4,8 +4,8 @@ Three flat steel parts, all in [`production/panels`](../production/panels). Each
 
 | Part | For | Sheet | Holes | Weight |
 | --- | --- | --- | --- | --- |
-| `Base-plate` | Editions 1 and 2, optional | 2.0 mm | 4 countersunk screw holes, 2 button holes | About 150 g |
-| `Top-plate` | Editions 1 and 2, optional. Edition 3 | 1.5 mm | Switches, lights, screen, knob | About 60 g |
+| `Base-plate` | Standard, optional | 2.0 mm | 4 countersunk screw holes, 2 button holes | About 150 g |
+| `Top-plate` | Standard, optional. Edition 3 | 1.5 mm | Switches, lights, screen, knob | About 60 g |
 | `Base-plate-magnetic` | Edition 3 | 2.0 mm | 2 button holes, 2 pin holes | About 150 g |
 
 | | |
@@ -66,11 +66,11 @@ Limits read in December 2026 from their [guidelines](https://jlccnc.com/help/art
 
 ## Circuit-board top plate
 
-For editions 1 and 2 there is a cheap alternative to the steel top: [`Top-plate-fr4-gerbers.zip`](../production/panels/Top-plate-fr4-gerbers.zip).
+For Standard there is a cheap alternative to the steel top: [`Top-plate-fr4-gerbers.zip`](../production/panels/Top-plate-fr4-gerbers.zip).
 Order it as an ordinary 2-layer, 1.6 mm board in any colour. It has no copper, so it is not magnetic and does not work in edition 3.
 It stands 0.1 mm proud of the frame.
 
-## Fit them (editions 1 and 2)
+## Fit them (Standard)
 
 Print the matching `...-for-metal-plate.3mf` parts. The top frame needs supports under its ledge.
 
@@ -87,5 +87,5 @@ Print the matching `...-for-metal-plate.3mf` parts. The top frame needs supports
 2. Cover the inside of the plate under the RP2040 with polyimide tape, leaving the two button holes open. Coating alone can scratch through.
 3. Trim any solder joint or pin under the board that sticks out more than 3 mm.
 4. Lay the plate countersinks down and put the printed frame on it, posts up, USB gaps together.
-5. Add the band (edition 2) and the assembly, and fit the **M2 x 12 countersunk** screws in a cross pattern.
+5. Lower the assembly into the frame, and fit the **M2 x 12 countersunk** screws in a cross pattern.
 6. Stick the feet straight onto the steel, in the corners and clear of the screws.
