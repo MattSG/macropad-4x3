@@ -37,6 +37,12 @@ with no vias in component pads. The edge LEDs' data lane is the copper nearest t
 
 In2 is the ground reference for USB and the controller on the bottom. In1 carries switched LED power around a dedicated 1.1 V core pour under U1. Local bypass capacitors couple that plane to ground at high frequency. Vias stitch the ground pours. U1 and J1 have direct ground connections. Preheat the board when soldering the J1 ground wire.
 
+### Ground return paths
+
+The Rev 5 routing update adds 23 ground stitches to the outer pours. In2 uses 0.20 mm clearance and 0.15 mm minimum copper width. Seven vias near U1 moved to separate overlapping clearances. After refilling, In2 has one connected polygon. The outer ground fills gained about 217 mm² combined against the first Rev 5 layout. These are KiCad fill areas before subtracting drills.
+
+Some nearby holes share a clearance opening, particularly under U1 and at the MX socket holes. Keep the isolation around signal vias and the mechanical holes. Recheck return paths when moving these parts.
+
 ## Cases
 
 All three editions are 124.5 x 79.6 x 14.6 mm without feet, and hold the board at the same height: PCB from 8 to 9.6 mm, 1.5 mm plate

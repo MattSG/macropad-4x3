@@ -91,6 +91,8 @@ Check the [display clearance limits](hardware.md#display-fit) before closing.
 
 ## 7. Join the board and the top
 
+[Top view with all twelve switches and the encoder fitted](images/pcb-top.jpg)
+
 1. Feed the wires through J1 and lower the PCB onto the face-down plate, encoder through its opening. Hold the stack together to turn it over.
 2. Push in the four corner switches. Keep the pins straight, and **support the socket from below with a finger** as you press. Each
    switch must click into the top part and go fully into its socket.

@@ -116,7 +116,7 @@ Order settings for JLCPCB's sheet metal service, countersinks, threads and fitti
 
 | | |
 | --- | --- |
-| ![Board, top side with assembly notes](docs/images/pcb-top-bare.jpg) | ![Board, underside with sockets and RP2040](docs/images/pcb-bottom.jpg) |
+| ![Populated board with MX switches and encoder](docs/images/pcb-top.jpg) | ![Board, underside with sockets and RP2040](docs/images/pcb-bottom.jpg) |
 
 ## Use it
 

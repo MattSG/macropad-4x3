@@ -133,11 +133,14 @@ for f in board.GetFootprints():
         socket = [m for m in f.Models() if "PG1511" in m.m_Filename]
         f.Models().clear()
         for m in socket: f.Models().push_back(m)
-    elif ref not in fitted and kind not in fitted: f.Models().clear()
+    elif ref not in fitted and kind not in fitted:
+        f.Models().clear()
+    elif ref in fitted or kind in fitted:
+        assert len(f.Models()), "Missing 3D model for " + ref
 pcbnew.SaveBoard(sys.argv[1], board)
 """
 SMD = "C,R,D,LED,F,U,Q,Y,S,J2,SOCKET"
-for name, side, fitted in (("pcb-top-bare", "top", "-"), ("pcb-bottom-bare", "bottom", "-"), ("pcb-top-smd", "top", SMD), ("pcb-bottom-smd", "bottom", SMD), ("pcb-bottom", "bottom", SMD + ",U1")):
+for name, side, fitted in (("pcb-top-bare", "top", "-"), ("pcb-bottom-bare", "bottom", "-"), ("pcb-top-smd", "top", SMD), ("pcb-bottom-smd", "bottom", SMD), ("pcb-bottom", "bottom", SMD), ("pcb-top", "top", SMD.replace("SOCKET", "SW,ENC"))):
     if not wanted(name):
         continue
     stage = ROOT / "pcb/stage.kicad_pcb"  # must sit beside the footprint models
