@@ -60,10 +60,10 @@ INNER = WALL+LIP_GAP+LIP    # inside of the lips and of the walls that carry the
 
 # USB-C on the back edge. The socket sits 4.4 mm inside the wall, so the opening takes the cable's plastic grip
 # (12.35 x 6.5 at most by the USB-C spec), centred on the socket at z 4.45.
-USB_X, USB_Z, USB_W, USB_H = 80.8, 4.45, 13.0, 7.2
+USB_X, USB_Z, USB_W, USB_H = 82.4, 4.45, 13.0, 7.2
 back = outer[1][1]
-# Pin holes under the RP2040-Zero BOOT/RESET buttons (module buttons face the floor, U1 at PCB (110.8,41.75)).
-buttons = [("Button 1",(76.23,51.0)),("Button 2",(85.37,51.0))]
+# Pin holes under the RP2040-Zero BOOT/RESET buttons (module buttons face the floor, U1 at PCB (112.4,41.75)).
+buttons = [("Button 1",(77.83,51.0)),("Button 2",(86.97,51.0))]
 STEEL_CSK = 4.6         # ISO 10642 M2 heads are 3.7-4.1 across: they end up flush or just below
 STEEL_KEY = 14.1        # switch openings in the steel top plate: powder coat takes them back to about 14.0
 feet = [(-5.5,-2),(-5.5,67.5),(108.5,67.5),(96,-1)]
@@ -155,7 +155,9 @@ def top(name, framed=False):
 def base_plate(name, countersunk):
     """2 mm sheet metal base. countersunk: for the screwed editions. Without: held by magnets."""
     outline(name, 0, 0, FLOOR)
-    box(f"{name} USB-C notch", USB_X-USB_W/2, back-INNER, -1, USB_W, INNER+1, FLOOR+2, "cut", name)
+    # The USB shell can descend below the top of the steel at full gasket travel.
+    depth = INNER if countersunk else 13.0
+    box(f"{name} USB-C notch", USB_X-USB_W/2, back-depth, -1, USB_W, depth+1, FLOOR+2, "cut", name)
     for label,(x,y) in buttons:
         cylinder(f"{name} {label} hole", x, y, -1, 2.5, FLOOR+2, "cut", name)
     if countersunk:

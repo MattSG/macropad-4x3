@@ -136,7 +136,7 @@ for f in board.GetFootprints():
     elif ref not in fitted and kind not in fitted: f.Models().clear()
 pcbnew.SaveBoard(sys.argv[1], board)
 """
-SMD = "C,R,D,LED,F,U2,SOCKET"
+SMD = "C,R,D,LED,F,U2,U3,SOCKET"
 for name, side, fitted in (("pcb-top-bare", "top", "-"), ("pcb-bottom-bare", "bottom", "-"), ("pcb-top-smd", "top", SMD), ("pcb-bottom-smd", "bottom", SMD), ("pcb-bottom", "bottom", SMD + ",U1")):
     if not wanted(name):
         continue

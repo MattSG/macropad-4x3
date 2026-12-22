@@ -3,7 +3,7 @@
 For all three [editions](../README.md). Edition 3 leaves this guide after step 6.
 
 Parts and tools are listed in the [README](../README.md#parts). Read a step to the end before starting it.
-The pictures are renders of the design files.
+The pictures are renders. Use the [matching stencils or PCBA files](pcba.md). Inspect any factory-fitted parts and skip those placements. Finish both reflow passes before fitting the sockets, controller and encoder.
 
 "Top" is the side with the keys. The RP2040-Zero and the edge LEDs go on the **bottom**.
 
@@ -19,11 +19,9 @@ or chip, and a **bar marks the cathode** (striped end) of a diode. Look around u
 ![Bottom of the PCB with diodes and the buffer chip](images/pcb-bottom-smd.jpg)
 
 1. D1–D12, stripe towards the printed bar.
-2. C14, R1 and U2.
-3. The 12 hot-swap sockets, before the RP2040-Zero, whose edge is close to one of them. The two barrels go into the board, the metal tabs
-   on the pads. Press each socket flat while you solder it, and use plenty of solder: these joints take the force of every switch swap.
-4. **Editions 2 and 3 only:** C15–C32 and LED13–LED30, the edge lights. The LEDs lie on their side: the lens faces **out** over the
-   board edge and pin 1 goes to the dot. Use low heat and flux. Fit all or none, because the data runs through each one to the next.
+2. C14, R1 and U2. Also fit F1, C13 (47 µF), C33 (1 µF), U3, R4 (100 kΩ 1%) and R5 (47 kΩ) on the bottom. U3 pin 1 faces C33 and C13. Measure R4 before fitting it. Mixing it up with R5 raises the limit.
+3. **Editions 2 and 3 only:** C15–C32 and LED13–LED30, the edge lights. The LEDs lie on their side: the lens faces **out** over the
+   board edge and pin 1 goes to the dot. Use controlled reflow. Fit all or none, because the data runs through each one to the next.
 
 For edition 1, leave the C15–C32 and LED13–LED30 pads empty.
 
@@ -31,9 +29,11 @@ For edition 1, leave the C15–C32 and LED13–LED30 pads empty.
 
 ![Top of the PCB with LEDs and capacitors](images/pcb-top-smd.jpg)
 
-1. LED1–LED12, pin 1 to the dot. They melt easily: use low heat (about 300 °C on an iron, brief touches) and flux.
-2. C1–C13 and F1.
+1. LED1–LED12, pin 1 to the dot. Use controlled reflow. The contacts sit mostly under the package.
+2. C1–C12.
 3. R2 and R3, unless your OLED module already has pull-up resistors on SDA and SCL.
+
+Turn over and solder the 12 sockets by hand. Seat the barrels in the plated holes. Hold each body flush while wetting both tabs. Inspect SW4 before fitting the controller. Keep solder out of the contacts.
 
 ## 3. RP2040-Zero
 
@@ -50,11 +50,11 @@ PCB and is about 1 mm tall, so the module must stand **1.2 mm** off the board, n
 
 ## 4. First test
 
-Check with a multimeter that 5V and 3V3 are not shorted to GND. Then:
+Follow the [first-power checks](power.md#first-board-test). Verify VBUS, the switched rail and 3V3 are clear of shorts. Use a current-monitored USB data connection.
 
 1. Hold BOOT and plug in USB. A drive called `RPI-RP2` appears.
 2. Copy [`macropad_4x3_vial.uf2`](../production/firmware/macropad_4x3_vial.uf2) to it. The pad restarts by itself.
-3. All 12 key LEDs should light, and the 18 edge LEDs if fitted. If they stop part way, the fault is at the first dark LED or the one before it.
+3. After USB configuration all 12 key LEDs should light, and the 18 edge LEDs if fitted. If they stop part way, the fault is at the first dark LED or the one before it.
 4. Push a switch into each socket from the top, or bridge the socket's two tabs with tweezers: each one should type its shortcut. (Lock really locks the PC.)
 
 The chain is LED1 to LED12, then LED13 to LED30 around the edge. Fix anything wrong now. The LEDs and diodes are hard to reach later.
@@ -83,16 +83,18 @@ The chain is LED1 to LED12, then LED13 to LED30 around the edge. Fix anything wr
    | 4 | SDA (DIN) |
    | 5 | SCL (CLK) |
 
-4. Push the glass into the window in the top part from below, flush with the face, and tape the module's edges.
-5. Solder the encoder on the top side of the board, including its two side tabs.
+4. Fit the encoder from above, hold it square and solder the pins and both tabs from below. Keep the iron clear of LED17. Leave off the nut and washer.
+5. Cut two **32 × 3 × 2.4 mm** extra-soft insulating foam strips without adhesive. Seat the OLED face down in the window. The glass locates it and the wider PCB rests against the plate. On steel, insulate exposed pads with thin dielectric film.
+6. Lay the strips lengthwise on the module back, centred about 11 mm either side of the glass centreline. Avoid components and flex. Route the five wires in one layer down the centre toward J1. Trim to fit. Never fold excess underneath.
+7. Hold the stack face down. The PCB compresses the rails to 1.9 mm. If the screen rocks, the plate bows or switch clips fail to engage, stop and adjust the foam. The wires must carry no mounting load.
 
-The case assumes glass about 1.5 mm thick. If yours differs, shim the module.
+Check the [display clearance limits](hardware.md#display-fit) before closing.
 
 **Edition 3:** carry on with [magnetic.md](magnetic.md).
 
 ## 7. Join the board and the top
 
-1. Feed the OLED wires through J1 from the top and lower the top part onto the PCB, encoder through its hole.
+1. Feed the wires through J1 and lower the PCB onto the face-down plate, encoder through its opening. Hold the stack together to turn it over.
 2. Push in the four corner switches. Keep the pins straight, and **support the socket from below with a finger** as you press. Each
    switch must click into the top part and go fully into its socket.
 3. Check that the board and top are parallel, then add the other eight.
@@ -110,7 +112,7 @@ To swap a switch later, squeeze its clips with a switch puller and pull straight
 2. Lower the assembly onto it. The lips slide just inside the wall.
 3. Fit the four M2 x 10 screws from below, a few turns each in a cross pattern. Finger-tight plus a little: the inserts are in plastic.
    The parts should close without a gap. If not, look for a trapped wire before tightening.
-4. Stick the feet in their recesses, push on the keycaps, then the knob.
+4. Stick the feet in their recesses, push on the keycaps, then the knob. Leave 3 mm between its skirt and the top surface. Check the click and return.
 
 Building with a metal base or top? See [sheet-metal.md](sheet-metal.md#fit-them-editions-1-and-2).
 
@@ -122,7 +124,7 @@ opening the case.
 | Problem | Check |
 | --- | --- |
 | No USB drive | Charge-only cable; BOOT must be held while plugging in |
-| No LEDs | U2 and R1 joints, F1, first LED orientation; lights may be off (FN + row 3, key 2) |
+| No LEDs | Rev 4 firmware, USB configuration, U3 enable/output, R4, F1, U2, R1 and LED1 orientation; lights may be off (FN + row 3, key 2) |
 | One key dead after a swap | A bent switch pin, or a cracked socket joint |
 | Keys lit, edge dark | Edge lights set to Off in the menu; LED12 and LED13 joints |
 | LEDs stop part way | The first dark LED or the one before it |

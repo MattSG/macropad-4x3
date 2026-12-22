@@ -5,6 +5,8 @@ QMK keyboard for the RP2040, in [`firmware/macropad_4x3`](../firmware/macropad_4
 - [`macropad_4x3_vial.uf2`](../production/firmware/macropad_4x3_vial.uf2): recommended, configurable with Vial
 - [`macropad_4x3_default.uf2`](../production/firmware/macropad_4x3_default.uf2): plain QMK
 
+Rev 4 needs these builds for the GP29 power switch. The [frame limiter](power.md) covers every mode including Vial direct RGB writes.
+
 ## Flash
 
 Enter the bootloader any of these ways, then copy the UF2 to the `RPI-RP2` drive:

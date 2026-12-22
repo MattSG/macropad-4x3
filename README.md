@@ -16,7 +16,9 @@ A 12-key RGB macropad with a screen that tells you what every key does, and a bi
 - **Vial firmware**: remap keys, knob and macros from the browser, no compiling
 - **USB-C** on the back edge, RP2040 inside
 
-> **Status: not built yet.** Board rev 3 passes all electrical and design-rule checks and the firmware runs in an
+> **Keep Rev 4 files together.** The controller, USB cutouts and button holes moved. Older firmware leaves the LED rail off. [Power limits](docs/power.md) · [PCBA and stencils](docs/pcba.md)
+
+> **Status: not built yet.** Board rev 4 passes all electrical and design-rule checks and the firmware runs in an
 > emulator, but nobody has assembled one. The pictures are renders, not photos, and the glow is a mock-up. Expect to
 > adjust something on the first build, and order the minimum board quantity. Edition 3 is the most experimental.
 
@@ -36,11 +38,12 @@ Numbers are per macropad. Spreadsheet: [`Macropad-bom.csv`](production/board/Mac
 | 1 | Alps EC11E15244G1 encoder | 20 mm D-shaft, with push switch |
 | 12 | Kailh MX hot-swap socket, CPG151101S11 (LCSC C2803348) | |
 | 12 | MX switches, 3-pin or 5-pin | |
-| 12 | 1u keycaps | Drawn with XDA; any MX profile fits |
-| 1 | Knob, 24 mm, for a 6 mm D-shaft | Needs an 8 mm recess underneath to clear the encoder nut thread |
+| 12 | 1u keycaps | XDA modelled. Check switch housings and wide skirts before buying a full set. |
+| 1 | Knob, 24 mm, for a 6 mm D-shaft | 8.5 mm diameter × 5 mm deep recess, 3 mm skirt gap |
 | 4 | 8 mm stick-on rubber feet, at least 2 mm tall | |
+| 18 | Straight header pins or stiff wire | Mount controller with 1.2 mm spacer jig |
 | 5 | Thin stranded wires, about 60 mm (30 AWG) | OLED to PCB |
-| – | Thin double-sided tape | Holds the OLED |
+| 2 | 32 × 3 × 2.4 mm extra-soft insulating foam strips | Captive OLED mount |
 
 ### Small parts on the board
 
@@ -49,7 +52,11 @@ Numbers are per macropad. Spreadsheet: [`Macropad-bom.csv`](production/board/Mac
 | 12 | LED1–LED12 | OPSCO SK6812MINI-012 (LCSC C2886570) | 3.7 x 3.5 mm | All |
 | 12 | D1–D12 | 1N4148W | SOD-123 | All |
 | 13 | C1–C12, C14 | 100 nF ceramic | 0603 | All |
-| 1 | C13 | 4.7 µF 10 V ceramic | 1206 | All |
+| 1 | C13 | 47 µF 10 V X5R ceramic | 1206 | All |
+| 1 | C33 | 1 µF X5R ceramic, ≥10 V | 0603 | All |
+| 1 | R4 | 100 kΩ 1% current limit | 0603 | All |
+| 1 | R5 | 47 kΩ enable pull-down | 0603 | All |
+| 1 | U3 | TPS2553DBVR, active high | SOT-23-6 | All |
 | 1 | R1 | 330 Ω | 0603 | All |
 | 2 | R2, R3 | 4.7 kΩ (leave out if your OLED module already has I²C pull-ups) | 0603 | All |
 | 1 | F1 | 0.5 A resettable fuse, 1206L050 | 1206 | All |
@@ -69,7 +76,7 @@ Numbers are per macropad. Spreadsheet: [`Macropad-bom.csv`](production/board/Mac
 | – | Polyimide (Kapton) tape | Any metal base |
 
 **Tools:** soldering iron with a fine tip, solder, flux, tweezers, 1.3 mm hex key (M2 button and countersunk heads), flush cutters, wire
-strippers, multimeter. Hot air or a hot plate makes the LEDs much easier.
+strippers, multimeter. Use the matching stencil and controlled reflow for the LEDs, or order the small parts assembled.
 
 ## Order and print
 

@@ -1,16 +1,16 @@
 (footprint "RP2040-Zero_Underside"
-	(version 20241229)
+	(version 20260206)
 	(generator "pcbnew")
-	(generator_version "9.0")
+	(generator_version "10.0")
 	(layer "F.Cu")
 	(property "Reference" "U1"
 		(at 0 0 180)
-		(layer "B.SilkS")
+		(layer "F.SilkS")
 		(hide yes)
-		(uuid "8dbd8f1b-4979-4a17-9697-e85fe9d81bf9")
+		(uuid "8f10ee0b-f3e0-4b6c-834b-af538dd919dc")
 		(effects
 			(font
-				(size 1.27 1.27)
+				(size 1 1)
 				(thickness 0.15)
 			)
 			(justify mirror)
@@ -19,7 +19,7 @@
 	(property "Value" "Waveshare RP2040-Zero"
 		(at 0 0 180)
 		(layer "B.Fab")
-		(uuid "dea6089d-2886-4ea8-aa09-7992a4e24ee8")
+		(uuid "7266bf59-5648-4839-8f56-1e9c569696de")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -32,7 +32,7 @@
 		(at 0 0 180)
 		(layer "B.Fab")
 		(hide yes)
-		(uuid "dcbb68de-38f7-4705-bfa9-9018a136ef37")
+		(uuid "a76fecdc-e2f8-4d63-a9ec-2bf300e60041")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -45,7 +45,7 @@
 		(at 0 0 180)
 		(layer "B.Fab")
 		(hide yes)
-		(uuid "574b4a26-7277-469f-a7ae-42fa93819099")
+		(uuid "8f755f43-381d-4698-839d-7b0f23dc811c")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -53,6 +53,18 @@
 			)
 			(justify mirror)
 		)
+	)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -9.25 11.85)
+		(end 9.25 -12)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "816c5ea6-9e8d-4db0-a8c2-316e406b6b51")
 	)
 	(pad "L1" thru_hole circle
 		(at 7.62 10.16)
@@ -199,4 +211,15 @@
 		(uuid "868cfb6c-e3a5-4898-9763-bc9723fb1020")
 	)
 	(embedded_fonts no)
+	(model "${KIPRJMOD}/Macropad.3dshapes/RP2040_Zero.stp"
+		(offset
+			(xyz 8.95 11.85 2.3)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 180)
+		)
+	)
 )

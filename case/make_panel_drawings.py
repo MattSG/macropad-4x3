@@ -34,7 +34,7 @@ def sheet(name, title, t, inset, below, holes, windows, notes, notch=False, sect
     left, right = (K, R) if below else (R, K)                 # bottom corners as drawn
     cutout = ""
     if notch:
-        w, d = m["USB_W"], m["INNER"]
+        w, d = m["USB_W"], (13.0 if name == "Base-plate-magnetic" else m["INNER"])
         n = u(m["USB_X"])-w/2
         cutout = f"{to(n,H)} {to(n,H-d)} {to(n+w,H-d)} {to(n+w,H)} "
         hdim(0, n, py(H), OY-7, f"{n:.1f}"); hdim(n, n+w, py(H), OY-7, f"{w:.1f}")

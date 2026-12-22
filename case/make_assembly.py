@@ -35,7 +35,7 @@ for exploded in (False, True):
     pcb_z = 42 if exploded else 8
     plate_raise = 57 if exploded else 0
     caps_z = 89 if exploded else 19.8   # MX stem top 24.8; skirt 5.2 above plate clears 4 mm travel
-    knob_z = 89 if exploded else 16.5   # EC11 H20 shaft tops out at 29.6
+    knob_z = 89 if exploded else 17.6   # EC11 H20 shaft tops out at 29.6
     screw_drop = -14 if exploded else 0
 
     if exploded:
@@ -65,6 +65,12 @@ for exploded in (False, True):
             step("solid.sphere", radius=40, center=[x,y,caps_z+9.1+40-.5], operation="cut", targets=[cap])
             color(cap, "#e3e0d8")
 
+    # Captive, non-adhesive soft foam rails. Uncompressed stock is 2.4 mm.
+    # Keep the centre open for the harness and the rear of the display.
+    for side, x in (("Left",77), ("Right",99)):
+        rail = side + " OLED spring"
+        box(rail, x, 31, 9.6 + (49 if exploded else 0), 3, 32, 2.4 if exploded else 1.9)
+        color(rail, "#ba8150")
     # Waveshare 1.54" OLED: 43 x 37.5 module under the plate, glass flush in the plate aperture.
     box("OLED module PCB", gx-37.5/2, gy-43/2+.3, 11.5+plate_raise, 37.5, 43, 1.6)
     color("OLED module PCB", "#1f4e86")
@@ -85,7 +91,7 @@ for exploded in (False, True):
     step("solid.cylinder", base=[knob_x,knob_y,knob_z-.1], diameter=6.1, height=13.4, operation="cut",
          targets=["Volume knob"])
     # Recess for the M7 bushing (to z 21.1) so the knob clears it.
-    step("solid.cylinder", base=[knob_x,knob_y,knob_z-.1], diameter=8, height=5.2, operation="cut",
+    step("solid.cylinder", base=[knob_x,knob_y,knob_z-.1], diameter=8.5, height=5.2, operation="cut",
          targets=["Volume knob"])
     color("Volume knob", "#3b3d42")
 

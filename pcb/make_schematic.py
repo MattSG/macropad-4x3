@@ -74,8 +74,10 @@ text("USB-C controller / OLED / volume",15.24,251.46)
 text("RGB level shift and supply protection",269.24,251.46)
 for ref,x,y in [("U1",55.88,294.64),("J1",132.08,275.59),("ENC1",205.74,275.59),
                 ("U2",304.8,275.59),("R1",378.46,275.59),("R2",378.46,307.34),("R3",378.46,339.09),("F1",452.12,275.59),
-                ("C13",452.12,307.34),("C14",304.8,307.34)]:
+                ("C13",452.12,307.34),("C14",304.8,307.34),
+                ("U3",551.18,275.59),("C33",551.18,307.34),("R4",632.46,275.59),("R5",632.46,307.34)]:
     symbol(by_ref[ref],x,y)
+text("GP29 enables U3 after USB configuration. R4 sets the LED current limit. FAULT is open drain, unused.", 269.24, 364.49)
 for i in range(1,5):
     symbol(by_ref[f"H{i}"],50.8*i,355.6)
 text("Edge lights: side-firing LEDs on the underside, chained on from LED12",15.24,383.54)
@@ -99,7 +101,7 @@ for name, signal in list(board.GetNetsByName().items()):
     name = str(name)
     if name and not name.startswith(("/", "unconnected-")):
         signal.SetNetname("/" + name)
-for ref, pin in [("LED30","3"),("U1","L4")]:
+for ref, pin in [("LED30","3"),("U3","4")]:
     name = f"unconnected-({ref}-Pad{pin})"
     signal = board.FindNet(name)
     if signal is None:

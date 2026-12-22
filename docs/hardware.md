@@ -11,11 +11,11 @@
 | OLED SDA / SCL / RST | GP4 / GP5 / GP28 |
 | Encoder A / B / push | GP6 / GP7 / GP8 |
 | RGB data | GP27 |
+| Active-high LED rail enable | GP29 |
 
 ## Circuit
 
-- **RGB:** GP27 → SN74AHCT1G125 (3.3 V to 5 V) → 330 Ω → 12 key LEDs → 18 edge LEDs, one chain. 100 nF at each LED, 4.7 µF at the supply, 0.5 A
-  resettable fuse. The firmware caps brightness at 80/255, about 0.34 A for all 30 at full white (estimate).
+- **RGB:** GP27 → SN74AHCT1G125 (3.3 V to 5 V) → 330 Ω → 12 key LEDs → 18 edge LEDs, one chain. 100 nF at each LED, 47 µF at U3 output. F1 and the TPS2553 protect the LED branch. [Power calculations and tests](power.md).
 - **OLED:** SSD1309 on I²C at address 0x3C, 400 kHz.
 - **Encoder:** the push switch is read as an ordinary key.
 - **Switches:** Kailh PG1511 sockets on the underside, land pattern from Kailh's KH-PS2110-07 datasheet. The pin holes are plated
@@ -33,8 +33,7 @@ with no vias in component pads. The edge LEDs' data lane is the copper nearest t
 | **3: 5 V for the LEDs** | **4: signals + ground fill** |
 | ![](images/layer-3-5v.svg) | ![](images/layer-4-bottom.svg) |
 
-Traces cut the ground fill on the outer layers into islands. On a 2-layer board that would be bad practice. Here layer 2 is an unbroken
-ground plane, so return current flows directly under each trace, and vias tie the islands down to that plane.
+In1 is the nearest ground reference for top traces. Bottom traces are closer to the LED supply plane on In2. Local bypass capacitors couple that plane to ground at high frequency. Vias stitch the ground pours. U1, J1 and the encoder ground pins have thermal relief for hand soldering.
 
 ## Cases
 
@@ -81,21 +80,32 @@ Tighten by hand only.
 
 Print the top first and test an insert, a switch and the glass before printing the rest.
 
+## Display fit
+
+The plate traps the 37.5 × 43 mm OLED board against two 2.4 mm foam rails, compressed about 21%. Allow 1.6 mm for the module PCB and 1.5 mm for the glass. The 1.9 mm gap below the display has space for the harness with the connector removed.
+
+The travel fixture tests a 1.35 mm rear-component allowance over an 18.6 × 24 mm central region and a 5 × 11.8 × 1.15 mm wire channel near J1. These are clearance gauges. Measure the actual rear assembly, solder tails, leads and insulation, including features outside those regions. Never force the glass into place.
+
+The modelled MX housing has about 0.71 mm clearance to the LED. Test one switch from each intended family, both locating pegs and the full stroke. The controller edge is about 2.04 mm from the SW4 contact. Set the knob 3 mm above the face with an 8.5 mm diameter recess at least 5 mm deep. Travel checks use 0.8 mm of encoder motion and 0.5 mm of gasket travel.
+
 ## Checked
 
 - KiCad: 0 ERC, 0 DRC, 0 unconnected, 0 schematic mismatches
 - Cases: all three editions and the metal panels checked for collisions against the board in CAD
-- Firmware: QMK lint clean, both builds compile, screens and menu run in the emulator
+- Firmware: both builds compiled. Both UF2 driver tables point to the current limiter. Host tests exercise 100,000 frames.
 
 **Only a prototype can check:** print fit, OLED glass height, real USB current, brightness and evenness of the edge band.
 
 ## Regenerate
 
 ```sh
+kicad-cli pcb export step --force --user-origin 30x97mm -o case/Macropad-assembly.step pcb/Macropad.kicad_pcb
+"C:/Program Files/KiCad/10.0/bin/python.exe" pcb/export_board.py
 cd case
 python make_assembly.py && python make_magnetic.py && python make_enclosure.py   # writes the SolidCraft scripts (.json)
 solidcraft-cli run Glow.json --save Glow.sc     # likewise GlowPrints, Standard, BasePlate, TopPlate, Panels, PanelPrints,
                                                 # Magnetic, MagneticBase, Assembled, MagneticAssembled; exports go to production/
+python check_fit.py  # run CheckStandard, CheckGlow, CheckPanels and CheckTravel JSON with --results
 python make_panel_drawings.py                   # order drawings
 cd ../pcb && "C:/Program Files/KiCad/10.0/bin/python.exe" make_top_plate.py      # circuit-board top plate
 cd .. && python docs/make_images.py             # images in docs/images (needs Pillow)

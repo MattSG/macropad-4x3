@@ -22,7 +22,7 @@ USB_TOP = 8.5                     # taller than on the screwed case: the socket 
 
 # Posts stand between the edge LEDs. (side, position along that side)
 magnets = [("F", 3.5), ("F", 36.8), ("F", 69), ("B", 5), ("B", 54.7), ("B", 105), ("L", 33.2), ("R", 13.5)]
-pads = [("F", 20.2), ("F", 53.2), ("F", 94), ("B", 22.5), ("B", 38.5), ("B", 69), ("B", 90), ("L", 16.3), ("L", 56)]
+pads = [("F", 20.2), ("F", 53.2), ("F", 94), ("B", 22.5), ("B", 38.5), ("B", 69), ("B", 94), ("L", 16.3), ("L", 56)]
 pins = [(-6, 56), (94, -2.7)]   # 1.75 mm filament pins line the ring up with the base
 
 def side_box(side, at, length, near, far):
