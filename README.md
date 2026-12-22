@@ -1,8 +1,10 @@
-# Macropad 4x3
+# Macropad 4×3 · Rev 5
 
-Twelve hot-swap MX keys, an OLED key legend and a programmable dial. One four-layer USB-C board fits both mounts.
+Twelve hot-swappable MX keys, a 1.54-inch OLED that follows your keymap and a push dial for volume and settings. One USB-C cable powers the RP2040, key lights and optional edge lighting.
 
-[Print files](#order-and-print) · [Parts](#parts) · [Assembly](#build-it) · [Controls](#use-it) · [PCB layers and checks](docs/hardware.md#layers)
+[Cases](#choose-a-case) · [Parts](#parts) · [Order and print](#order-and-print) · [Assembly](#build-it) · [First boot](#first-boot) · [Setup](#set-up-vial) · [Controls](#use-it) · [PCB layers](#pcb-layout)
+
+## Choose a case
 
 | Printed · keys only | Printed · edge RGB | Magnetic · edge RGB |
 | --- | --- | --- |
@@ -11,18 +13,7 @@ Twelve hot-swap MX keys, an OLED key legend and a programmable dial. One four-la
 
 **Skipping edge lighting?** Leave LED13–LED30 and C15–C32 empty. All twelve key LEDs still work. The opaque printed body includes the wall. The magnetic mount always needs its structural ring.
 
-> **Rev 5 is an unbuilt prototype.** The images are CAD renders with simulated lighting. Use the matching PCB, case and firmware. The direct RP2040 needs controlled reflow. [Controller checks](docs/rev5.md)
-
-**Magnetic · home assembly** · [£61.30–£122.30 estimated plus six O-rings, eight N52 rods and two coated plates](docs/pricing.md), before delivery and additional taxes. Includes four spare bare PCBs.
-
-[PCB review](docs/hardware.md#ground-return-paths) · [Power limits and first test](docs/power.md) · [Source files](#repo-layout)
-
-- **12 hot-swap keys** (Kailh sockets, 3-pin or 5-pin MX switches) with per-key RGB
-- **1.54" OLED** with a live key legend for the active layer, plus a settings menu
-- **24 mm knob**: turn, tap and hold are all configurable
-- **Edge lighting** (optional): 18 side-firing LEDs, controlled separately from the keys
-- **Vial firmware**: remap keys, knob and macros from the browser, no compiling
-- **USB-C** on the back edge, RP2040 inside
+> **Unbuilt prototype.** These are CAD renders with simulated lighting. All versions use the same Rev 5 PCB. The RP2040 and fine-pitch parts require controlled reflow. Review the [controller requirements](docs/hardware.md#controller-circuit) before ordering.
 
 <details>
 <summary>See both mounts with the LEDs off</summary>
@@ -33,80 +24,9 @@ Twelve hot-swap MX keys, an OLED key legend and a programmable dial. One four-la
 
 </details>
 
-## Use it
-
-![Top view showing the twelve switches, OLED key legend and volume dial](docs/images/top-down.jpg)
-
-Out of the box (Windows shortcuts):
-
-| | 1 | 2 | 3 | 4 |
-| --- | --- | --- | --- | --- |
-| **Row 1** | Undo | Redo | Copy | Paste |
-| **Row 2** | Snip | Task view | Desktop | Lock |
-| **Row 3** | Previous | Play/pause | Next | Mic mute |
-
-**Knob:** turn for volume, tap to mute, hold for the FN layer, hold about 0.7 s and release for the settings menu.
-
-<img src="docs/images/oled-demo.gif" align="right" height="360" alt="The OLED in the emulator">
-
-While the knob is held (FN):
-
-| | 1 | 2 | 3 | 4 |
-| --- | --- | --- | --- | --- |
-| **Row 1** | Files | Calculator | Task manager | MACRO layer on/off |
-| **Row 2** | Record 1 | Play 1 | Record 2 | Play 2 |
-| **Row 3** | Menu | Lights on/off | Clipboard | Bootloader |
-
-The screen always lists the keys of the layer you are on, so there is nothing to memorise.
-The MACRO layer sends F13–F24, for binding in OBS, Discord, AutoHotkey and so on.
-
-**Edge lights** have their own cards in the settings menu: off, match the keys, solid, breathe or spin, plus hue and level.
-
-**Change anything:** open [vial.rocks](https://vial.rocks) in Chrome or Edge with the pad plugged in. If it asks to
-unlock, hold the top-left key and the knob. More in [docs/firmware.md](docs/firmware.md).
-
-<br clear="right">
-
-## Build it
-
-| Printed · screw mount | Magnetic · gasket mount |
-| --- | --- |
-| ![Printed mount, exploded](docs/images/glow-exploded.jpg) | ![Magnetic mount, exploded](docs/images/magnetic-exploded.jpg) |
-| Six screws and six heat-set inserts clamp the printed parts together. | **Eight upright Ø4 × 10 mm N52 magnets** hold both plates. Six replaceable O-rings support the switch plate. |
-
-<details>
-<summary>Magnetic mount · how the eight rods fit</summary>
-
-![Eight cylindrical magnets aligned with the bores under the ring](docs/images/magnetic-rods.jpg)
-
-Insert one axially magnetised rod into each large bore from underneath. The two smaller holes take filament alignment pins. Slip the six rings over the steel tabs before seating the plate. [Assembly and retention test](docs/magnetic.md#build).
-
-</details>
-
-1. Choose a mount above. Check the [parts list](#parts) and [order the matching files](#order-and-print).
-2. Follow the [assembly guide](docs/assembly.md) through board inspection, [first power](docs/power.md#first-board-test) and [flashing](docs/firmware.md#flash).
-3. Fit the display and encoder. Continue with the [screw-mounted case](docs/assembly.md#7-join-the-board-and-the-top) or the [magnetic case](docs/magnetic.md).
-
-| Switch side | Controller side |
-| --- | --- |
-| ![Populated board with MX switches and encoder](docs/images/pcb-top.jpg) | ![Board, underside with sockets and RP2040](docs/images/pcb-bottom.jpg) |
-
-<details>
-<summary>Assembly close-ups · reflow, sockets and the printed case</summary>
-
-| Key side after reflow | Controller side with sockets fitted |
-| --- | --- |
-| ![Key LEDs and capacitors before switches](docs/images/pcb-top-smd.jpg) | ![Controller, side LEDs and hot-swap sockets](docs/images/pcb-bottom-smd.jpg) |
-| **Printed top · six insert bosses** | **Printed base · screws and button access** |
-| ![Printed top face down](docs/images/top-print.jpg) | ![Underside with screw heads and button holes](docs/images/bottom.jpg) |
-
-The edge RGB build is shown. For keys only, leave the perimeter LEDs and their capacitors off. Fit the sockets by hand after both reflow passes.
-
-</details>
-
 ## Parts
 
-Numbers are per macropad. Spreadsheet: [`Macropad-bom.csv`](production/board/Macropad-bom.csv).
+Use the complete parts list for the controller, LEDs, passives and hardware. Quantities are for one pad. [`Macropad-bom.csv`](production/board/Macropad-bom.csv).
 
 ### Shared parts
 
@@ -124,31 +44,6 @@ Numbers are per macropad. Spreadsheet: [`Macropad-bom.csv`](production/board/Mac
 | 5 | Thin stranded wires, about 60 mm (30 AWG) | OLED to PCB |
 | 3 | 25, 12 and 10 mm lengths of 3 × 2.4 mm extra-soft insulating foam strips | Captive OLED mount |
 
-<details>
-<summary>Lighting, protection and switch matrix parts</summary>
-
-The table covers the lighting and matrix. Include the [controller parts](docs/rev5.md) and use the complete [placement lists](docs/pcba.md) for assembly.
-
-| Qty | Ref | Part | Package | Use |
-| --: | --- | --- | --- | --- |
-| 12 | LED1–LED12 | OPSCO SK6812MINI-012 (LCSC C2886570) | 3.7 x 3.5 mm | All |
-| 12 | D1–D12 | 1N4148W | SOD-123 | All |
-| 13 | C1–C12, C14 | 100 nF ceramic | 0603 | All |
-| 1 | C13 | 47 µF 10 V X5R ceramic | 1206 | All |
-| 2 | C34, C35 | Panasonic 10TPE330M, 330 µF 10 V polymer, **polarised** | 7343 | All |
-| 1 | C33 | 1 µF X5R ceramic, ≥10 V | 0603 | All |
-| 1 | R4 | 100 kΩ 1% current limit | 0603 | All |
-| 1 | R5 | 47 kΩ enable pull-down | 0603 | All |
-| 1 | U3 | TPS2553DBVR, active high | SOT-23-6 | All |
-| 1 | R1 | 330 Ω | 0603 | All |
-| 2 | R2, R3 | 4.7 kΩ (leave out if your OLED module already has I²C pull-ups) | 0603 | All |
-| 1 | F1 | 1.5 A resettable fuse, SL1206150 | 1206 | All |
-| 1 | U2 | SN74AHCT1G125DBVR | SOT-23-5 | All |
-| 18 | LED13–LED30 | OPSCO SK6812SIDE-A-S, side-firing (LCSC C5378737) | 4.0 x 1.6 mm | Edge lighting |
-| 18 | C15–C32 | 100 nF ceramic | 0603 | Edge lighting |
-
-</details>
-
 ### Case hardware
 
 | Qty | Part | Use |
@@ -164,9 +59,13 @@ The table covers the lighting and matrix. Include the [controller parts](docs/re
 **Tools:** soldering iron with a fine tip, solder, flux, tweezers, 1.3 mm hex key (M2 button heads), flush cutters, wire
 strippers, multimeter. Use the matching stencil and controlled reflow for the controller and LEDs, or order double-sided assembly.
 
+**Magnetic · home assembly** · [£61.30–£122.30 estimated plus six O-rings, eight N52 rods and two coated plates](docs/pricing.md), before delivery and additional taxes. Includes four spare bare PCBs.
+
 ## Order and print
 
-**PCB.** Upload [`Macropad-gerbers.zip`](production/board/Macropad-gerbers.zip) to JLCPCB or similar: 4 layers, 1.6 mm, with 35 µm finished outer copper, power and local ground on In1, and ground on In2. Check the stack-up and [assembly instructions](docs/pcba.md) before ordering.
+**PCB.** Upload [`Macropad-gerbers.zip`](production/board/Macropad-gerbers.zip) to JLCPCB or similar: 4 layers, 1.6 mm, with 35 µm finished outer copper, power and local ground on In1, and ground on In2. Check the stack-up and [assembly instructions](docs/pcba.md) before ordering. Order individually routed boards. The copper pours approach the edge to 0.4 mm.
+
+Use [keys only](production/board/pcba-keys) or [edge RGB](production/board/pcba-edge) for the BOM, placements and stencil. Both use the same Gerbers and firmware. [Assembly notes](docs/pcba.md).
 
 **Choose one row.** Print in PLA or PETG, base down and printed top face down. The printed case is 131 × 79.6 mm. Use a matching six-screw set. The earlier four-screw parts are narrower. Magnetic is 124.5 × 82.1 mm. Use the matching ring and both revised plates together.
 
@@ -176,7 +75,86 @@ strippers, multimeter. Use the matching stencil and controlled reflow for the co
 | [Printed, edge RGB](production/printed) | `Top.3mf` + `Base.3mf` + translucent `Band.3mf` | None |
 | [Magnetic](production/magnetic) | `Ring.3mf` with eight rod bores, translucent for RGB or opaque for keys only | [Top-plate and Base-plate-magnetic](docs/sheet-metal.md) |
 
-Use [keys only](production/board/pcba-keys) or [edge RGB](production/board/pcba-edge) for the BOM, placements and stencil. Both use the same Gerbers and firmware. [Assembly notes](docs/pcba.md).
+## Build it
+
+| Printed · screw mount | Magnetic · gasket mount |
+| --- | --- |
+| ![Printed mount, exploded](docs/images/glow-exploded.jpg) | ![Magnetic mount, exploded](docs/images/magnetic-exploded.jpg) |
+| Six screws and six heat-set inserts clamp the printed parts together. | **Eight upright Ø4 × 10 mm N52 magnets** hold both plates. Six replaceable O-rings support the switch plate. |
+
+Follow the [assembly guide](docs/assembly.md) through steps 1–3. Reflow both faces before fitting sockets. Inspect USB-C, the controller and LED orientation under magnification.
+
+## First boot
+
+1. Follow the [first-power checklist](docs/power.md#first-board-test). Hold **BOOT** while connecting a current-monitored USB data cable. Release it when **RPI-RP2** appears.
+2. Copy [Vial firmware](production/firmware/macropad_4x3_vial.uf2) to the drive. The pad restarts automatically. [Plain QMK](production/firmware/macropad_4x3_default.uf2) is also available.
+3. Check all 12 key lights and any fitted edge LEDs. Test the sockets. The Lock key will lock Windows.
+
+## Fit the display and close the case
+
+1. For the printed case, fit the inserts in step 5. Both mounts need step 6 for the encoder and five-wire OLED. Set the module to I²C before fitting it.
+2. Add [optional plate foam](docs/assembly.md#optional-plate-foam) before joining the PCB and plate. Support each socket from behind when fitting switches.
+3. Finish the [printed case](docs/assembly.md#7-join-the-board-and-the-top) or follow the [magnetic assembly and retention test](docs/magnetic.md#build).
+
+| Switch side | Controller side |
+| --- | --- |
+| ![Populated board with MX switches and encoder](docs/images/pcb-top.jpg) | ![Board, underside with sockets and RP2040](docs/images/pcb-bottom.jpg) |
+
+<details>
+<summary>Assembly views and mounting hardware</summary>
+
+| Key side after reflow | Controller side after reflow, before sockets |
+| --- | --- |
+| ![Key LEDs and capacitors before switches](docs/images/pcb-top-smd.jpg) | ![Controller, side LEDs and hot-swap sockets](docs/images/pcb-bottom-smd.jpg) |
+| **Printed top · six insert bosses** | **Printed base · screws and button access** |
+| ![Printed top face down](docs/images/top-print.jpg) | ![Underside with screw heads and button holes](docs/images/bottom.jpg) |
+
+| Magnetic frame and rods | Steel plate with six O-rings |
+| --- | --- |
+| ![Magnet bores](docs/images/magnetic-rods.jpg) | ![O-rings on plate tabs](docs/images/plate-rings.jpg) |
+
+</details>
+
+## Set up Vial
+
+With Vial firmware installed, open [Vial](https://vial.rocks) in Chrome or Edge. If asked to unlock, hold the top-left key and dial together. Keep the dial’s layer-tap binding to retain FN.
+
+[Recovery and firmware builds](docs/firmware.md) · [Troubleshooting](docs/assembly.md#something-is-wrong)
+
+## Use it
+
+![Top view showing the twelve switches, OLED key legend and volume dial](docs/images/top-down.jpg)
+
+### Default Windows shortcuts
+
+| | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- |
+| **Row 1** | Undo | Redo | Copy | Paste |
+| **Row 2** | Snip | Task view | Desktop | Lock |
+| **Row 3** | Previous | Play/pause | Next | Mic mute |
+
+Turn the dial for volume or tap to mute.
+
+<img src="docs/images/oled-demo.gif" align="right" height="360" alt="The OLED in the emulator">
+
+### Hold the dial for FN
+
+| | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- |
+| **Row 1** | Files | Calculator | Task manager | MACRO layer on/off |
+| **Row 2** | Record 1 | Play 1 | Record 2 | Play 2 |
+| **Row 3** | Menu | Lights on/off | Clipboard | Bootloader |
+
+
+The MACRO layer sends F13–F24, for binding in OBS, Discord, AutoHotkey and so on.
+
+**Settings** · Hold the dial for about 0.7 seconds and release. Turn to select, press to edit, turn to adjust and press to save. Any key exits. Use Flip for an inverted display and Knob dir for reversed rotation.
+
+**Edge lights** have their own cards in the settings menu: off, match the keys, solid, breathe or spin, plus hue and level.
+
+<br clear="right">
+
+To record a temporary macro, hold the dial and press Record 1. Type the sequence, then use Record 1 again to stop. Play 1 replays it. Use Vial for macros that survive unplugging.
 
 ## PCB layout
 
@@ -188,7 +166,8 @@ Use [keys only](production/board/pcba-keys) or [edge RGB](production/board/pcba-
 
 The closest trace is 0.72 mm from the board edge. The USB data routes stay on the bottom over ground. See the [four copper layers and layout checks](docs/hardware.md#layers) before changing the stack-up.
 
-## Under the switches
+<details>
+<summary>Bare board and silkscreen</summary>
 
 | Bare PCB · key side | Bare PCB · controller side |
 | --- | --- |
@@ -196,15 +175,8 @@ The closest trace is 0.72 mm from the board edge. The USB data routes stay on th
 
 Look under the display for the ring and targeting reticle. The angled **MSG** monogram sits by the encoder. The bottom edge carries the wake-up message.
 
-## Repo layout
+</details>
 
-| Folder | Contents |
-| --- | --- |
-| [`production/`](production) | Everything to order, print and flash |
-| &nbsp;&nbsp;`board/`, `firmware/` | Shared Gerbers, schematic and UF2 files, plus separate keys-only and edge-lighting assembly packs |
-| &nbsp;&nbsp;`printed/`, `magnetic/` | 3MF files to print |
-| &nbsp;&nbsp;`panels/` | Steel plates: STEP, DXF, order drawing |
-| [`docs/`](docs) | [Assembly](docs/assembly.md), [magnetic mount](docs/magnetic.md), [sheet metal](docs/sheet-metal.md), [firmware](docs/firmware.md), [hardware notes](docs/hardware.md) |
-| [`pcb/`](pcb) | KiCad 10 project |
-| [`case/`](case) | SolidCraft models and the scripts that build them |
-| [`firmware/`](firmware) | QMK/Vial keyboard, OLED emulator, font and icon tools |
+## Design files
+
+[KiCad project](pcb) · [Schematic](production/board/Macropad-schematic.pdf) · [Hardware checks and regeneration](docs/hardware.md) · [SolidCraft cases](case) · [Firmware source](firmware) · [Production files](production)

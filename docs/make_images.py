@@ -150,7 +150,9 @@ board = pcbnew.LoadBoard("Macropad.kicad_pcb"); fitted = sys.argv[2].split(",")
 for f in board.GetFootprints():
     ref = f.GetReference()
     kind = ref.rstrip("0123456789")
-    if kind == "SW" and "SOCKET" in fitted:
+    if ref in ("R2", "R3") and "PULLUPS" not in fitted:
+        f.Models().clear()
+    elif kind == "SW" and "SOCKET" in fitted:
         socket = [m for m in f.Models() if "PG1511" in m.m_Filename]
         f.Models().clear()
         for m in socket: f.Models().push_back(m)
@@ -160,8 +162,8 @@ for f in board.GetFootprints():
         assert len(f.Models()), "Missing 3D model for " + ref
 pcbnew.SaveBoard(sys.argv[1], board)
 """
-SMD = "C,R,D,LED,F,U,Q,Y,S,J2,SOCKET"
-for name, side, fitted in (("pcb-top-bare", "top", "-"), ("pcb-bottom-bare", "bottom", "-"), ("pcb-top-smd", "top", SMD), ("pcb-bottom-smd", "bottom", SMD), ("pcb-bottom", "bottom", SMD), ("pcb-top", "top", SMD.replace("SOCKET", "SW,ENC"))):
+SMD = "C,R,D,LED,F,U,Q,Y,S,J2"
+for name, side, fitted in (("pcb-top-bare", "top", "-"), ("pcb-bottom-bare", "bottom", "-"), ("pcb-top-smd", "top", SMD), ("pcb-bottom-smd", "bottom", SMD), ("pcb-bottom", "bottom", SMD + ",SOCKET"), ("pcb-top", "top", SMD + ",SW,ENC")):
     if not wanted(name):
         continue
     stage = ROOT / "pcb/stage.kicad_pcb"  # must sit beside the footprint models

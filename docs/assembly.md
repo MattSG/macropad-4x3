@@ -20,7 +20,7 @@ or chip, and a **bar marks the cathode** (striped end) of a diode. Look around u
 
 Inspect the 0.42 mm gap between C53 and J2 under magnification after reflow. Check USB-C contacts and shell joints before soldering the sockets.
 
-Use the entire bottom CPL, including U1, U4, U6, J2, S1, S2, Y1 and their passives.
+Use every bottom-side entry in your selected CPL, including U1, U4, U6, J2, S1, S2, Y1 and their passives.
 
 1. D1–D12, stripe towards the printed bar.
 2. C14, R1 and U2. Also fit F1, C13 (47 µF), C33 (1 µF), C34 and C35 (330 µF each), U3, R4 (100 kΩ 1%) and R5 (47 kΩ) on the bottom. **C34 and C35 are polarised.** Their stripe marks positive. Match it to pad 1, on the J1 side. The diode stripes instead mark negative. U3 pin 1 faces C33 and C13. Measure R4 before fitting it. Mixing it up with R5 raises the limit.
@@ -33,11 +33,11 @@ For keys only, leave the C15–C32 and LED13–LED30 pads empty.
 
 ![Top of the PCB with LEDs and capacitors](images/pcb-top-smd.jpg)
 
-Use the entire top CPL, including U5, U7, Q1, Q2 and their passives.
+Use every top-side entry in your selected CPL, including U5, U7, Q1, Q2 and their passives.
 
 1. LED1–LED12, pin 1 to the dot. Use controlled reflow. The contacts sit mostly under the package.
 2. C1–C12.
-3. R2 and R3, unless your OLED module already has pull-up resistors on SDA and SCL.
+3. After reflow, hand-fit R2 and R3 only if the OLED lacks SDA and SCL pull-ups. Both assembly packs omit them.
 
 Turn over and solder the 12 sockets by hand. Seat the barrels in the plated holes. Hold each body flush while wetting both tabs. Inspect SW4 and the gap to S2. Keep solder out of the contacts.
 
