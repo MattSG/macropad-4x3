@@ -1,12 +1,12 @@
-# Rev 5 USB-C and RGB power
+# Rev 6 USB-C and RGB power
 
 Use a USB **data** port. Both builds request 500 mA. GP2 keeps the lighting off until configuration, waits 40 ms for the reservoir and cuts power on suspend. A charger alone cannot configure the keyboard. This is 5 V Type-C current detection without USB PD.
 
-| Advertised source | GP0 / GP1 | ILIM network | Approximate switch threshold | RGB dynamic budget | All 30 white at maximum request |
+| Advertised source | GP0 / GP1 | ILIM network | Approximate switch threshold | RGB dynamic budget | All 34 white at maximum request |
 |---|---|---|---|---|---|
-| Default or ambiguous | low / low | 100 kΩ | 232–306 mA | 150 mA | 35/255 |
-| 1.5 A | high / low | 100 ∥ 33 kΩ | 956–1134 mA | 750 mA | 177/255 |
-| 3 A | high / high | 100 ∥ 33 ∥ 56 kΩ | 1388–1600 mA | 1080 mA | 255/255 |
+| Default or ambiguous | low / low | 100 kΩ | 232–306 mA | 150 mA | 31/255 |
+| 1.5 A | high / low | 100 ∥ 33 kΩ | 956–1134 mA | 750 mA | 156/255 |
+| 3 A | high / high | 100 ∥ 33 ∥ 56 kΩ | 1388–1600 mA | 1080 mA | 225/255 |
 
 The firmware scales each frame before DMA, including Vial writes. Default mode also caps each channel at 80. Selected brightness, colour, active pixel count and the diffuser all affect appearance. Values above assume 12 mA per channel and exclude idle current. They are estimates. PWM peak current can exceed frame averages.
 
@@ -20,7 +20,7 @@ C33 bypasses U3 input. C13 and the two 330 µF polymer capacitors are downstream
 
 1. With power disconnected, inspect both sides under magnification. Verify the positive bands on C34 and C35 face J1. Verify R4 is 100 kΩ and R5 is 47 kΩ. Check VBUS, FUSED, +5V_LED and 3V3 for shorts to ground. Inspect U3 orientation and solder bridges.
 2. Use a protected, metered USB data source. Start in BOOT mode. EN should be low and the LED rail should discharge. Stop if the controller heats, the source limits or the LEDs power up unexpectedly.
-3. Flash Rev 5 and check enumeration. EN should rise to about 3.3 V. Measure IN at C33 and OUT at C13. Verify normal operation before adding the display, then repeat with the display connected.
+3. Flash Rev 6 and check enumeration. EN should rise to about 3.3 V. Measure IN at C33 and OUT at C13. Verify normal operation before adding the display, then repeat with the display connected.
 4. Test all-white keys and matching edges, maximum display brightness, animations, recording and rapid mode changes. Measure total USB current, including startup, and scope C13 and the last pixel for droop. Stop on resets, flicker, limiting, excess heating or sustained draw above the advertised limit (500 mA on default ports). Check the data buffer has its rated supply. Reduce the firmware budget if required. Do not reduce R4 to get more brightness.
 5. Suspend, resume and unplug. Verify EN drops on suspend and lighting recovers on resume. Measure pre-configuration and suspend current separately. The controller and OLED remain connected to power. These states require bench testing before claiming USB compliance.
 6. Start at USB default. Repeat in both orientations on 1.5 A and 3 A data ports. Monitor GP0 and GP1, test a falling advertisement under load and verify that suspended and reset states return to low.

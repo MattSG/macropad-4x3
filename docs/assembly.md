@@ -7,7 +7,7 @@ The pictures are renders. Use the [matching stencils or PCBA files](pcba.md). In
 
 "Top" is the side with the keys. The controller and the edge LEDs go on the **bottom**.
 
-The board helps you: keys are labelled K1 to K12, selected part values are printed on it, a **dot marks pin 1** of an LED
+The board helps you: keys are labelled K1 to K16, selected part values are printed on it, a **dot marks pin 1** of an LED
 or chip, and a **bar marks the cathode** (striped end) of a diode. Look around under the screen before you cover it.
 
 | | |
@@ -22,7 +22,7 @@ Inspect the 0.42 mm gap between C53 and J2 under magnification after reflow. Che
 
 Use every bottom-side entry in your selected CPL, including U1, U4, U6, J2, S1, S2, Y1 and their passives.
 
-1. D1–D12, stripe towards the printed bar.
+1. D1–D16, stripe towards the printed bar.
 2. C14, R1 and U2. Also fit F1, C13 (47 µF), C33 (1 µF), C34 and C35 (330 µF each), U3, R4 (100 kΩ 1%) and R5 (47 kΩ) on the bottom. **C34 and C35 are polarised.** Their stripe marks positive. Match it to pad 1, on the J1 side. The diode stripes instead mark negative. U3 pin 1 faces C33 and C13. Measure R4 before fitting it. Mixing it up with R5 raises the limit.
 3. **Edge lighting only** fit C15–C32 and LED13–LED30, the edge lights. The LEDs lie on their side: the lens faces **out** over the
    board edge and pin 1 goes to the dot. Use controlled reflow. Fit all or none, because the data runs through each one to the next.
@@ -35,11 +35,11 @@ For keys only, leave the C15–C32 and LED13–LED30 pads empty.
 
 Use every top-side entry in your selected CPL, including U5, U7, Q1, Q2 and their passives.
 
-1. LED1–LED12, pin 1 to the dot. Use controlled reflow. The contacts sit mostly under the package.
-2. C1–C12.
+1. LED1–LED12 and LED31–LED34, pin 1 to the dot. Use controlled reflow. The contacts sit mostly under the package.
+2. C1–C12 and C55–C58.
 3. After reflow, hand-fit R2 and R3 only if the OLED lacks SDA and SCL pull-ups. Both assembly packs omit them.
 
-Turn over and solder the 12 sockets by hand. Seat the barrels in the plated holes. Hold each body flush while wetting both tabs. Inspect SW4 and the gap to S2. Keep solder out of the contacts.
+Turn over and solder the 16 sockets by hand. Seat the barrels in the plated holes. Hold each body flush while wetting both tabs. Inspect SW4 and the gap to S2. Keep solder out of the contacts.
 
 ## 3. Controller inspection
 
@@ -52,11 +52,11 @@ U1 is a bare RP2040 soldered directly to the underside. Use factory assembly or 
 Follow the [first-power checks](power.md#first-board-test). Verify VBUS, the switched rail and 3V3 are clear of shorts. Use a current-monitored USB data connection.
 
 1. Hold BOOT and plug in USB. A drive called `RPI-RP2` appears.
-2. Copy [`macropad_4x3_vial.uf2`](../production/firmware/macropad_4x3_vial.uf2) to it. The pad restarts by itself.
-3. After USB configuration all 12 key LEDs should light, and the 18 edge LEDs if fitted. If they stop part way, the fault is at the first dark LED or the one before it.
+2. Copy [`macropad_4x4_vial.uf2`](../production/firmware/macropad_4x4_vial.uf2) to it. The pad restarts by itself.
+3. After USB configuration all 16 key LEDs should light, and the 18 edge LEDs if fitted. If they stop part way, the fault is at the first dark LED or the one before it.
 4. Push a switch into each socket from the top, or bridge the socket's two tabs with tweezers: each one should type its shortcut. (Lock really locks the PC.)
 
-The chain is LED1 to LED12, then LED13 to LED30 around the edge. Fix anything wrong now. The LEDs and diodes are hard to reach later.
+The chain is LED1 to LED12, LED31 to LED34, then LED13 to LED30 around the edge. Fix anything wrong now. The LEDs and diodes are hard to reach later.
 
 ## 5. Heat-set inserts (printed mount only)
 
@@ -83,8 +83,8 @@ The chain is LED1 to LED12, then LED13 to LED30 around the edge. Fix anything wr
    | 5 | SCL (CLK) |
 
 4. Fit the encoder from above, hold it square and solder the pins and both tabs from below. Keep the iron clear of LED17. Leave off the nut and washer.
-5. Cut **25, 12 and 10 mm** lengths of 3 × 2.4 mm extra-soft insulating foam without adhesive. Seat the OLED face down in the window. The glass locates it and the wider PCB rests against the plate. On steel, insulate exposed pads with thin dielectric film.
-6. Viewed from the keys with USB at the top, place the 25 mm strip on the left, 12 mm lower right and 10 mm upper right. In case coordinates the lower left corners are (77,30), (99,30) and (99,56) mm. Keep the gap on the right clear for R16 and R17. Avoid components and flex. Route the five wires in one layer down the centre toward J1. Trim to fit. Never fold excess underneath.
+5. Cut **two 20 mm** lengths of 3 × 2.4 mm extra-soft insulating foam without adhesive. Seat the OLED face down in the window. The glass locates it and the wider PCB rests against the plate. On steel, insulate exposed pads with thin dielectric film.
+6. With USB at the top as seen from the keys, place a strip on either side of the wires. The strips run vertically from Y = 31 to 51 mm at X = 77–80 and 99–102 mm in case coordinates. Keep them clear of components. Feed the wires in one flat layer toward J1 and trim excess.
 7. Hold the stack face down. The PCB compresses the rails to 1.9 mm. If the screen rocks, the plate bows or switch clips fail to engage, stop and adjust the foam. The wires must carry no mounting load.
 
 Check the [display clearance limits](hardware.md#display-fit) before closing.
@@ -93,20 +93,20 @@ Check the [display clearance limits](hardware.md#display-fit) before closing.
 
 ![Three teal strips on the underside of the steel plate](images/plate-foam.jpg)
 
-For either mount, cut three **2.5 × 50 mm** strips from 3 mm soft nonconductive foam. Print the [SVG](../production/plate-foam/Plate-foam.svg) at 100% and verify the long edge measures 50 mm, or use the [DXF](../production/plate-foam/Plate-foam.dxf) in mm.
+For either mount, cut three **2.5 × 69.05 mm** strips from 3 mm soft nonconductive foam. Print the [SVG](../production/plate-foam/Plate-foam.svg) at 100% and verify the long edge measures 69.05 mm, or use the [DXF](../production/plate-foam/Plate-foam.dxf) in mm.
 
-With the plate face down, centre one strip on each web between switch columns, centred along the three rows. Use removable adhesive on the plate side. Keep the fitted thickness below the 3.5 mm gap. Check the LED windows and switch clips stay clear. Remove the strips if the PCB bows or switches fail to latch. The OLED still needs its own three supports.
+With the plate face down, centre one strip on each web between switch columns, centred along the four rows. Use removable adhesive on the plate side. Keep the fitted thickness below the 3.5 mm gap. Check the LED windows and switch clips stay clear. Remove the strips if the PCB bows or switches fail to latch. The OLED still needs its own two supports.
 
 **Magnetic** carry on with [magnetic.md](magnetic.md).
 
 ## 7. Join the board and the top
 
-[Top view with all twelve switches and the encoder fitted](images/pcb-top.jpg)
+[Top view with all sixteen switches and the encoder fitted](images/pcb-top.jpg)
 
 1. Feed the wires through J1 and lower the PCB onto the face-down plate, encoder through its opening. Hold the stack together to turn it over.
 2. Push in the four corner switches. Keep the pins straight, and **support the socket from below with a finger** as you press. Each
    switch must click into the top part and go fully into its socket.
-3. Check that the board and top are parallel, then add the other eight.
+3. Check that the board and top are parallel, then add the other twelve.
 4. Solder the J1 wires from the bottom and trim them. Approach from the side away from crystal Y1. Pad 2 has thermal relief.
 5. Plug in. The screen should show the key legend. If it is upside down, use **Flip** in the settings menu; if the knob
    runs backwards, use **Knob dir**.
@@ -119,7 +119,7 @@ To swap a switch later, squeeze its clips with a switch puller and pull straight
 
 1. Print `Top.3mf` face down. For keys only, print `Body.3mf` posts up. Its wall is integral. For edge lighting, print `Base.3mf` posts up and `Band.3mf` locator holes down. Fit the diffuser over the two pins with the USB opening at the back.
 2. Lower the board and inset top together onto the ten seats. Check that the plate sits flush around the rim and the USB plug fits freely.
-3. Start all six M2 × 10 mm screws from below. Four pass through the PCB mounting holes. The two above the screen and below the dial go straight through the taller posts outside the PCB. Tighten by hand in a cross pattern until snug.
+3. Start all six M2 × 10 mm screws from below. Four pass through the PCB mounting holes. The two along the right side go straight through the taller posts outside the PCB. Tighten by hand in a cross pattern until snug.
    The parts should close without a gap. If not, look for a trapped wire before tightening.
 4. Stick the feet in their recesses, push on the keycaps, then the knob. Leave 3 mm between its skirt and the top surface. Check the click and return.
 
@@ -131,9 +131,9 @@ opening the case.
 | Problem | Check |
 | --- | --- |
 | No USB drive | Charge-only cable; BOOT must be held while plugging in |
-| No LEDs | Rev 5 firmware, USB configuration, U3 enable/output, R4, F1, U2, R1 and LED1 orientation; lights may be off (FN + row 3, key 2) |
+| No LEDs | Rev 6 firmware, USB configuration, U3 enable/output, R4, F1, U2, R1 and LED1 orientation; lights may be off (FN + row 3, key 2) |
 | One key dead after a swap | A bent switch pin, or a cracked socket joint |
-| Keys lit, edge dark | Edge lights set to Off in the menu; LED12 and LED13 joints |
+| Keys lit, edge dark | Edge lights set to Off in the menu; LED34 and LED13 joints |
 | LEDs stop part way | The first dark LED or the one before it |
 | Blank screen | Module links moved to I²C, DC tied to GND, SDA and SCL not swapped |
 | One key dead | Its diode direction and the socket joints |

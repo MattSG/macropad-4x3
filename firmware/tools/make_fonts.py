@@ -1,4 +1,4 @@
-"""Packs the ASCII glyphs of the X11 Helvetica bitmap fonts in fonts/ into ../macropad_4x3/fonts.h.
+"""Packs the ASCII glyphs of the X11 Helvetica bitmap fonts in fonts/ into ../macropad_4x4/fonts.h.
 Run: python make_fonts.py"""
 from pathlib import Path
 
@@ -47,4 +47,4 @@ for name, src in FONTS:
         body = ",\n    ".join(", ".join(items[i:i + per]) for i in range(0, len(items), per))
         out.append(f"static const {kind} PROGMEM {name}_{suffix}[] = {{\n    {body}\n}};")
     out.append(f"static const font_t {name} = {{{name}_glyphs, {name}_bits}};")
-(HERE.parent / "macropad_4x3" / "fonts.h").write_text("\n".join(out) + "\n")
+(HERE.parent / "macropad_4x4" / "fonts.h").write_text("\n".join(out) + "\n")

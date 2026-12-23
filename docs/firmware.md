@@ -1,11 +1,11 @@
 # Firmware
 
-QMK keyboard for the RP2040, in [`firmware/macropad_4x3`](../firmware/macropad_4x3). Two ready-made builds with the same keymap:
+QMK keyboard for the RP2040, in [`firmware/macropad_4x4`](../firmware/macropad_4x4). Two ready-made builds with the same keymap:
 
-- [`macropad_4x3_vial.uf2`](../production/firmware/macropad_4x3_vial.uf2): recommended, configurable with Vial
-- [`macropad_4x3_default.uf2`](../production/firmware/macropad_4x3_default.uf2): plain QMK
+- [`macropad_4x4_vial.uf2`](../production/firmware/macropad_4x4_vial.uf2): recommended, configurable with Vial
+- [`macropad_4x4_default.uf2`](../production/firmware/macropad_4x4_default.uf2): plain QMK
 
-Use Rev 5 hardware only. The GPIO mapping changed. Both builds wait 40 ms after enabling the lighting rail. The [frame limiter](power.md) covers every mode including Vial direct RGB writes.
+Use Rev 6 hardware only. The GPIO mapping changed. Both builds wait 40 ms after enabling the lighting rail. The [frame limiter](power.md) covers every mode including Vial direct RGB writes.
 
 ## Flash
 
@@ -29,7 +29,7 @@ Layers: 0 BASE, 1 MACRO, 2 FN, 3 EXTRA (empty, for you).
 
 ![OLED screens from the emulator](../firmware/emulator/oled-screens.png)
 
-- **Home:** layer name and knob function at the top, then all 12 keys. The names follow the live keymap, so Vial changes show up.
+- **Home:** layer name and knob function at the top, then all 16 keys. The names follow the live keymap, so Vial changes show up.
   After a knob turn or click the header shows what was sent.
 - **Idle:** starfield after 30 s, off after 2 min.
 
@@ -58,11 +58,11 @@ These are lost when unplugged; for permanent macros use Vial.
 
 ## Build
 
-Copy `firmware/macropad_4x3` into `keyboards/`, then:
+Copy `firmware/macropad_4x4` into `keyboards/`, then:
 
 ```sh
-qmk compile -kb macropad_4x3 -km default   # in qmk_firmware
-make macropad_4x3:vial                     # in a vial-qmk checkout
+qmk compile -kb macropad_4x4 -km default   # in qmk_firmware
+make macropad_4x4:vial                     # in a vial-qmk checkout
 ```
 
 ## Emulator and assets

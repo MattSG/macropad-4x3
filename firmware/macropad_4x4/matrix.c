@@ -1,13 +1,13 @@
 // Copyright 2026 MattSG
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// 3x4 COL2ROW key matrix (rows GP17/GP16/GP22 driven low, columns GP21-GP18 read with pull-ups)
-// plus the encoder push switch on GP8, which reads as row 3 column 0 so it can use any keycode.
+// 4x4 COL2ROW key matrix (rows GP17/GP16/GP22/GP11 driven low, columns GP21-GP18 read with pull-ups)
+// plus the encoder push switch on GP8, which reads as row 4 column 0 so it can use any keycode.
 #include "matrix.h"
 #include "gpio.h"
 #include "wait.h"
 
-static const pin_t row_pins[] = {GP17, GP16, GP22};
+static const pin_t row_pins[] = {GP17, GP16, GP22, GP11};
 static const pin_t col_pins[] = {GP21, GP20, GP19, GP18};
 #define KEY_ROWS (sizeof(row_pins) / sizeof(row_pins[0]))
 
@@ -36,7 +36,7 @@ bool matrix_scan_custom(matrix_row_t current_matrix[]) {
         current_matrix[r] = row;
     }
     matrix_row_t knob = gpio_read_pin(KNOB_SWITCH_PIN) ? 0 : 1;
-    changed |= current_matrix[3] != knob;
-    current_matrix[3] = knob;
+    changed |= current_matrix[4] != knob;
+    current_matrix[4] = knob;
     return changed;
 }

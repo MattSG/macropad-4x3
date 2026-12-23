@@ -1,9 +1,9 @@
 {
-    "keyboard_name": "Macropad 4x3",
+    "keyboard_name": "Macropad 4x4",
     "manufacturer": "MattSG",
     "maintainer": "MattSG",
     "url": "https://github.com/MattSG/macropad-4x3",
-    "usb": {"vid": "0x4D47", "pid": "0x0403", "device_version": "1.0.0"},
+    "usb": {"vid": "0x4D47", "pid": "0x0404", "device_version": "1.0.0"},
     "processor": "RP2040",
     "bootloader": "rp2040",
     "features": {
@@ -19,7 +19,7 @@
     "matrix_pins": {
         "custom_lite": true,
         "cols": ["GP21", "GP20", "GP19", "GP18"],
-        "rows": ["GP17", "GP16", "GP22", "GP8"]
+        "rows": ["GP17", "GP16", "GP22", "GP11", "GP8"]
     },
     "diode_direction": "COL2ROW",
     "encoder": {
@@ -60,6 +60,10 @@
             {"matrix": [2, 1], "x": 58, "y": 43, "flags": 4},
             {"matrix": [2, 2], "x": 100, "y": 43, "flags": 4},
             {"matrix": [2, 3], "x": 141, "y": 43, "flags": 4},
+            {"matrix": [3, 0], "x": 16, "y": 59, "flags": 4},
+            {"matrix": [3, 1], "x": 58, "y": 59, "flags": 4},
+            {"matrix": [3, 2], "x": 100, "y": 59, "flags": 4},
+            {"matrix": [3, 3], "x": 141, "y": 59, "flags": 4},
             {"x": 209, "y": 0, "flags": 2},
             {"x": 224, "y": 10, "flags": 2},
             {"x": 224, "y": 26, "flags": 2},
@@ -95,7 +99,11 @@
                 {"label": "K10", "matrix": [2, 1], "x": 1, "y": 2},
                 {"label": "K11", "matrix": [2, 2], "x": 2, "y": 2},
                 {"label": "K12", "matrix": [2, 3], "x": 3, "y": 2},
-                {"label": "Knob", "matrix": [3, 0], "x": 4.5, "y": 1.5}
+                {"label": "K13", "matrix": [3, 0], "x": 0, "y": 3},
+                {"label": "K14", "matrix": [3, 1], "x": 1, "y": 3},
+                {"label": "K15", "matrix": [3, 2], "x": 2, "y": 3},
+                {"label": "K16", "matrix": [3, 3], "x": 3, "y": 3},
+                {"label": "Knob", "matrix": [4, 0], "x": 4.5, "y": 1.5}
             ]
         }
     }

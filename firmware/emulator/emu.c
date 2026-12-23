@@ -1,5 +1,5 @@
 // PC emulator for the macropad's OLED: runs the real QMK oled_driver.c plus the keyboard's
-// macropad_4x3.c and keymap.c, decodes the SSD1306 command/data stream into a 128x64 panel and
+// macropad_4x4.c and keymap.c, decodes the SSD1306 command/data stream into a 128x64 panel and
 // writes frames for a scripted demo. Usage: emu <out.raw> <captions.txt>
 #include <stdio.h>
 #include "quantum.h"
@@ -161,7 +161,7 @@ static void activity(void) {
     oled_on();
 }
 static void key_event(uint8_t row, uint8_t col, bool pressed, uint8_t taps) {
-    if (row < 3) matrix[row][col] = pressed;
+    if (row < 4) matrix[row][col] = pressed;
     activity();
     uint16_t    kc = keymaps[get_highest_layer(layer_state | default_layer_state)][row][col];
     if (kc == KC_TRNS) kc = keymaps[0][row][col];
@@ -177,15 +177,15 @@ static void key_event(uint8_t row, uint8_t col, bool pressed, uint8_t taps) {
     }
 }
 static void tap(uint8_t row, uint8_t col, uint32_t hold) {
-    bool knob = row == 3;
+    bool knob = row == 4;
     if (!knob) key_event(row, col, true, 0);
     run(hold);
     if (knob) key_event(row, col, true, 1); // LT tap resolves on release
     key_event(row, col, false, knob);
     run(120);
 }
-static void knob_hold_begin(void) { run(200), key_event(3, 0, true, 0); } // after TAPPING_TERM
-static void knob_hold_end(void) { key_event(3, 0, false, 0); }
+static void knob_hold_begin(void) { run(200), key_event(4, 0, true, 0); } // after TAPPING_TERM
+static void knob_hold_end(void) { key_event(4, 0, false, 0); }
 static void turn(int detents, uint32_t gap) {
     for (int i = 0; i < abs(detents); i++) {
         activity();
@@ -201,7 +201,7 @@ static void turn(int detents, uint32_t gap) {
         run(gap);
     }
 }
-static void knob_push(void) { tap(3, 0, 90); }
+static void knob_push(void) { tap(4, 0, 90); }
 
 int main(int argc, char **argv) {
     frames   = fopen(argv[1], "wb");

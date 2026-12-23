@@ -1,4 +1,4 @@
-"""Rev 4.1 engineering screens. Assumptions, not measurements or a USB certification."""
+"""Rev 6 default USB engineering screens. Assumptions, not measurements or a USB certification."""
 from itertools import product
 
 # TI TPS2553 section 8. Current in A, resistance in kohm.
@@ -9,7 +9,7 @@ channel = .012
 # C34 and C35, -20%. Ignore ceramic capacitance in the droop calculation.
 bulk = 2 * 330e-6 * .8
 esr = .025 / 2
-# 12 key LEDs at 1 kHz, 18 edge LEDs at 4 kHz. Treat all channels in
+# 16 key LEDs at 1 kHz, 18 edge LEDs at 4 kHz. Treat all channels in
 # each group as synchronous. Sweep relative phase across the edge period.
 def ripple(keys, edge, cap, resistance):
     widths = (keys / 255, edge / 255)
@@ -17,7 +17,7 @@ def ripple(keys, edge, cap, resistance):
     for phase in range(250):
         # Half-open intervals in microseconds, including the wrapped pulse.
         events = {0.:0.,1000.:0.}
-        for period, duty, current, offset in [(1000,widths[0],36*channel,0),
+        for period, duty, current, offset in [(1000,widths[0],48*channel,0),
                                                 (250,widths[1],54*channel,phase)]:
             for t in range(offset-period,1000,period):
                 a,b = max(t,0),min(t+period*duty,1000)
@@ -45,8 +45,8 @@ print(f"Remaining 500 mA budget at high limit: {(0.5-imax)*1000:.1f} mA")
 startup = (660+47+3.1)*1.2e-6*5.25/(imin-idle)
 print(f"Current-limited charging estimate {startup*1000:.2f} ms, excluding switch delay")
 assert startup<.040
-for name,k,e in [("white",35,35),("keys",80,0),("edge",0,59),("mixed",60,19)]:
-    assert k*36+e*54<=3187
+for name,k,e in [("white",31,31),("keys",66,0),("edge",0,59),("mixed",45,19)]:
+    assert k*48+e*54<=3187
     before = ripple(k,e,47e-6,0)
     after = ripple(k,e,bulk,esr)
     print(f"{name}: ideal 47 uF vs new bulk, predicted sag {before:.3f} / {after:.3f} V")
@@ -54,7 +54,7 @@ for name,k,e in [("white",35,35),("keys",80,0),("edge",0,59),("mixed",60,19)]:
 # Inspect steady, repeating PWM. In a 1 ms period each channel contributes
 # its average charge. Ignoring recharge, any subinterval has no more than
 # one period of charge. This bound does not cover a resync or frame change.
-drop = (3187/255*channel)*.001/bulk + esr*(90*channel+idle-imin)
+drop = (3187/255*channel)*.001/bulk + esr*(102*channel+idle-imin)
 print(f"One-period conservative ripple bound {drop:.3f} V")
 print(f"Pre-pulse supply for 4.5 V minimum under that bound: {4.5+drop:.3f} V")
 # Illustrative incoming tolerances, in mm. No material stiffness assumed.

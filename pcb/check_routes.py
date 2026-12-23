@@ -4,7 +4,7 @@ import json
 import sys
 import pcbnew as p
 
-b = p.LoadBoard(str(Path(__file__).with_name("Macropad.kicad_pcb")))
+b = p.LoadBoard(str(Path(__file__).with_name("Macropad-4x4.kicad_pcb")))
 mm = p.ToMM
 
 def polygons(shape):
@@ -69,10 +69,10 @@ def path(net, start, end, minimum):
     raise AssertionError((net, start, end, minimum))
 
 for x in (109.95, 114.85):
-    path("/VBUS", (x, 36.545), (p.B_Cu, (125.65, 41.6)), .34)
-path("/VBUS", (115.5, 37.8), (p.B_Cu, (125.65, 41.6)), .56)
-path("/FUSED", (125.65, 44.4), (p.B_Cu, (124.7625, 51.5)), .52)
-path("/+5V_LED", (127.0375, 51.45), (p.F_Cu, (126.55, 52.45)), .60)
+    path("/VBUS", (x, 27.02), (p.B_Cu, (125.65, 32.075)), .34)
+path("/VBUS", (115.5, 28.275), (p.B_Cu, (125.65, 32.075)), .56)
+path("/FUSED", (125.65, 34.875), (p.B_Cu, (124.7625, 41.975)), .52)
+path("/+5V_LED", (127.0375, 41.925), (p.F_Cu, (126.55, 42.925)), .60)
 print("Power feed, via sizes and USB topology passed")
 if len(sys.argv) > 1:
     Path(sys.argv[1]).write_text(json.dumps(data))

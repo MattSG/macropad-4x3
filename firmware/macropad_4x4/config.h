@@ -18,7 +18,7 @@
 #define OLED_TIMEOUT 120000     // starfield after 30 s idle, blank after 2 min (burn-in)
 #define OLED_UPDATE_INTERVAL 33 // ~30 fps is plenty for the key map
 
-// Knob push switch: GP8 to GND, read as matrix [3, 0] by matrix.c.
+// Knob push switch: GP8 to GND, read as matrix [4, 0] by matrix.c.
 #define KNOB_SWITCH_PIN GP8
 
 #define TAPPING_TERM 200

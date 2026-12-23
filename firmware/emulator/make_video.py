@@ -29,6 +29,10 @@ for n in range(count):
     d = ImageDraw.Draw(frame)
     gx, gy = (W - 64 * S) // 2, 90
     d.rounded_rectangle((gx - 22, gy - 22, gx + 64 * S + 22, gy + 128 * S + 22), 14, fill=(6, 6, 8), outline=(45, 47, 52), width=2)
+    if n == 65:
+        with open("../../case/oled_home.txt","w") as face:
+            for row in range(128):
+                print("".join("#" if panel.getpixel((col,row)) else "." for col in range(64)),file=face)
     px = panel.load()
     for y in range(128):
         for x in range(64):
@@ -37,7 +41,7 @@ for n in range(count):
                 d.rectangle((gx + x * S, gy + y * S, gx + x * S + S - 2, gy + y * S + S - 2), fill=(v, v, min(255, v + 12)))
     text = next((t for f, t in reversed(captions) if f <= n), "")
     d.text((W // 2, gy + 128 * S + 70), text, font=font, fill=(235, 235, 235), anchor="mm")
-    d.text((W // 2, 40), "Macropad 4x3  |  QMK OLED emulator", font=small, fill=(140, 144, 150), anchor="mm")
+    d.text((W // 2, 40), "Macropad 4x4  |  QMK OLED emulator", font=small, fill=(140, 144, 150), anchor="mm")
     d.text((W // 2, H - 28), f"{n / 25:5.1f} s", font=small, fill=(90, 94, 100), anchor="mm")
     ffmpeg.stdin.write(frame.tobytes())
     if n in stills:

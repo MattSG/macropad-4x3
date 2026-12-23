@@ -27,10 +27,10 @@ def check(ref, pins):
 
 
 # GPIO numbering and power pins from the Raspberry Pi minimal design.
-cfg = json.loads((root.parent / 'firmware/macropad_4x3/keyboard.json').read_text())
-gpio = {15:'ROW3', 0:'LIMIT1', 1:'LIMIT2', 2:'LED_EN', 4:'SDA', 5:'SCL', 26:'ADC_CC1',
+cfg = json.loads((root.parent / 'firmware/macropad_4x4/keyboard.json').read_text())
+gpio = {0:'LIMIT1', 1:'LIMIT2', 2:'LED_EN', 4:'SDA', 5:'SCL', 26:'ADC_CC1',
         27:'ADC_CC2', 28:'OLED_RST', int(cfg['ws2812']['pin'][2:]):'RGB_GPIO'}
-for key, nets in [('rows',['ROW0','ROW1','ROW2','ENC_SW']), ('cols',['COL0','COL1','COL2','COL3'])]:
+for key, nets in [('rows',['ROW0','ROW1','ROW2','ROW3','ENC_SW']), ('cols',['COL0','COL1','COL2','COL3'])]:
     for pin, signal in zip(cfg['matrix_pins'][key], nets, strict=True):
         gpio[int(pin[2:])] = signal
 for ab in 'ab':

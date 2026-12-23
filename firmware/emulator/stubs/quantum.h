@@ -1,4 +1,4 @@
-// Just enough of QMK for macropad_4x3.c and keymap.c to build on a PC.
+// Just enough of QMK for macropad_4x4.c and keymap.c to build on a PC.
 #pragma once
 #include <stdint.h>
 #include <stdbool.h>
@@ -11,7 +11,7 @@
 #include "gpio.h"
 #include "oled_driver.h"
 
-#define MATRIX_ROWS 4
+#define MATRIX_ROWS 5
 #define MATRIX_COLS 4
 #define RGB_MATRIX_MAXIMUM_BRIGHTNESS 255
 #define RGB_MATRIX_EFFECT_MAX 15
@@ -38,8 +38,8 @@
 #define QK_MODS_GET_BASIC_KEYCODE(kc) ((kc) & 0xFF)
 #define QK_LAYER_TAP_GET_TAP_KEYCODE(kc) ((kc) & 0xFF)
 #define QK_TOGGLE_LAYER_GET_LAYER(kc) ((kc) & 0x1F)
-#define LAYOUT(k00, k01, k02, k03, k10, k11, k12, k13, k20, k21, k22, k23, knob) \
-    {{k00, k01, k02, k03}, {k10, k11, k12, k13}, {k20, k21, k22, k23}, {knob, KC_NO, KC_NO, KC_NO}}
+#define LAYOUT(k00, k01, k02, k03, k10, k11, k12, k13, k20, k21, k22, k23, k30, k31, k32, k33, knob) \
+    {{k00, k01, k02, k03}, {k10, k11, k12, k13}, {k20, k21, k22, k23}, {k30, k31, k32, k33}, {knob, KC_NO, KC_NO, KC_NO}}
 
 typedef enum { TICK_EVENT, KEY_EVENT, ENCODER_CW_EVENT, ENCODER_CCW_EVENT } keyevent_type_t;
 typedef struct { uint8_t col, row; } keypos_t;

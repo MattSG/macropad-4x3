@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-src = Path(__file__).resolve().parents[1] / "macropad_4x3"
+src = Path(__file__).resolve().parents[1] / "macropad_4x4"
 with tempfile.TemporaryDirectory() as d:
     tmp = Path(d)
     for header in ("usb_device_state.h", "ws2812.h", "analog.h"):
@@ -13,14 +13,14 @@ with tempfile.TemporaryDirectory() as d:
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
-#define RGB_MATRIX_LED_COUNT 30
+#define RGB_MATRIX_LED_COUNT 34
 #define GP0 0
 #define GP1 1
 #define GP2 2
 #define GP26 26
 #define GP27 27
 typedef int pin_t;
-static int adc[2], level[3], white=35;
+static int adc[2], level[3], white=31;
 static int analogReadPin(pin_t pin) {return adc[pin-26];}
 enum { INIT, USB_DEVICE_STATE_CONFIGURED, SUSPEND };
 struct usb_device_state { int configure_state; };
@@ -40,10 +40,10 @@ static void notify_usb_device_state_change_user(struct usb_device_state s) {
     (tmp / "test.c").write_text(r"""
 #define QMK_KEYBOARD_H "mock.h"
 #include "led_power.c"
-ws2812_led_t ws2812_leds[30];
+ws2812_led_t ws2812_leds[34];
 void __real_ws2812_flush(void) {
     assert(en && state==USB_DEVICE_STATE_CONFIGURED);
-    for (int i=0;i<30;i++) {
+    for (int i=0;i<34;i++) {
         assert(ws2812_leds[i].r==white && ws2812_leds[i].g==white && ws2812_leds[i].b==white);
     }
     sends++;
@@ -73,11 +73,11 @@ int main(void) {
     adc[0]=1100; now+=5; led_power_task();
     now+=149; led_power_task(); assert(tier==0);
     now+=5; led_power_task(); assert(tier==1 && level[0] && !level[1]);
-    white=177; check(4);
+    white=156; check(4);
     adc[0]=0; adc[1]=2100; now+=5; led_power_task();
     now+=150; led_power_task(); assert(tier==2 && level[0] && level[1]);
-    white=255; check(5);
-    adc[0]=1100; white=35; now+=5; led_power_task();
+    white=225; check(5);
+    adc[0]=1100; white=31; now+=5; led_power_task();
     assert(!tier && !level[0] && !level[1] && sends==6);
     change(SUSPEND); assert(!en);
 }

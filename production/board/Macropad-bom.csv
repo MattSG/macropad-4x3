@@ -1,5 +1,5 @@
 Refs,Part,Package,Qty,Use,Notes,LCSC
-"C1-C12,C14",100n,0603,13,all,per-LED and buffer decoupling,C14663
+"C1-C12,C14,C55-C58",100n,0603,17,all,per-LED and buffer decoupling,C14663
 C15-C32,100n,0603,18,Edge RGB,edge light decoupling,C14663
 C13,47u 10V X5R,1206,1,all,switched LED reservoir; check DC bias,C96123
 C34-C35,Panasonic 10TPE330M 330u 10V polymer,7343,2,all,positive stripe to pad 1 on switched rail,C347552
@@ -7,20 +7,20 @@ C33,1u 10V min X5R,0603,1,all,U3 input bypass,C15849
 R4,100k 1%,0603,1,all,U3 ILIM to ground; do not substitute,C25803
 R5,47k 1%,0603,1,all,U3 enable pulldown,C25819
 U3,TPS2553DBVR,SOT-23-6,1,all,active high current limited switch,C55266
--,Extra-soft nonconductive foam 3 x 2.4 mm (25 + 12 + 10 mm),hardware,3,all,OLED compression mount,
+-,Extra-soft nonconductive foam 3 x 2.4 mm (two 20 mm lengths),hardware,2,all,OLED compression mount,
 -,30 AWG insulated stranded wire 60 mm,hardware,5,all,OLED harness,
-D1-D12,1N4148W,SOD-123,12,all,"matrix diodes, cathode to row",C81598
+D1-D16,1N4148W,SOD-123,16,all,"matrix diodes, cathode to row",C81598
 ENC1,Alps EC11E15244G1,through-hole,1,all,"20 mm D-shaft, 30 detents",
 J1,OLED harness,solder pads,1,all,"5 wires, no header: 1 RST 2 GND 3 3V3 4 SDA 5 SCL",
-LED1-LED12,OPSCO SK6812MINI-012,3.7 x 3.5 mm,12,all,key lights,C2886570
+"LED1-LED12,LED31-LED34",OPSCO SK6812MINI-012,3.7 x 3.5 mm,16,all,key lights,C2886570
 LED13-LED30,OPSCO SK6812SIDE-A-S,4.0 x 1.6 mm,18,Edge RGB,"edge lights, side-firing, underside",C5378737
 R1,330R,0603,1,all,RGB data series,C23138
 "R2,R3",4.7k,0603,2,all,I2C pull-ups; leave off if the OLED module has its own,
-SW1-SW12,Kailh CPG151101S11 hot-swap socket,"SMD, underside",12,all,,C2803348
+SW1-SW16,Kailh CPG151101S11 hot-swap socket,"SMD, underside",16,all,,C2803348
 U2,SN74AHCT1G125DBVR,SOT-23-5,1,all,3.3 V to 5 V data buffer,C7484
 -,"PCB, 4-layer 1.6 mm",-,1,all,Macropad-gerbers.zip,
--,"MX switch, 3-pin or 5-pin",-,12,all,,
--,XDA 1u keycap,-,12,all,,
+-,"MX switch, 3-pin or 5-pin",-,16,all,,
+-,XDA 1u keycap,-,16,all,,
 -,"Knob 24 mm, 6 mm D-shaft",-,1,all,8.5 mm diameter x 5 mm deep recess; set skirt 3 mm above face,
 -,"Waveshare 1.54inch OLED Module (SSD1309, 128x64)",-,1,all,,
 -,"Rubber feet, 8 mm stick-on, at least 2 mm tall",-,4,all,,
@@ -36,7 +36,7 @@ U2,SN74AHCT1G125DBVR,SOT-23-5,1,all,3.3 V to 5 V data buffer,C7484
 -,"Base-plate-magnetic, 2 mm cold rolled steel, black powder coat",sheet metal,1,Magnetic,must be magnetic; no threads or countersinks,
 -,"N52 neodymium rod diameter 4 mm x 10 mm, axially magnetised",hardware,8,Magnetic,epoxy into underside bores,
 -,AS568-010 silicone O-ring 6.07 x 1.78 mm 40 Shore A,hardware,6,Magnetic,One per steel plate tab,
--,Soft nonconductive plate foam 2.5 x 50 x 3 mm,hardware,3,all,Optional damping between switch columns,
+-,Soft nonconductive plate foam 2.5 x 69.05 x 3 mm,hardware,3,all,Optional damping between switch columns,
 -,Polyimide (Kapton) tape,hardware,1,Magnetic,under the controller,
 "C36,C37,C38,C39,C40,C41,C42,C43,C44,C47,C52,C53,C54",100n,C_0402_1005Metric,13,all,factory reflow,C1525
 "C45,C46,C50,C51",1u,C_0402_1005Metric,4,all,factory reflow,C52923

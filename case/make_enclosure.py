@@ -35,7 +35,7 @@ FLOOR = 2.0
 WALL = 2.5
 R = 4.0
 knob = (92.0, 10.0)
-glass = (92.0, 25.0+42.34/2, 27.52, 42.34)   # 1.54" SSD1309 glass 27.22 x 42.04 + 0.15 per side
+glass = (92.0, 28.0+42.34/2, 27.52, 42.34)   # 1.54" SSD1309 glass 27.22 x 42.04 + 0.15 per side
 # The right pair bypasses the PCB and bears directly on the insert bosses.
 # The rear edge clears the 6 mm boss behind the OLED. Mirror it about
 # the key field and centre the corner arc on the encoder shaft.
@@ -48,13 +48,13 @@ side_gap = right-(glass[0]+glass[2]/2)
 outer = ((round(KEY_X-9-side_gap,2),front),(right,rear))
 assert glass[0] == knob[0]
 PINS = [(-7.36,56),(94,front+4.3)]
-OUTBOARD = [(108.5,19.8),(108.5,72)]
+OUTBOARD = [(108.5,19.8),(109,75)]
 mounts = [(2.5,74.025),(56,73.525),(3,-6.525),(69.5,-6.525)] + OUTBOARD
 
 def outline(name, inset, z, top):
     """The case outline moved in by `inset`, from z to top."""
     (x, y), (right, back) = outer
-    rounded(name, (x+inset, y+inset), (right-inset, back-inset), z, top-z, max(R-inset, .4), KNOB_R-inset)
+    rounded(name, (x+inset, y+inset), (right-inset, back+(2 if name in ("Ring","Ring inside","Base plate","Top plate") else 0)-inset), z, top-z, max(R-inset, .4), KNOB_R-inset)
 
 def cut(target, tool):
     step("solid.combine", target=target, tools=[tool], operation="cut")
@@ -135,8 +135,8 @@ def bosses(name):
 def base_plate(name):
     outline(name, 0, 0, FLOOR)
     # The USB shell can descend below the top of the steel at full gasket travel.
-    depth = back - 59.6
-    box(f"{name} USB-C notch", USB_X-USB_W/2, back-depth, -1, USB_W, depth+1, FLOOR+2, "cut", name)
+    depth = back + 2 - 69.125
+    box(f"{name} USB-C notch", USB_X-USB_W/2, back+2-depth, -1, USB_W, depth+1, FLOOR+2, "cut", name)
     for label,(x,y) in buttons:
         cylinder(f"{name} {label} hole", x, y, -1, 2.5, FLOOR+2, "cut", name)
 
@@ -148,7 +148,7 @@ def top_plate(name):
     outline(name, PLATE_IN, TOP-PLATE, TOP)
     plate_openings(name, STEEL_KEY)
     for i,(side,at) in enumerate(TABS,1):
-        edge = outer[0][1]+PLATE_IN if side=="F" else back-PLATE_IN
+        edge = outer[0][1]+PLATE_IN if side=="F" else back+2-PLATE_IN
         root = edge + (DEPTH if side=="F" else -DEPTH)
         for sign in (-1,1):
             x = at + sign*(TAB+SLOT)/2

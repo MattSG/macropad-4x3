@@ -6,6 +6,7 @@ m = runpy.run_path("make_enclosure.py")
 mag = runpy.run_path("make_magnetic.py")
 (x0, y0), (x1, y1) = m["outer"]
 
+y1 += 2
 ARROWS = 'marker-start="url(#a)" marker-end="url(#a)"'
 
 COMMON = ["EDGES: deburr and break all sharp edges, 0.2 to 0.4 mm.",
@@ -19,11 +20,11 @@ def sheet(name, title, t, inset, below, holes, windows, notes, notch=False):
     W, H, R, K = X1-X0, Y1-Y0, max(m["R"]-inset, .4), m["KNOB_R"]-inset
     u = (lambda x: X1-x) if below else (lambda x: x-X0)      # sheet X, from the left edge as drawn
     v = lambda y: y-Y0
-    S, OX, OY = 1.25, 34, 33
+    S, OX, OY = 1.1, 34, 33
     px = lambda x: OX + x*S
     py = lambda y: OY + (H-y)*S
     out = []
-    line = lambda a, b, c, d, w=.18, extra="": out.append(f'<line x1="{a:.2f}" y1="{b:.2f}" x2="{c:.2f}" y2="{d:.2f}" stroke="#000" stroke-width="{w}" {extra}/>')
+    line = lambda a, b, c, d, w=.18, extra="": out.append(f'<line x1="{a:.2f}" y1="{b:.2f}" x2="{c:.2f}" y2="{d:.3f}" stroke="#000" stroke-width="{w}" {extra}/>')
     def text(x, y, s, size=3, anchor="start", extra=""):
         out.append(f'<text x="{x:.2f}" y="{y:.2f}" font-size="{size}" text-anchor="{anchor}" {extra}>{s}</text>')
     def hdim(a, b, frm, y, label):
@@ -34,12 +35,12 @@ def sheet(name, title, t, inset, below, holes, windows, notes, notch=False):
     left, right = (K, R) if below else (R, K)                 # bottom corners as drawn
     cutout = ""
     if notch:
-        w, d = m["USB_W"], y1 - 59.6
+        w, d = m["USB_W"], y1 - 69.125
         n = u(m["USB_X"])-w/2
         cutout = f"{to(n,H)} {to(n,H-d)} {to(n+w,H-d)} {to(n+w,H)} "
         hdim(0, n, py(H), OY-7, f"{n:.2f}"); hdim(n, n+w, py(H), OY-7, f"{w:.1f}")
         x = px(n+w)+9
-        line(px(n+w), py(H-d), x+1.5, py(H-d), .1); line(x, py(H-d), x, py(H), .13, ARROWS); text(x+2, py(H-d)+.5, f"{d:.2f}")
+        line(px(n+w), py(H-d), x+1.5, py(H-d), .1); line(x, py(H-d), x, py(H), .13, ARROWS); text(x+2, py(H-d)+.5, f"{d:.3f}")
     front = ""
     if not below:
         def slots(side, edge, direction):
@@ -90,8 +91,8 @@ def sheet(name, title, t, inset, below, holes, windows, notes, notch=False):
     notes = notes + COMMON
     for i, note in enumerate(notes): text(24, 197-(len(notes)-1-i)*4.8, note, 3.1)
     out.append('<rect x="200" y="172" width="87" height="28" fill="none" stroke="#000" stroke-width=".35"/>')
-    text(203, 179, f"Macropad 4x3: {title}", 4, extra='font-weight="bold"')
-    text(203, 185.5, f"{name}.step / .dxf / .pdf"); text(203, 191.5, f"{t:.1f} mm sheet. Qty 1. Scale 1.25:1 on A4")
+    text(203, 179, f"Macropad 4x4: {title}", 4, extra='font-weight="bold"')
+    text(203, 185.5, f"{name}.step / .dxf / .pdf"); text(203, 191.5, f"{t:.1f} mm sheet. Qty 1. Scale 1.1:1 on A4")
     out.append('<rect x="10" y="10" width="277" height="190" fill="none" stroke="#000" stroke-width=".5"/>')
     html = ('<style>@page{size:297mm 210mm;margin:0}body{margin:0}svg{display:block;width:297mm;height:209.5mm;font-family:Arial}</style>'
             '<svg viewBox="0 0 297 209.5"><defs><marker id="a" viewBox="0 0 10 6" refX="10" refY="3" markerWidth="14" markerHeight="8" orient="auto-start-reverse">'
@@ -110,10 +111,10 @@ sheet("Base-plate-magnetic", "base plate, magnetic", m["FLOOR"], 0, True,
 gx, gy, gw, gh = m["glass"]
 kx, ky = m["knob"]
 KEY = m["STEEL_KEY"]
-keys = [(f"K{r*4+c+1}", m["KEY_X"]+c*m["PITCH"]-KEY/2, m["KEY_Y"]-r*m["PITCH"]-KEY/2, KEY, KEY, None) for r in range(3) for c in range(4)]
-keys[8] = keys[8][:5] + (f"{KEY} x {KEY}, 12 x at 19.05",)
-slots = [("", m["KEY_X"]+c*m["PITCH"]-1.75, m["KEY_Y"]-r*m["PITCH"]+8.23, 3.5, 1.5, None) for r in range(3) for c in range(4)]
-slots[8] = ("",) + slots[8][1:5] + ("3.5 x 1.5, 12 x at 19.05",)
+keys = [(f"K{r*4+c+1}", m["KEY_X"]+c*m["PITCH"]-KEY/2, m["KEY_Y"]-r*m["PITCH"]-KEY/2, KEY, KEY, None) for r in range(4) for c in range(4)]
+keys[12] = keys[12][:5] + (f"{KEY} x {KEY}, 16 x at 19.05",)
+slots = [("", m["KEY_X"]+c*m["PITCH"]-1.75, m["KEY_Y"]-r*m["PITCH"]+8.23, 3.5, 1.5, None) for r in range(4) for c in range(4)]
+slots[12] = ("",) + slots[12][1:5] + ("3.5 x 1.5, 16 x at 19.05",)
 sheet("Top-plate", "top plate", m["PLATE"], m["PLATE_IN"], False, [],
       keys + slots + [("G", gx-gw/2, gy-gh/2, gw, gh, f"{gw:.2f} x {gh:.2f}"), ("E", kx-6.15, ky-6.15, 12.3, 12.3, "12.3 x 12.3")],
       ["MATERIAL: cold rolled steel, 1.5 mm. Flat part, no bends, no threads, no countersinks.", "FOR THE MAGNETIC EDITION it must be magnetic: no 304 stainless, no aluminium.",

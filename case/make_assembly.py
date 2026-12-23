@@ -67,7 +67,7 @@ for exploded in (False, True):
 
     # Captive, non-adhesive soft foam rails. Uncompressed stock is 2.4 mm.
     # Keep the centre open for the harness and the rear of the display.
-    for side, x, y, length in (("Left",77,30,25), ("Right",99,30,12), ("Upper right",94.5,56,10)):
+    for side, x, y, length in (("Left",77,31,20), ("Right",99,31,20)):
         rail = side + " OLED spring"
         box(rail, x, y, 9.6 + (49 if exploded else 0), 3, length, 2.4 if exploded else 1.9)
         color(rail, "#ba8150")
@@ -77,7 +77,11 @@ for exploded in (False, True):
     box("OLED glass", gx-27.22/2, gy-42.04/2, 13.1+plate_raise, 27.22, 42.04, 1.48)
     color("OLED glass", "#101418")
     # The firmware's home screen (a frame from the OLED emulator) as raised pixels in the active area.
-    # No 4x3 emulator artwork on the 4x4 display.
+    stl = Path("Exploded-oled.stl" if exploded else "Assembled-oled.stl").resolve()
+    stl.write_text(oled_stl(gx, gy, 14.6+plate_raise))
+    step("file.insert_mesh", path=str(stl), name="OLED pixels", units="mm")
+    color(stl.stem, "#e9f1ff")
+
     step("solid.cylinder", body_name="Volume knob", base=[knob_x,knob_y,knob_z], diameter=24, height=13.5)
     step("solid.fillet", body="Volume knob", radius=1.2, edges=[[knob_x+12,knob_y,knob_z+13.5]])
     # Straight knurl: 60 grooves on the lower 10 mm, smooth band at the top.

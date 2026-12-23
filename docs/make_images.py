@@ -103,13 +103,8 @@ def move(body, z):
     return dict(command="solid.move", params=dict(bodies=[body], translate=[0, 0, z]))
 
 
-HERO = ([54, 32, 6], -.36, .75, 296)
+HERO = ([54, 32, 6], -.36, .75, 320)
 glow = script("Assembled")
-if "rev6-face" in want:
-    want.add("rev6-angle")
-    path_trace("rev6-face",glow,[52.11,31.87,6],-.001,1.5707,333)
-    path_trace("rev6-angle",glow,[52.11,31.87,6],-.36,.77,315)
-    sys.exit()
 magnetic = script("MagneticAssembled")
 opaque = [c for c in script("Opaque") if c["command"] != "file.export"]
 opaque += glow[next(i for i,c in enumerate(glow) if c["command"] == "file.insert_step"):]
@@ -118,8 +113,8 @@ lit("glow", glow, "Band", HERO)
 lit("magnetic", magnetic, "Ring", HERO)
 path_trace("glow-off", glow, *HERO)
 path_trace("magnetic-off", magnetic, *HERO)
-path_trace("top-down", glow, [52.10, 31.87, 6], -1e-3, 1.5707, 318)
-EXPLODED = dict(target=[54, 31, 41], yaw=-.5, pitch=.42, distance=425)
+path_trace("top-down", glow, [52.10, 31.87, 6], -1e-3, 1.5707, 335)
+EXPLODED = dict(target=[54, 31, 41], yaw=-.5, pitch=.42, distance=470)
 exploded("glow-exploded", script("Exploded"), **EXPLODED)
 exploded("magnetic-exploded", script("MagneticExploded"), **EXPLODED)
 if wanted("plate-foam") or wanted("plate-rings"):
@@ -129,13 +124,13 @@ if wanted("plate-foam") or wanted("plate-rings"):
     stop = next(i for i,c in enumerate(magnetic) if c["command"] == "file.insert_step")
     plate += magnetic[start:stop]
     plate.append(paint("Top plate", "#626b76"))
-    exploded("plate-rings",plate,target=[52,34,14],yaw=-.14,pitch=1.14,distance=348)
+    exploded("plate-rings",plate,target=[52,34,14],yaw=-.14,pitch=1.14,distance=377)
     for i in range(3):
         strip = f"Optional strip {i+1}"
         plate += [dict(command="solid.box", params=dict(body_name=strip,
-                  corner=[16.985+19.05*i-1.25,7,10.1], length=2.5,width=50,height=3)),
+                  corner=[16.985+19.05*i-1.25,-2.525,10.1], length=2.5,width=69.05,height=3)),
                   paint(strip, "#3faaa0")]
-    exploded("plate-foam",plate,target=[52,34,13],yaw=-.14,pitch=-1.05,distance=348)
+    exploded("plate-foam",plate,target=[52,34,13],yaw=-.14,pitch=-1.05,distance=377)
 if wanted("magnetic-rods"):
     # View from below. Keep the actual bore positions and show each rod before insertion.
     ring = [dict(command="file.insert_mesh", params=dict(
@@ -145,17 +140,17 @@ if wanted("magnetic-rods"):
     for rod in rods:
         ring.append(dict(command="solid.cylinder", params=dict(rod, base=rod["base"][:2]+[-15])))
         ring.append(paint(rod["body_name"], "#485364"))
-    exploded("magnetic-rods", ring, target=[52,33,0], yaw=-.28, pitch=-.85, distance=320)
+    exploded("magnetic-rods", ring, target=[52,33,0], yaw=-.28, pitch=-.85, distance=360)
 path_trace("top-print", [dict(command="file.insert_mesh", params=dict(path=str(ROOT / "production/printed/Top.3mf"), name="Top")),
-                         paint("Top", "#6d7480")], [52, 33, 2], -.36, .8, 295)
+                         paint("Top", "#6d7480")], [52, 33, 2], -.36, .8, 336)
 for name, model in (("bottom", "Assembled"),):
     if wanted(name):
-        snapshot(name, ROOT / f"case/{model}.sc", (1600, 1000), "0xdddddd", target=[52, 33, 6], yaw=-.36, pitch=-.95, distance=310)
+        snapshot(name, ROOT / f"case/{model}.sc", (1600, 1000), "0xdddddd", target=[52, 33, 6], yaw=-.36, pitch=-.95, distance=342)
 
 # Board renders at each assembly stage: hide the 3D models that are not fitted yet.
 STAGE = r"""
 import pcbnew, sys
-board = pcbnew.LoadBoard("Macropad.kicad_pcb"); fitted = sys.argv[2].split(",")
+board = pcbnew.LoadBoard("Macropad-4x4.kicad_pcb"); fitted = sys.argv[2].split(",")
 for f in board.GetFootprints():
     ref = f.GetReference()
     kind = ref.rstrip("0123456789")
@@ -178,7 +173,7 @@ for name, side, fitted in (("pcb-top-bare", "top", "-"), ("pcb-bottom-bare", "bo
     stage = ROOT / "pcb/stage.kicad_pcb"  # must sit beside the footprint models
     (TMP / "stage.py").write_text(STAGE)
     run(KICAD + "python.exe", TMP / "stage.py", stage, fitted, cwd=ROOT / "pcb", stderr=subprocess.DEVNULL)
-    run(KICAD + "kicad-cli.exe", "pcb", "render", "--quality", "high", "--background", "opaque", "--side", side, "--zoom", 1.35,
+    run(KICAD + "kicad-cli.exe", "pcb", "render", "--quality", "high", "--background", "opaque", "--side", side, "--zoom", 1.08,
         "-w", 1600, "-h", 1100, "-o", TMP / "pcb.png", stage, stderr=subprocess.DEVNULL)
     run("ffmpeg", "-loglevel", "error", "-y", "-i", TMP / "pcb.png", "-q:v", 3, OUT / f"{name}.jpg")
     for f in (ROOT / "pcb").glob("stage.*"):
@@ -187,7 +182,7 @@ for name, side, fitted in (("pcb-top-bare", "top", "-"), ("pcb-bottom-bare", "bo
 for name, layer in (("layer-1-top", "F.Cu"), ("layer-2-5v", "In1.Cu"), ("layer-3-gnd", "In2.Cu"), ("layer-4-bottom", "B.Cu")):
     if wanted(name):
         run(KICAD + "kicad-cli.exe", "pcb", "export", "svg", "--layers", layer + ",Edge.Cuts", "--mode-single", "--page-size-mode", 2,
-            "--exclude-drawing-sheet", "-o", OUT / f"{name}.svg", ROOT / "pcb/Macropad.kicad_pcb", stderr=subprocess.DEVNULL)
+            "--exclude-drawing-sheet", "-o", OUT / f"{name}.svg", ROOT / "pcb/Macropad-4x4.kicad_pcb", stderr=subprocess.DEVNULL)
 
 if wanted("oled-demo"):
     run("ffmpeg", "-loglevel", "error", "-y", "-t", 40, "-i", ROOT / "firmware/emulator/oled-demo.mp4", "-filter_complex",

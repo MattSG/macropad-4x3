@@ -15,6 +15,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         C(KC_Z),  C(KC_Y),   C(KC_C),   C(KC_V),
         SNIP,     G(KC_TAB), G(KC_D),   G(KC_L),
         KC_MPRV,  KC_MPLY,   KC_MNXT,   MICMUTE,
+        KC_LEFT, KC_DOWN, KC_UP, KC_RGHT,
         KNOB
     ),
     // F13-F24 for app-specific bindings (OBS, Discord, AutoHotkey, ...); knob-hold + top-right key toggles it.
@@ -22,6 +23,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_F13,  KC_F14,  KC_F15,  KC_F16,
         KC_F17,  KC_F18,  KC_F19,  KC_F20,
         KC_F21,  KC_F22,  KC_F23,  KC_F24,
+        KC_HOME, KC_PGDN, KC_PGUP, KC_END,
         KNOB
     ),
     // Hold the knob: apps, MACRO layer toggle; record/play two keystroke macros (REC again stops);
@@ -29,11 +31,13 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [FN] = LAYOUT(
         G(KC_E),      KC_CALC,  TASKMGR,  TG(MACRO),
         DM_REC1,      DM_PLY1,  DM_REC2,  DM_PLY2,
-        KC_MENU_OPEN, RM_TOGG,  G(KC_V),  QK_BOOT,
+        KC_MENU_OPEN, RM_TOGG,  G(KC_V),  EDGE_MODE,
+        EDGE_HUE, EDGE_DOWN, EDGE_UP, QK_BOOT,
         _______
     ),
     // Spare layer for your own keys (Vial).
     [EXTRA] = LAYOUT(
+        _______, _______, _______, _______,
         _______, _______, _______, _______,
         _______, _______, _______, _______,
         _______, _______, _______, _______,

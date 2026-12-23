@@ -7,7 +7,7 @@
 | Function | GPIO |
 | --- | --- |
 | Columns 1–4 | GP21, GP20, GP19, GP18 |
-| Rows 1–3 | GP17, GP16, GP22 |
+| Rows 1–4 | GP17, GP16, GP22, GP11 |
 | OLED SDA / SCL / RST | GP4 / GP5 / GP28 |
 | Encoder A / B / push | GP6 / GP7 / GP8 |
 | RGB data | GP24 |
@@ -17,7 +17,7 @@
 
 ## Circuit
 
-- **RGB:** GP24 → SN74AHCT1G125 (3.3 V to 5 V) → 330 Ω → 12 key LEDs → 18 edge LEDs, one chain. 100 nF at each LED, 47 µF ceramic and two 330 µF polymer capacitors at U3 output. F1 and the TPS2553 protect the LED branch. [Power calculations and tests](power.md).
+- **RGB:** GP24 → SN74AHCT1G125 (3.3 V to 5 V) → 330 Ω → 16 key LEDs → 18 edge LEDs, one chain. 100 nF at each LED, 47 µF ceramic and two 330 µF polymer capacitors at U3 output. F1 and the TPS2553 protect the LED branch. [Power calculations and tests](power.md).
 - **OLED:** SSD1309 on I²C at address 0x3C, 400 kHz.
 - **Encoder:** the push switch is read as an ordinary key.
 - **Switches:** Kailh PG1511 sockets on the underside, land pattern from Kailh's KH-PS2110-07 datasheet. The pin holes are plated
@@ -25,7 +25,7 @@
 
 ## Layers
 
-The [project rules](../pcb/Macropad.kicad_pro) enforce 0.40 mm copper-to-edge clearance and 0.15 mm minimum connection width. Default routing clearance is 0.20 mm with a 0.15 mm global floor for dense footprints. The [custom rules](../pcb/Macropad.kicad_dru) keep tracks and vias 0.70 mm from the edge and cover annular rings, drilled holes, the fused trunk, LED feeds and USB width and vias. KiCad does not apply pad-to-via rules within one net, so [`check_geometry.py`](../pcb/check_geometry.py) checks drill clearance on every solder pad except U1’s exposed ground pad. It also enforces 0.72 mm track and 0.80 mm via margins to the routed edge.
+The [project rules](../pcb/Macropad-4x4.kicad_pro) enforce 0.40 mm copper-to-edge clearance and 0.15 mm minimum connection width. Default routing clearance is 0.20 mm with a 0.15 mm global floor for dense footprints. The [custom rules](../pcb/Macropad-4x4.kicad_dru) keep tracks and vias 0.70 mm from the edge and cover annular rings, drilled holes, the fused trunk, LED feeds and USB width and vias. KiCad does not apply pad-to-via rules within one net, so [`check_geometry.py`](../pcb/check_geometry.py) checks drill clearance on every solder pad except U1’s exposed ground pad. It also enforces 0.72 mm track and 0.80 mm via margins to the routed edge.
 
 | 1: signals + ground fill | 2: LED power, 1.1 V and local ground |
 | --- | --- |
@@ -60,7 +60,7 @@ Some nearby holes share a clearance opening, particularly under U1 and at the MX
 
 ## Cases
 
-Without feet both mounts measure 127.50 × 91.46 × 14.6 mm. The same 1.6 mm board sits at z = 8–9.6 mm. The switch plate spans 13.1–14.6 mm. The edge LEDs sit at about 7 mm.
+Without feet the printed case measures 135.50 × 99.46 × 14.6 mm and the magnetic case measures 135.50 × 101.46 × 14.6 mm. The same 1.6 mm board sits at z = 8–9.6 mm. The switch plate spans 13.1–14.6 mm. The edge LEDs sit at about 7 mm.
 
 | Part | Printed mount | Magnetic mount |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ Without feet both mounts measure 127.50 × 91.46 × 14.6 mm. The same 1.6 mm boa
 
 ### Printed mount fasteners
 
-Use six M2 × 10 mm ISO 7380 button heads with M2 × 0.4 inserts. A 4.4 mm diameter counterbore seats each head 2.5 mm deep. Nominal engagement is 2.85 mm (seven turns), leaving 0.7 mm beyond the screw tip. A longer screw can damage the face. Tighten by hand. Four posts rise to 8 mm under the PCB. Two more rise to 9.65 mm outside the board and meet the bosses directly. The rear boss clears the OLED board by 0.53 mm in Y. Check the display fits before installing it.
+Use six M2 × 10 mm ISO 7380 button heads with M2 × 0.4 inserts. A 4.4 mm diameter counterbore seats each head 2.5 mm deep. Nominal engagement is 2.85 mm (seven turns), leaving 0.7 mm beyond the screw tip. A longer screw can damage the face. Tighten by hand. Four posts rise to 8 mm under the PCB. Two more rise to 9.65 mm outside the board and meet the bosses directly. The rear boss clears the OLED board by 1.03 mm in Y. Check the display fits before installing it.
 
 ### Fits and tolerances
 
@@ -93,26 +93,26 @@ Print the top first and test an insert, a switch and the glass before printing t
 
 ### Face alignment
 
-The OLED aperture and dial share X = 92 mm in case coordinates. The R23.86 corner and inset R21.06 plate arc share the shaft centre (92, 10). With 18 mm caps, the key field has 17.68 mm clear front and rear. The left key edge and right OLED window edge each have 10.10 mm to the outside wall. The USB socket is recessed, so check the cable grip fits the 13 mm opening before closing the case.
+The OLED aperture and dial share X = 92 mm in case coordinates. The R27.86 corner and inset R25.06 plate arc share the shaft centre (92, 10). With 18 mm caps, the key field has 12.155 mm clear front and rear on the printed case, plus 2 mm at the rear on Magnetic. The left key edge and right OLED window edge each have 14.10 mm to the outside wall. The USB socket is recessed, so check the cable grip fits the 13 mm opening before closing the case.
 
 ## Display fit
 
-The plate traps the 37.5 × 43 mm OLED board against three 2.4 mm foam strips, compressed about 21%. Allow 1.6 mm for the module PCB and 1.5 mm for the glass. The 1.9 mm gap below the display has space for the harness with the connector removed.
+The plate traps the 37.5 × 43 mm OLED board against two 2.4 mm foam strips, compressed about 21%. Allow 1.6 mm for the module PCB and 1.5 mm for the glass. The 1.9 mm gap below the display has space for the harness with the connector removed.
 
-The travel fixture tests a 1.35 mm rear-component allowance over an 18.6 × 24 mm central region and a 5 × 11.8 × 1.15 mm wire channel near J1. These are clearance gauges. Measure the actual rear assembly, solder tails, leads and insulation, including features outside those regions. Never force the glass into place.
+The travel fixture tests a 1.35 mm rear-component allowance over an 18.6 × 24 mm central region with a cutout for the leads and a 4.5 × 12.9 × 1.15 mm wire channel near J1. These are clearance gauges. Measure the actual rear assembly, solder tails, leads and insulation, including features outside those regions. Never force the glass into place.
 
 The modelled MX housing has about 0.71 mm clearance to the LED. Test one switch from each intended family, both locating pegs and the full stroke. Inspect the solder fillets at SW4 and S2. Set the knob 3 mm above the face with an 8.5 mm diameter recess at least 5 mm deep. Travel checks use 0.8 mm of encoder motion and 0.5 mm of gasket travel.
 
-## Tolerance checks for Rev 5
+## Tolerance checks for Rev 6
 
-The 12 modelled switch-to-LED minimum distances are all 0.706 mm. A combined 0.4 mm encroachment from placement and housing variation would leave 0.306 mm. This is a fit criterion for a sample, not a universal MX tolerance. At full gasket stroke the two 4.3 mm capacitor envelopes leave 1.115 mm to the steel before any extra allowance. The selected Panasonic bodies are 3.8 mm tall.
+The assembly checks show no switch-to-LED intersections. Test a sample of the chosen switch before populating the full board. Check clearance over both bulk capacitors with the gasket compressed.
 
 The OLED rear and harness gauges also clear with 0.30 mm extra intrusion toward the PCB. That covers a scenario with 0.20 mm less gap and 0.10 mm taller features **inside the specified footprints only**. Foam stock of 2.3–2.5 mm and a measured gap of 1.7–2.1 mm imply 8.7–32% compression. Actual preload depends on the foam. Dry-fit before soldering the leads. Check the module stays seated when inverted, the PCB stays flat and the glass carries no clamp load.
 
 ## Checked
 
 - KiCad: 0 ERC, 0 DRC, 0 unconnected, 0 schematic mismatches
-- Cases: both printed configurations checked against the fully populated board. Each shows 24 switch clip contacts and six heat-set insert overlaps. Magnetic shows the same clip contacts. No other intersections in these fixtures. The full-stroke and expanded OLED clearance gauges both report zero intersections.
+- Cases: both printed configurations checked against the fully populated board. Each shows 32 switch clip contacts and six heat-set insert overlaps. Magnetic shows the same clip contacts. No other intersections in these fixtures. The full-stroke and expanded OLED clearance gauges both report zero intersections.
 - Firmware: both builds compiled. Both UF2 driver tables point to the current limiter. Host tests exercise 130,000 frames.
 
 **Only a prototype can check:** print fit, OLED glass height, real USB current, brightness and evenness of the edge band.
@@ -120,11 +120,11 @@ The OLED rear and harness gauges also clear with 0.30 mm extra intrusion toward 
 ## Regenerate
 
 ```sh
-kicad-cli pcb drc pcb/Macropad.kicad_pcb --refill-zones --save-board --schematic-parity --all-track-errors -o drc.rpt
+kicad-cli pcb drc pcb/Macropad-4x4.kicad_pcb --refill-zones --save-board --schematic-parity --all-track-errors -o drc.rpt
 "C:/Program Files/KiCad/10.0/bin/python.exe" pcb/check_pins.py
 "C:/Program Files/KiCad/10.0/bin/python.exe" pcb/check_routes.py geometry.json
 python pcb/check_geometry.py geometry.json       # Python with Shapely 2
-kicad-cli pcb export step --force --user-origin 30x97mm -o case/Macropad-assembly.step pcb/Macropad.kicad_pcb
+kicad-cli pcb export step --force --user-origin 30x97mm -o case/Rev6.step pcb/Macropad-4x4.kicad_pcb
 "C:/Program Files/KiCad/10.0/bin/python.exe" pcb/export_board.py
 cd case
 python make_assembly.py && python make_magnetic.py && python make_enclosure.py   # writes the SolidCraft scripts (.json)

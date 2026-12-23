@@ -12,7 +12,7 @@ This uses the switch-plate ring size from [RGBKB R-Mount](https://www.rgbkb.net/
 
 [UK pricing and order quantities](pricing.md)
 
-**Plate compatibility.** Use the slotted 121.90 × 85.86 mm top and 127.50 × 91.46 mm base with this ring. Pair the slotted top with the six-seat frame. The previous nine-pad frame is incompatible.
+**Plate compatibility.** Use the slotted 129.90 × 95.86 mm top and 135.50 × 101.46 mm base with this ring. Pair the slotted top with the six-seat frame. The previous nine-pad frame is incompatible.
 
 ## Parts
 
@@ -24,7 +24,7 @@ This uses the switch-plate ring size from [RGBKB R-Mount](https://www.rgbkb.net/
 | 8 | N52 neodymium rod, Ø4 × 10 mm | Axially magnetised, poles on the flat ends |
 | 6 | [AS568-010 silicone](https://www.canyoncomponents.com/product/si40tr20-or-010) | 6.07 mm ID × 1.78 mm section, 40 Shore A. Use a matched set |
 | 2 | Offcut of 1.75 mm printer filament, 5 mm long | Line the ring up with the base |
-| 3 | OLED strips, 25, 12 and 10 mm long, 3 × 2.4 mm | Extra-soft insulating foam, no adhesive |
+| 2 | OLED strips, 20 mm long, 3 × 2.4 mm | Extra-soft insulating foam, no adhesive |
 | 4 | Rubber feet | |
 
 ## Build
@@ -37,9 +37,9 @@ Solder and test the board first: [assembly guide](assembly.md), steps 1 to 4 and
 2. **O-rings.** Check the slot edges for burrs. Slip one loop over each tab from the edge, working both sides into the paired slots. Centre the cord 1.8 mm in from the plate edge. Check that it lies flat on both faces without twisting. Leave the loops unglued.
 3. **Base.** Push the two filament pins into the holes in the ring and set the base plate on them. Cover the inside of the plate under
    the RP2040 with polyimide tape, leaving the button holes open. Stick the feet underneath.
-4. **Top.** Seat the OLED and three foam strips in the face-down plate as in step 6. Fit the [optional plate foam](assembly.md#optional-plate-foam) now if desired. Feed J1 and lower the PCB onto the plate. Push in the switches, corners
+4. **Top.** Seat the OLED and two foam strips in the face-down plate as in step 6. Fit the [optional plate foam](assembly.md#optional-plate-foam) now if desired. Feed J1 and lower the PCB onto the plate. Push in the switches, corners
    first, supporting each socket from below. Solder the J1 wires.
-5. **Close.** Use the Rev 5 magnetic base with its 13 mm wide, 18 mm deep USB notch. Check cable clearance through the full stroke. Put the USB-C end in first, then lower each loop into its channel between the guide lips. It should sit level with the ring, with an even gap all round.
+5. **Close.** Use the Rev 6 magnetic base with its 13 mm wide, 14.475 mm deep USB notch. Check cable clearance through the full stroke. Put the USB-C end in first, then lower each loop into its channel between the guide lips. It should sit level with the ring, with an even gap all round.
 
 **Open it** with a fingernail in the notch inside the left edge. Unplug the cable first, because the USB socket moves with the plate.
 

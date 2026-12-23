@@ -30,4 +30,36 @@ for name,parts in [("Opaque",["Base","Top"]),("Glow",["Base","Band","Top"])]:
     case += assembly[start:]
     # SolidCraft names the six generated fastener solids Body1 through Body6.
     parts += [f"Body{i}" for i in range(1,7)]
-    save("Check"+name,case,parts+add_strips(case)+["Left OLED spring","Right OLED spring","Upper right OLED spring","OLED module PCB","Volume knob"])
+    save("Check"+name,case,parts+add_strips(case)+["Left OLED spring","Right OLED spring","OLED module PCB","Volume knob"])
+
+# Relative motion: lift the steel floor to simulate 0.5 mm gasket travel.
+# No feet, alignment pins or magnets in this shell-to-electronics check.
+mag = read("MagneticAssembled")
+mag = mag[:next(i for i,c in enumerate(mag) if c["params"].get("body_name","").startswith("Magnet 1 "))]
+mag += assembly[start:stop]
+mag.append(cmd("solid.move",bodies=["Base plate","Ring"],translate=[0,0,.5]))
+mag.append(cmd("solid.move",bodies=["Volume knob"],translate=[0,0,-.8]))
+# Bounding volumes for a connector-less display and a single layer of wires.
+# Actual module features must stay inside these limits. Split at the wire exit.
+for name,corner,size in [("OLED rear allowance",[80.2,47,10.15],[18.6,18,1.35]),
+                         ("OLED rear left",[80.2,41,10.15],[1.8,6,1.35]),
+                         ("OLED rear right",[86.5,41,10.15],[12.3,6,1.35]),
+                         ("Wire allowance",[82,34,10.1],[4.5,12.9,1.15])]:
+    mag.append(cmd("solid.box",body_name=name,corner=corner,length=size[0],width=size[1],height=size[2]))
+save("CheckTravel",mag,add_strips(mag)+["Base plate","Ring","Volume knob","OLED rear allowance","OLED rear left","OLED rear right","Wire allowance"])
+
+# Repeat the travel test with 0.2 mm less headroom and 0.1 mm taller
+# wiring and rear electronics. Keep top surfaces against the display.
+for item in mag:
+    params = item["params"]
+    if params.get("body_name") in ("OLED rear allowance","OLED rear left","OLED rear right","Wire allowance"):
+        params["corner"][2] -= .3
+        params["height"] += .3
+save("CheckTolerance",mag,["OLED rear allowance","OLED rear left","OLED rear right","Wire allowance"])
+
+# Check the wrap on both faces with the caps and encoder fully pressed.
+# The rigid rest envelope is inappropriate for the compressed bearing face.
+loaded = read("MagneticAssembled")[:-1]
+loaded.append(cmd("solid.move", bodies=[f"Keycap {i}" for i in range(1,17)], translate=[0,0,-4]))
+loaded.append(cmd("solid.move", bodies=["Volume knob"], translate=[0,0,-.8]))
+save("CheckRings",loaded,[f"O-ring {i}" for i in range(1,7)] + add_strips(loaded))

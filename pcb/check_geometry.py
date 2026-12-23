@@ -38,7 +38,7 @@ assert min(drilled)[0] >= .10, [d for d in drilled if d[0] < .10]
 thermal = sh.union_all([Polygon(poly) for ref, num, _, _, parts in data["pads"]
                         if (ref, num) == ("U1", "57") for poly in parts])
 assert sum(net == "/GND" and thermal.contains(g) for net, g in vias) >= 7
-assert sum(net == "/+5V_LED" and g.distance(Point(126.55, 52.45)) < 1 for net, g in vias) >= 3
+assert sum(net == "/+5V_LED" and g.distance(Point(126.55, 42.925)) < 1 for net, g in vias) >= 3
 
 # KiCad 10 layer IDs. Remove only each signal's own via antipads from
 # the centreline test. Any other void or plane boundary is a failure.

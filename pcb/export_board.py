@@ -1,4 +1,4 @@
-"""Run with KiCad 10 Python. Generate rev 5 fab and small-part PCBA files."""
+"""Run with KiCad 10 Python. Generate rev 6 fab and small-part PCBA files."""
 import csv
 from pathlib import Path
 import subprocess
@@ -8,7 +8,7 @@ import zipfile
 
 import pcbnew as p
 
-src = Path(__file__).resolve().with_name("Macropad.kicad_pcb")
+src = Path(__file__).resolve().with_name("Macropad-4x4.kicad_pcb")
 out = src.parents[1] / "production" / "board"
 cli = Path(sys.executable).with_name("kicad-cli.exe")
 def run(*args):
@@ -37,10 +37,12 @@ def export(tmp):
         positions = {r["Ref"]:r for r in csv.DictReader(f)}
     # Both packs populate the same copper. Keys-only must be a complete prefix.
     layout = p.LoadBoard(str(src))
-    for i in range(1,31):
+    previous=0
+    for i in [*range(1,13), *range(31,35), *range(13,31)]:
         led = layout.FindFootprintByReference(f"LED{i}")
         nets = {pad.GetNetname() for pad in led.Pads()}
-        assert f"/RGB{i-1}" in nets and (i == 30 or f"/RGB{i}" in nets), (i,nets)
+        assert f"/RGB{previous}" in nets and (i == 30 or f"/RGB{i}" in nets), (i,nets)
+        previous=i
     for edition, edge in [("keys",False),("edge",True)]:
         folder = out / ("pcba-" + edition)
         folder.mkdir(exist_ok=True)
@@ -61,7 +63,7 @@ def export(tmp):
                     for layer in (p.F_Paste,p.B_Paste):
                         layerset.RemoveLayer(layer)
                     pad.SetLayerSet(layerset)
-        assert len(refs) == (127 if edge else 91),len(refs)
+        assert len(refs) == (139 if edge else 103),len(refs)
         cpl = [["Designator","Mid X","Mid Y","Layer","Rotation"]]
         groups = {}
         for ref in sorted(refs):

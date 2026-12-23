@@ -1,24 +1,24 @@
-#include "../macropad_4x3/led_budget.h"
+#include "../macropad_4x4/led_budget.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 int main(void) {
-    uint8_t frame[90], before[90];
+    uint8_t frame[102], before[102];
     for (unsigned n = 0; n < 100000; n++) {
         unsigned total = 0, limited = 0;
-        for (int j = 0; j < 90; j++) {
+        for (int j = 0; j < 102; j++) {
             frame[j] = n < 256 ? n : rand() % 256;
             total += frame[j];
         }
         memcpy(before, frame, sizeof frame);
         limit_led_frame(frame, sizeof frame);
-        for (int j = 0; j < 90; j++) {
+        for (int j = 0; j < 102; j++) {
             limited += frame[j];
             assert(frame[j] <= before[j]);
             if (total <= LED_PWM_SUM) assert(frame[j] == (before[j] > 80 ? 80 : before[j]));
-            if (n == 255) assert(frame[j] == 35);
+            if (n == 255) assert(frame[j] == 31);
         }
         assert(limited <= LED_PWM_SUM);
         memcpy(before, frame, sizeof frame);
@@ -37,13 +37,12 @@ int main(void) {
         assert(frame[0] == (tier ? 255 : 80));
         for (unsigned n = 0; n < 10000; ++n) {
             unsigned sum = 0;
-            for (int i = 0; i < 90; ++i) frame[i] = rand() % 256;
+            for (int i = 0; i < 102; ++i) frame[i] = rand() % 256;
             memcpy(before, frame, sizeof frame);
             limit_led_tier(frame, sizeof frame, tier);
-            for (int i = 0; i < 90; ++i) {
+            for (int i = 0; i < 102; ++i) {
                 assert(frame[i] <= before[i]);
                 if (!tier) assert(frame[i] <= 80);
-                if (tier == 2) assert(frame[i] == before[i]);
                 sum += frame[i];
             }
             assert(sum * 12 <= (tier == 2 ? 1080u : tier ? 750u : 150u) * 255u);

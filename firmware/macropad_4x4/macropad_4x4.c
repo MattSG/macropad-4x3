@@ -5,7 +5,8 @@
 // settings menu driven by the knob, knob presets, dynamic macro status and per-layer key lighting.
 #include QMK_KEYBOARD_H
 #include <stdio.h>
-#include "macropad_4x3.h"
+#include <string.h>
+#include "macropad_4x4.h"
 #ifdef RGB_MATRIX_ENABLE
 #    include "lib/lib8tion/lib8tion.h"
 #endif
@@ -30,7 +31,7 @@ typedef union {
 
 static kb_config_t cfg;
 
-// Edge lights: the 18 side-firing LEDs after the 12 key LEDs, with their own mode, hue and brightness.
+// Edge lights: the 18 side-firing LEDs after the 16 key LEDs, with their own mode, hue and brightness.
 // "Match" leaves them to the key effect.
 enum edge_modes { EDGE_OFF, EDGE_MATCH, EDGE_SOLID, EDGE_BREATHE, EDGE_SPIN, EDGE_MODES };
 static const char *const edge_names[] = {"Off", "Match", "Solid", "Breathe", "Spin"};
@@ -123,7 +124,7 @@ bool dynamic_macro_record_end_kb(int8_t direction) {
 }
 // The knob is how you get back to FN to stop recording; keep it out of the macro.
 bool dynamic_macro_valid_key_kb(uint16_t keycode, keyrecord_t *record) {
-    return record->event.key.row != 3 && dynamic_macro_valid_key_user(keycode, record);
+    return record->event.key.row != 4 && dynamic_macro_valid_key_user(keycode, record);
 }
 #endif
 
@@ -135,8 +136,8 @@ static const struct {
 } shortcut_names[] = {
     {C(KC_Z), "Undo"},       {C(KC_Y), "Redo"},     {C(KC_C), "Copy"},       {C(KC_V), "Paste"},
     {C(KC_X), "Cut"},        {C(KC_A), "Select all"},      {C(KC_S), "Save"},       {C(KC_F), "Find"},
-    {G(S(KC_S)), "Snip"},    {G(KC_TAB), "Tasks"},  {G(KC_D), "Desktop"},    {G(KC_L), "Lock"},
-    {G(A(KC_K)), "Mic mute"},     {G(KC_E), "Files"},    {C(S(KC_ESC)), "Task mgr"}, {G(KC_V), "Clipboard"},
+    {G(S(KC_S)), "Snip"},    {G(KC_TAB), "Tasks"},  {G(KC_D), "Desk"},    {G(KC_L), "Lock"},
+    {G(A(KC_K)), "Mic"},     {G(KC_E), "Files"},    {C(S(KC_ESC)), "Tasks"}, {G(KC_V), "Clip"},
     {G(KC_DOT), "Emoji"},    {C(S(KC_T)), "Reopen"}, {G(KC_SPC), "Language"}, {C(KC_EQL), "Zoom +"},
     {C(KC_MINS), "Zoom -"},
 };
@@ -173,8 +174,8 @@ static void describe(uint16_t keycode, char *out) {
         case KC_DEL: name = "Delete"; break;
         case KC_HOME: name = "Home"; break;
         case KC_END: name = "End"; break;
-        case KC_PGUP: name = "Page up"; break;
-        case KC_PGDN: name = "Page down"; break;
+        case KC_PGUP: name = "PgUp"; break;
+        case KC_PGDN: name = "PgDn"; break;
         case KC_UP: name = "Up"; break;
         case KC_DOWN: name = "Down"; break;
         case KC_LEFT: name = "Left"; break;
@@ -191,7 +192,7 @@ static void describe(uint16_t keycode, char *out) {
         case KC_BRID: name = "Screen -"; break;
         case MS_WHLU: name = "Scroll up"; break;
         case MS_WHLD: name = "Scroll dn"; break;
-        case QK_BOOT: name = "Bootloader"; break;
+        case QK_BOOT: name = "Boot"; break;
         case KC_MENU_OPEN: name = "Menu"; break;
         case EDGE_MODE: name = "Edge mode"; break;
         case EDGE_HUE: name = "Edge hue"; break;
@@ -277,7 +278,7 @@ static menu_card_t menu_card(uint8_t item) {
         case M_FLIP: c.name = "Flip", c.icon = icon_flip, snprintf(c.value, sizeof(c.value), "%s", cfg.oled_flip ? "On" : "Off"); break;
         case M_DEFAULT: c.name = "Start layer", c.icon = icon_layer, snprintf(c.value, sizeof(c.value), "%s", get_highest_layer(default_layer_state) ? "Macro" : "Base"); break;
         case M_BOOT:
-            c.name = "Bootloader", c.icon = icon_boot, c.hint = menu_editing ? "Push again" : "Push to flash";
+            c.name = "Boot", c.icon = icon_boot, c.hint = menu_editing ? "Push again" : "Push to flash";
             snprintf(c.value, sizeof(c.value), "%s", menu_editing ? "Sure?" : "");
             break;
         default: c.name = "Exit", c.icon = icon_exit, c.hint = "Push to close", c.value[0] = 0; break;
@@ -374,7 +375,7 @@ static void menu_turn(int8_t step) {
 }
 
 bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
-    bool knob_key  = record->event.key.row == 3 && record->event.key.col == 0;
+    bool knob_key  = record->event.key.row == 4 && record->event.key.col == 0;
     bool knob_turn = IS_ENCODEREVENT(record->event);
 
     // The menu is modal: the knob turns and selects, any other key closes it. Releases pass through so
@@ -474,9 +475,9 @@ static void bitmap(int x, int y, const uint8_t *data, uint8_t w, uint8_t h) {
 static void draw_splash(uint32_t t) {
     text_centre(32, 16, "Macro", &font_big, true);
     text_centre(32, 36, "Pad", &font_big, true);
-    text_centre(32, 58, "4 x 3", &font_small, true);
+    text_centre(32, 58, "4 x 4", &font_small, true);
     uint8_t lit = t / 110; // keys light up one by one
-    for (uint8_t k = 0; k < 12; k++) rect(6 + (k % 4) * 14, 76 + (k / 4) * 14, 11, 11, k < lit);
+    for (uint8_t k = 0; k < 16; k++) rect(6 + (k % 4) * 14, 72 + (k / 4) * 14, 11, 11, k < lit);
 }
 
 // Home: what every key does on the active layer (Vial remaps included), pressed keys inverted,
@@ -486,7 +487,7 @@ static void draw_home(bool force) {
     static uint32_t last, last_time;
     bool            acting = knob_action[0] && timer_elapsed(knob_action_time) < 800;
     uint32_t        state  = (layer_state | default_layer_state) << 24 | (uint32_t)(dm_recording & 3) << 22 | (uint32_t)(dm_recording && (timer_read() / 400 & 1)) << 21;
-    for (uint8_t k = 0; k < 12; k++) state |= (uint32_t)matrix_is_on(k / 4, k % 4) << k;
+    for (uint8_t k = 0; k < 16; k++) state |= (uint32_t)matrix_is_on(k / 4, k % 4) << k;
     if (!acting) knob_action[0] = 0;
     if (!force && !acting && state == last && timer_elapsed32(last_time) < 1000) return;
     last      = acting ? ~state : state; // always redraw once the action name expires
@@ -515,14 +516,17 @@ static void draw_home(bool force) {
         }
     }
 
-    // The 12 keys, one group per key row.
-    for (uint8_t row = 0; row < 3; row++) {
+    // The 16 keys, one group per key row.
+    for (uint8_t row = 0; row < 4; row++) {
         for (uint8_t col = 0; col < 4; col++) {
             keypos_t pos = {.row = row, .col = col};
-            uint8_t  y   = 14 + row * 39 + col * 9;
+            uint8_t x = (row / 2) * 32;
+            uint8_t y = 15 + (row % 2) * 57 + col * 13;
             describe(keymap_key_to_keycode(layer_switch_get_layer(pos), pos), buf);
-            if (matrix_is_on(row, col)) fill(0, y - 1, 64, 11, true);
-            text(2, y, buf, &font_small, !matrix_is_on(row, col));
+            // Two columns of eight, read down each column in physical row order.
+            for (int i = strlen(buf); i > 0 && text_width(buf, &font_small) > 30; --i) buf[i-1] = 0;
+            if (matrix_is_on(row, col)) fill(x, y - 1, 32, 12, true);
+            text(x + 1, y, buf, &font_small, !matrix_is_on(row, col));
         }
     }
 }
@@ -602,7 +606,7 @@ bool oled_task_kb(void) {
 // ---------------------------------------------------------------- RGB
 
 #ifdef RGB_MATRIX_ENABLE
-#    define EDGE_FIRST 12
+#    define EDGE_FIRST 16
 
 static void draw_edge(uint8_t led_min, uint8_t led_max) {
     if (cfg.edge_mode == EDGE_MATCH) return;
@@ -627,7 +631,7 @@ bool rgb_matrix_indicators_advanced_kb(uint8_t led_min, uint8_t led_max) {
     if (layer == 0 && !menu_open) return true;
     uint8_t v      = rgb_matrix_get_val();
     rgb_t   colour = menu_open ? (rgb_t){0, v / 2, v} : layer == FN ? (rgb_t){v, v, v} : (rgb_t){v, v / 3, 0};
-    for (uint8_t row = 0; row < 3; row++) {
+    for (uint8_t row = 0; row < 4; row++) {
         for (uint8_t col = 0; col < 4; col++) {
             uint8_t led = g_led_config.matrix_co[row][col];
             if (led < led_min || led >= led_max) continue;

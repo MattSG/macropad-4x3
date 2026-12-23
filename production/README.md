@@ -1,3 +1,5 @@
-# Rev 5 reference files only
+# Rev 6 · 4×4 prototype
 
-All files in this directory belong to the 4×3 design. Do not use them for the 4×4 study. The complete matching build is on [rev5-direct](https://github.com/MattSG/macropad-4x3/tree/rev5-direct).
+Start with the [parts and build guide](../README.md). Use one [four-layer PCB](board/Macropad-gerbers.zip) with either [key lights](board/pcba-keys) or [key and edge lights](board/pcba-edge). Use the matching stencil ZIP for home reflow. The full Gerber paste layers include hand-fitted parts.
+
+Select [printed parts](printed) or the [magnetic frame](magnetic) with [steel panels](panels). The [plate foam](plate-foam) is optional. Both cases take the same [firmware](firmware). Physical validation is pending.

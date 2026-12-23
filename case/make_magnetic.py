@@ -11,6 +11,7 @@ m = runpy.run_path("make_enclosure.py")
 commands = m["commands"]
 step, box, cylinder, outline, cut, join, export, save, dxf = (m[k] for k in "step box cylinder outline cut join export save dxf".split())
 (X0, Y0), (X1, Y1) = m["outer"]
+Y1 += 2
 TOP, PLATE, WALL, BASE = m["TOP"], 1.5, m["WALL"], 2.0
 FIT = m["PLATE_IN"]-WALL          # gap round the top plate, so it can move without rubbing
 ROD_D, ROD_H, BORE, ROOF = 4.0, 10.0, 4.3, .2
